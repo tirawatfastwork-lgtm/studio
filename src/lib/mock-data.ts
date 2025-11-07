@@ -1,0 +1,217 @@
+import type { Stock, StockSearchResult, WatchlistItem } from '@/lib/types';
+
+export const mockStockData: { [key: string]: Stock } = {
+  AAPL: {
+    ticker: 'AAPL',
+    companyName: 'Apple Inc.',
+    price: 195.89,
+    changePercent: 1.24,
+    marketCap: 3000000000000,
+    peRatio: 31.5,
+    pegRatio: 2.5,
+    psRatio: 7.8,
+    epsGrowth: 15.2,
+    dividendYield: 0.5,
+    payoutRatio: 15.3,
+    businessSummary: 'Apple Inc. ออกแบบ ผลิต และจำหน่ายสมาร์ทโฟน คอมพิวเตอร์ส่วนบุคคล แท็บเล็ต อุปกรณ์สวมใส่ และอุปกรณ์เสริมทั่วโลก นอกจากนี้ยังจำหน่ายอุปกรณ์เสริมต่างๆ แพลตฟอร์มการสมัครสมาชิกเนื้อหาดิจิทัล และให้บริการคลาวด์',
+    priceHistory: [
+      { date: '2023-01-01', price: 130 },
+      { date: '2023-02-01', price: 145 },
+      { date: '2023-03-01', price: 155 },
+      { date: '2023-04-01', price: 165 },
+      { date: '2023-05-01', price: 170 },
+      { date: '2023-06-01', price: 185 },
+      { date: '2023-07-01', price: 195 },
+      { date: '2023-08-01', price: 180 },
+      { date: '2023-09-01', price: 175 },
+      { date: '2023-10-01', price: 170 },
+      { date: '2023-11-01', price: 190 },
+      { date: '2023-12-01', price: 195.89 },
+    ],
+    financials: {
+      incomeStatement: {
+        labels: ['2023', '2022', '2021'],
+        data: [
+          { metric: 'รายได้', values: [383285, 394328, 365817] },
+          { metric: 'กำไรขั้นต้น', values: [169149, 170782, 152836] },
+          { metric: 'กำไรจากการดำเนินงาน', values: [114301, 119437, 108949] },
+          { metric: 'กำไรสุทธิ', values: [96995, 99803, 94680] },
+        ],
+      },
+      balanceSheet: {
+        labels: ['2023', '2022', '2021'],
+        data: [
+          { metric: 'สินทรัพย์รวม', values: [352583, 352755, 351002] },
+          { metric: 'หนี้สินรวม', values: [290437, 302083, 287912] },
+          { metric: 'ส่วนของผู้ถือหุ้น', values: [62146, 50672, 63090] },
+        ],
+      },
+      cashFlow: {
+        labels: ['2023', '2022', '2021'],
+        data: [
+          { metric: 'กระแสเงินสดจากกิจกรรมดำเนินงาน', values: [110543, 122151, 104038] },
+          { metric: 'กระแสเงินสดจากกิจกรรมลงทุน', values: [-3739, -19602, -14545] },
+          { metric: 'กระแสเงินสดจากกิจกรรมจัดหาเงิน', values: [-108459, -109439, -93353] },
+        ],
+      },
+    },
+    ratios: [
+        {
+          category: 'การประเมินมูลค่า',
+          ratios: [
+            { metric: 'P/E Ratio', value: '31.5' },
+            { metric: 'PEG Ratio', value: '2.5' },
+            { metric: 'P/S Ratio', value: '7.8' },
+            { metric: 'P/B Ratio', value: '48.2' },
+          ]
+        },
+        {
+          category: 'ความสามารถในการทำกำไร',
+          ratios: [
+            { metric: 'Gross Margin', value: '44.1%' },
+            { metric: 'Operating Margin', value: '29.8%' },
+            { metric: 'Net Profit Margin', value: '25.3%' },
+            { metric: 'Return on Equity (ROE)', value: '156.1%' },
+          ]
+        }
+    ],
+    dividends: [
+        { date: '2023-11-10', dividend: 0.24 },
+        { date: '2023-08-11', dividend: 0.24 },
+        { date: '2023-05-12', dividend: 0.24 },
+        { date: '2023-02-10', dividend: 0.23 },
+    ]
+  },
+  MSFT: {
+    ticker: 'MSFT',
+    companyName: 'Microsoft Corporation',
+    price: 420.55,
+    changePercent: -0.55,
+    marketCap: 3120000000000,
+    peRatio: 37.1,
+    pegRatio: 2.1,
+    psRatio: 13.9,
+    epsGrowth: 20.1,
+    dividendYield: 0.7,
+    payoutRatio: 25.0,
+    businessSummary: 'Microsoft Corporation เป็นบริษัทเทคโนโลยีข้ามชาติที่พัฒนา ผลิต ให้บริการ และสนับสนุนซอฟต์แวร์คอมพิวเตอร์ อุปกรณ์อิเล็กทรอนิกส์สำหรับผู้บริโภค คอมพิวเตอร์ส่วนบุคคล และบริการที่เกี่ยวข้อง',
+    priceHistory: [],
+    financials: {
+      incomeStatement: { labels: [], data: [] },
+      balanceSheet: { labels: [], data: [] },
+      cashFlow: { labels: [], data: [] },
+    },
+    ratios: [],
+    dividends: []
+  },
+  GOOGL: {
+    ticker: 'GOOGL',
+    companyName: 'Alphabet Inc.',
+    price: 175.61,
+    changePercent: 2.15,
+    marketCap: 2180000000000,
+    peRatio: 26.8,
+    pegRatio: 1.5,
+    psRatio: 6.9,
+    epsGrowth: 18.9,
+    dividendYield: 0.0,
+    payoutRatio: 0.0,
+    businessSummary: 'Alphabet Inc. เป็นกลุ่มบริษัทข้ามชาติของอเมริกา มีสำนักงานใหญ่อยู่ที่ Mountain View, California ถูกสร้างขึ้นจากการปรับโครงสร้างองค์กรของ Google เมื่อวันที่ 2 ตุลาคม 2015 และกลายเป็นบริษัทแม่ของ Google และบริษัทในเครือหลายแห่ง',
+    priceHistory: [],
+    financials: {
+      incomeStatement: { labels: [], data: [] },
+      balanceSheet: { labels: [], data: [] },
+      cashFlow: { labels: [], data: [] },
+    },
+    ratios: [],
+    dividends: []
+  },
+};
+
+export const mockWatchlist: WatchlistItem[] = [
+  {
+    ticker: 'AAPL',
+    companyName: 'Apple Inc.',
+    price: 195.89,
+    changePercent: 1.24,
+    peRatio: 31.5,
+    pegRatio: 2.5,
+    psRatio: 7.8,
+  },
+  {
+    ticker: 'MSFT',
+    companyName: 'Microsoft Corporation',
+    price: 420.55,
+    changePercent: -0.55,
+    peRatio: 37.1,
+    pegRatio: 2.1,
+    psRatio: 13.9,
+  },
+  {
+    ticker: 'GOOGL',
+    companyName: 'Alphabet Inc.',
+    price: 175.61,
+    changePercent: 2.15,
+    peRatio: 26.8,
+    pegRatio: 1.5,
+    psRatio: 6.9,
+  },
+  {
+    ticker: 'AMZN',
+    companyName: 'Amazon.com, Inc.',
+    price: 183.63,
+    changePercent: -0.11,
+    peRatio: 51.9,
+    pegRatio: 1.3,
+    psRatio: 3.1,
+  },
+  {
+    ticker: 'TSLA',
+    companyName: 'Tesla, Inc.',
+    price: 184.86,
+    changePercent: 0.83,
+    peRatio: 42.5,
+    pegRatio: 1.8,
+    psRatio: 5.9,
+  },
+];
+
+export const mockSearchResults: StockSearchResult[] = [
+  { ticker: 'AAPL', companyName: 'Apple Inc.' },
+  { ticker: 'MSFT', companyName: 'Microsoft Corporation' },
+  { ticker: 'GOOGL', companyName: 'Alphabet Inc.' },
+  { ticker: 'AMZN', companyName: 'Amazon.com, Inc.' },
+  { ticker: 'TSLA', companyName: 'Tesla, Inc.' },
+  { ticker: 'NVDA', companyName: 'NVIDIA Corporation' },
+  { ticker: 'META', companyName: 'Meta Platforms, Inc.' },
+]
+
+export const getStockData = async (ticker: string): Promise<Stock | null> => {
+  console.log(`Fetching data for ${ticker}...`);
+  // Simulate API delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  const stock = mockStockData[ticker.toUpperCase()];
+  if (stock) {
+    return Promise.resolve(stock);
+  }
+  return Promise.resolve(null);
+}
+
+export const getWatchlist = async (): Promise<WatchlistItem[]> => {
+  // Simulate API delay
+  await new Promise(resolve => setTimeout(resolve, 300));
+  return Promise.resolve(mockWatchlist);
+}
+
+export const searchStocks = async (query: string): Promise<StockSearchResult[]> => {
+  // Simulate API delay
+  await new Promise(resolve => setTimeout(resolve, 100));
+  if (!query) {
+    return [];
+  }
+  return Promise.resolve(
+    mockSearchResults.filter(
+      stock => stock.ticker.toLowerCase().includes(query.toLowerCase()) || stock.companyName.toLowerCase().includes(query.toLowerCase())
+    )
+  );
+};
