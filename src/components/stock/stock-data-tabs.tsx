@@ -80,7 +80,7 @@ const DividendsTable = ({ data }: { data: Stock['dividends'] }) => (
 );
 
 
-export function StockDataTabs({ stock, news }: { stock: Stock, news: NewsArticle[] }) {
+export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: NewsArticle[], newsError?: string }) {
   return (
     <Tabs defaultValue="overview">
       <TabsList className="grid w-full grid-cols-5">
@@ -124,7 +124,7 @@ export function StockDataTabs({ stock, news }: { stock: Stock, news: NewsArticle
             <CardTitle className="font-headline">ข่าวล่าสุด</CardTitle>
           </CardHeader>
           <CardContent>
-            <LatestNews news={news} />
+            <LatestNews news={news} error={newsError} />
           </CardContent>
         </Card>
       </TabsContent>

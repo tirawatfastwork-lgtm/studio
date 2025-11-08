@@ -29,7 +29,7 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
             <StockHeaderSummary stock={stock} />
             <RatiosGrid stock={stock} />
             <StockPriceChart stock={stock} />
-            <StockDataTabs stock={stock} news={news} />
+            <StockDataTabs stock={stock} news={news} newsError={newsResult.error} />
           </div>
           <div className="lg:col-span-1">
             <ActionsSidebar stock={stock} />

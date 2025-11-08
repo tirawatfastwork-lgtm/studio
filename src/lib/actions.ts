@@ -36,8 +36,8 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput) {
 export async function getStockNews(query: string): Promise<{ success: boolean, articles?: NewsArticle[], error?: string }> {
   const apiKey = process.env.NEWS_API_KEY;
   if (!apiKey) {
-    console.error('News API key is not configured.');
-    return { success: false, error: 'News API key is not configured.' };
+    // Don't log an error to the console, just return a friendly error for the UI.
+    return { success: false, error: 'News API is not configured. Please add your NEWS_API_KEY to the .env file.' };
   }
 
   const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&apiKey=${apiKey}&pageSize=5&sortBy=publishedAt&language=en`;
