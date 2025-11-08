@@ -8,7 +8,7 @@ export default function SettingsPage() {
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">ตั้งค่าบัญชี</CardTitle>
+            <CardTitle>ตั้งค่าบัญชี</CardTitle>
             <CardDescription>
               จัดการการตั้งค่าบัญชีและโปรไฟล์ของคุณ
             </CardDescription>

@@ -9,7 +9,7 @@ export function ActionsSidebar({ stock }: { stock: Stock }) {
     <div className="sticky top-20 space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">เครื่องมือ</CardTitle>
+          <CardTitle>เครื่องมือ</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <AddToWatchlistButton ticker={stock.ticker} />
@@ -19,7 +19,7 @@ export function ActionsSidebar({ stock }: { stock: Stock }) {
       
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline text-base">ข้อมูลสำคัญ</CardTitle>
+          <CardTitle className="text-base">ข้อมูลสำคัญ</CardTitle>
         </CardHeader>
         <CardContent className="text-sm space-y-2">
             <div className="flex justify-between">

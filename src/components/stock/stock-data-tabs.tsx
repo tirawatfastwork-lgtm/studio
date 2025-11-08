@@ -16,7 +16,7 @@ import {
 const FinancialsTable = ({ data, title }: { data: Stock['financials']['incomeStatement'], title: string }) => (
     <Card>
       <CardHeader>
-          <CardTitle className="font-headline">{title}</CardTitle>
+          <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
@@ -49,7 +49,7 @@ const RatiosTable = ({ data }: { data: Stock['ratios'] }) => (
     <div className="space-y-4">
       {data.map(category => (
         <div key={category.category}>
-          <h3 className="text-lg font-semibold mb-2 font-headline">{category.category}</h3>
+          <h3 className="text-lg font-semibold mb-2">{category.category}</h3>
           <div className="rounded-md border">
             <Table>
               <TableBody>
@@ -104,7 +104,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
       <TabsContent value="overview" className="mt-4">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">สรุปบริษัท</CardTitle>
+            <CardTitle>สรุปบริษัท</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">{stock.businessSummary}</p>
@@ -114,7 +114,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
       <TabsContent value="analysis" className="mt-4 space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">การวิเคราะห์เชิงคุณภาพด้วย AI</CardTitle>
+            <CardTitle>การวิเคราะห์เชิงคุณภาพด้วย AI</CardTitle>
           </CardHeader>
           <CardContent>
             <AiAnalysis stock={stock} />
@@ -122,7 +122,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">บทวิเคราะห์ผู้บริหารด้วย AI</CardTitle>
+            <CardTitle>บทวิเคราะห์ผู้บริหารด้วย AI</CardTitle>
           </CardHeader>
           <CardContent>
             <ExecutiveAnalysis stock={stock} />
@@ -132,7 +132,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
        <TabsContent value="news" className="mt-4">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">ข่าวล่าสุด</CardTitle>
+            <CardTitle>ข่าวล่าสุด</CardTitle>
           </CardHeader>
           <CardContent>
             <LatestNews news={news} error={newsError} />
@@ -148,7 +148,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
       <TabsContent value="ratios" className="mt-4">
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline">อัตราส่วนทางการเงิน</CardTitle>
+                <CardTitle>อัตราส่วนทางการเงิน</CardTitle>
             </CardHeader>
             <CardContent>
                 <RatiosTable data={stock.ratios} />

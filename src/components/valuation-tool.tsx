@@ -20,7 +20,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 const Step1 = ({ nextStep }: { nextStep: () => void }) => (
   <div className="space-y-4">
     <DialogHeader>
-      <DialogTitle className="font-headline">ขั้นตอนที่ 1: การคาดการณ์การเติบโต</DialogTitle>
+      <DialogTitle>ขั้นตอนที่ 1: การคาดการณ์การเติบโต</DialogTitle>
       <DialogDescription>
         ใส่อัตราการเติบโตของกำไรต่อหุ้น (EPS Growth Rate) ที่คุณคาดการณ์
       </DialogDescription>
@@ -54,7 +54,7 @@ const Step1 = ({ nextStep }: { nextStep: () => void }) => (
 const Step2 = ({ nextStep, prevStep }: { nextStep: () => void; prevStep: () => void }) => (
     <div className="space-y-4">
         <DialogHeader>
-            <DialogTitle className="font-headline">ขั้นตอนที่ 2: อัตราคิดลด</DialogTitle>
+            <DialogTitle>ขั้นตอนที่ 2: อัตราคิดลด</DialogTitle>
             <DialogDescription>
             ใส่อัตราคิดลด (Discount Rate) หรือผลตอบแทนที่คุณต้องการ
             </DialogDescription>
@@ -87,7 +87,7 @@ const Step2 = ({ nextStep, prevStep }: { nextStep: () => void; prevStep: () => v
 const ResultStep = ({ prevStep, close }: { prevStep: () => void, close: () => void }) => (
     <div className="space-y-4">
         <DialogHeader>
-            <DialogTitle className="font-headline">ผลการประเมินมูลค่า</DialogTitle>
+            <DialogTitle>ผลการประเมินมูลค่า</DialogTitle>
             <DialogDescription>
             นี่คือราคาที่เหมาะสมตามสมมติฐานที่คุณกำหนด
             </DialogDescription>
@@ -154,6 +154,7 @@ export function ValuationTool() {
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
+        <DialogTitle className="sr-only">ประเมินราคาหุ้นที่เหมาะสม</DialogTitle>
         {step === 1 && <Step1 nextStep={nextStep} />}
         {step === 2 && <Step2 nextStep={nextStep} prevStep={prevStep} />}
         {step === 3 && <ResultStep prevStep={prevStep} close={close} />}

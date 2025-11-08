@@ -54,7 +54,7 @@ export function StockPriceChart({ stock }: StockPriceChartProps) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">กราฟราคาหุ้น</CardTitle>
+          <CardTitle>กราฟราคาหุ้น</CardTitle>
         </CardHeader>
         <CardContent className="flex h-[300px] items-center justify-center">
             <p className="text-muted-foreground">ไม่มีข้อมูลราคาสำหรับแสดงผล</p>
@@ -67,7 +67,7 @@ export function StockPriceChart({ stock }: StockPriceChartProps) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle className="font-headline">กราฟราคาหุ้น</CardTitle>
+          <CardTitle>กราฟราคาหุ้น</CardTitle>
           <CardDescription>แสดงการเคลื่อนไหวของราคาในช่วงเวลาที่เลือก</CardDescription>
         </div>
         <ToggleGroup type="single" defaultValue={timeRange} onValueChange={setTimeRange} size="sm">

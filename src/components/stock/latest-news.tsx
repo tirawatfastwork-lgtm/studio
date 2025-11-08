@@ -14,7 +14,7 @@ export function LatestNews({ news, error }: { news: NewsArticle[], error?: strin
         <AlertTriangle className="h-4 w-4" />
         <AlertTitle>ไม่สามารถโหลดข่าวได้</AlertTitle>
         <CardDescription>
-          ฟีเจอร์นี้ต้องใช้ NEWS_API_KEY โปรดตรวจสอบการตั้งค่าของคุณ
+          {error}
         </CardDescription>
       </Alert>
     )
@@ -30,7 +30,7 @@ export function LatestNews({ news, error }: { news: NewsArticle[], error?: strin
         <Card key={index}>
           <CardHeader>
             <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-              <CardTitle className="text-lg font-headline leading-tight flex items-start gap-2">
+              <CardTitle className="text-lg leading-tight flex items-start gap-2">
                 <ExternalLink className="h-4 w-4 text-muted-foreground mt-1 shrink-0" />
                 <span>{article.title}</span>
               </CardTitle>
