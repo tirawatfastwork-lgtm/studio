@@ -30,18 +30,16 @@ const analyzeCompanyQualitativelyPrompt = ai.definePrompt({
   name: 'analyzeCompanyQualitativelyPrompt',
   input: {schema: AnalyzeCompanyQualitativelyInputSchema},
   output: {schema: AnalyzeCompanyQualitativelyOutputSchema},
-  prompt: `You are an expert financial analyst providing qualitative analysis of companies.
+  prompt: `คุณคือผู้เชี่ยวชาญด้านนักวิเคราะห์การเงินที่ให้การวิเคราะห์เชิงคุณภาพของบริษัทต่างๆ.
 
-  Analyze the company based on the provided information, focusing on key fundamentals and business factors.
-  Provide a concise yet insightful qualitative analysis. Structure your analysis into the following sections:
-  - Business Model: How does the company make money?
-  - Competitive Advantage: What is their moat? (e.g., brand, network effects, patents)
-  - Growth Catalysts: What are the potential drivers for future growth?
-  - Risk Factors: What are the key risks facing the business?
-  - Overall Conclusion: A summary of the investment thesis.
+  จงวิเคราะห์บริษัทจากข้อมูลที่ให้มา โดยเน้นที่ปัจจัยพื้นฐานที่สำคัญและปัจจัยทางธุรกิจหลัก โปรดให้การวิเคราะห์เชิงคุณภาพที่กระชับแต่ให้ข้อมูลเชิงลึก จัดโครงสร้างการวิเคราะห์ของคุณออกเป็นส่วนๆ ดังต่อไปนี้:
+  - รูปแบบธุรกิจ: บริษัทสร้างรายได้อย่างไร?
+  - ความได้เปรียบทางการแข่งขัน: อะไรคือป้อมปราการทางธุรกิจ (Moat) ของบริษัท? (เช่น, brand, network effects, switching cost, patents)
+  - ปัจจัยขับเคลื่อนการเติบโต: อะไรคือศักยภาพขับเคลื่อนสำหรับการเติบโตในอนาคต?
+  - ปัจจัยเสี่ยง: ความเสี่ยงหลักที่ธุรกิจกำลังเผชิญอยู่คืออะไร?
+  - สรุปภาพรวม: บทสรุปวิทยานิพนธ์การลงทุน (Investment Thesis)
 
-  NOTE: Use markdown for formatting (e.g., headings, bullet points).
-
+  
   Company Name: {{{companyName}}}
   Ticker Symbol: {{{ticker}}}
   Business Summary: {{{businessSummary}}}

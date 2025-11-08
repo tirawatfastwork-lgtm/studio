@@ -137,6 +137,8 @@ export const mockWatchlist: WatchlistItem[] = [
     peRatio: 31.5,
     pegRatio: 2.5,
     psRatio: 7.8,
+    revenueGrowthYoY: 2.8,
+    netIncomeGrowthYoY: 12.5,
   },
   {
     ticker: 'MSFT',
@@ -146,6 +148,8 @@ export const mockWatchlist: WatchlistItem[] = [
     peRatio: 37.1,
     pegRatio: 2.1,
     psRatio: 13.9,
+    revenueGrowthYoY: 17.0,
+    netIncomeGrowthYoY: 20.0,
   },
   {
     ticker: 'GOOGL',
@@ -155,6 +159,8 @@ export const mockWatchlist: WatchlistItem[] = [
     peRatio: 26.8,
     pegRatio: 1.5,
     psRatio: 6.9,
+    revenueGrowthYoY: 15.0,
+    netIncomeGrowthYoY: 57.0,
   },
   {
     ticker: 'AMZN',
@@ -164,6 +170,8 @@ export const mockWatchlist: WatchlistItem[] = [
     peRatio: 51.9,
     pegRatio: 1.3,
     psRatio: 3.1,
+    revenueGrowthYoY: 13.0,
+    netIncomeGrowthYoY: 224.0,
   },
   {
     ticker: 'TSLA',
@@ -173,6 +181,8 @@ export const mockWatchlist: WatchlistItem[] = [
     peRatio: 42.5,
     pegRatio: 1.8,
     psRatio: 5.9,
+    revenueGrowthYoY: -9.0,
+    netIncomeGrowthYoY: -55.0,
   },
 ];
 

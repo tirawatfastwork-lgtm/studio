@@ -29,6 +29,8 @@ export type WatchlistItem = {
   peRatio: number | null;
   pegRatio: number | null;
   psRatio: number | null;
+  revenueGrowthYoY: number;
+  netIncomeGrowthYoY: number;
 };
 
 export type FinancialStatement = {
