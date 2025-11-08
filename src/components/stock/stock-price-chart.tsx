@@ -15,7 +15,7 @@ type StockPriceChartProps = {
 const chartConfig = {
   price: {
     label: 'Price',
-    color: 'hsl(var(--primary))',
+    color: 'hsl(var(--chart-1))',
   },
 };
 
@@ -23,6 +23,19 @@ export function StockPriceChart({ stock }: StockPriceChartProps) {
   const chartData = useMemo(() => {
     return stock.priceHistory.map(item => ({...item, price: Number(item.price)}));
   }, [stock.priceHistory]);
+
+  if (!chartData || chartData.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">กราฟราคาหุ้น</CardTitle>
+        </CardHeader>
+        <CardContent className="flex h-[300px] items-center justify-center">
+            <p className="text-muted-foreground">ไม่มีข้อมูลราคาสำหรับแสดงผล</p>
+        </CardContent>
+      </Card>
+    );
+  }
   
   return (
     <Card>
@@ -31,7 +44,7 @@ export function StockPriceChart({ stock }: StockPriceChartProps) {
           <CardTitle className="font-headline">กราฟราคาหุ้น</CardTitle>
           <CardDescription>แสดงการเคลื่อนไหวของราคาในช่วงเวลาที่เลือก</CardDescription>
         </div>
-        <ToggleGroup type="single" defaultValue="YTD" size="sm">
+        <ToggleGroup type="single" defaultValue="1Y" size="sm">
             <ToggleGroupItem value="1W">1W</ToggleGroupItem>
             <ToggleGroupItem value="1M">1M</ToggleGroupItem>
             <ToggleGroupItem value="YTD">YTD</ToggleGroupItem>
@@ -57,20 +70,26 @@ export function StockPriceChart({ stock }: StockPriceChartProps) {
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { month: 'short' })}
+              tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { month: 'short', year: '2-digit' })}
             />
              <YAxis
               tickLine={false}
               axisLine={false}
               tickMargin={8}
               domain={['dataMin - 10', 'dataMax + 10']}
-              tickFormatter={(value) => `$${value}`}
+              tickFormatter={(value) => `$${Number(value).toFixed(0)}`}
             />
-            <Tooltip cursor={{ strokeDasharray: '3 3' }} content={<ChartTooltipContent />} />
+            <Tooltip
+              cursor={{ strokeDasharray: '3 3' }}
+              content={<ChartTooltipContent 
+                formatter={(value, name) => (`$${Number(value).toFixed(2)}`, name)}
+                labelFormatter={(label) => new Date(label).toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric' })}
+              />}
+            />
             <Line
               dataKey="price"
               type="monotone"
-              stroke="hsl(var(--primary))"
+              stroke="var(--color-price)"
               strokeWidth={2}
               dot={false}
             />

@@ -1,4 +1,5 @@
 import type { Stock, StockSearchResult, WatchlistItem } from '@/lib/types';
+import { getRealStockData, searchRealStocks } from '@/lib/actions';
 
 export const mockStockData: { [key: string]: Stock } = {
   AAPL: {
@@ -176,25 +177,8 @@ export const mockWatchlist: WatchlistItem[] = [
   },
 ];
 
-export const mockSearchResults: StockSearchResult[] = [
-  { ticker: 'AAPL', companyName: 'Apple Inc.' },
-  { ticker: 'MSFT', companyName: 'Microsoft Corporation' },
-  { ticker: 'GOOGL', companyName: 'Alphabet Inc.' },
-  { ticker: 'AMZN', companyName: 'Amazon.com, Inc.' },
-  { ticker: 'TSLA', companyName: 'Tesla, Inc.' },
-  { ticker: 'NVDA', companyName: 'NVIDIA Corporation' },
-  { ticker: 'META', companyName: 'Meta Platforms, Inc.' },
-]
-
 export const getStockData = async (ticker: string): Promise<Stock | null> => {
-  console.log(`Fetching data for ${ticker}...`);
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 500));
-  const stock = mockStockData[ticker.toUpperCase()];
-  if (stock) {
-    return Promise.resolve(stock);
-  }
-  return Promise.resolve(null);
+  return getRealStockData(ticker);
 }
 
 export const getWatchlist = async (): Promise<WatchlistItem[]> => {
@@ -204,14 +188,5 @@ export const getWatchlist = async (): Promise<WatchlistItem[]> => {
 }
 
 export const searchStocks = async (query: string): Promise<StockSearchResult[]> => {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 100));
-  if (!query) {
-    return [];
-  }
-  return Promise.resolve(
-    mockSearchResults.filter(
-      stock => stock.ticker.toLowerCase().includes(query.toLowerCase()) || stock.companyName.toLowerCase().includes(query.toLowerCase())
-    )
-  );
+    return searchRealStocks(query);
 };
