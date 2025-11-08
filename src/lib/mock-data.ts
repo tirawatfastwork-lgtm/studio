@@ -1,5 +1,4 @@
 import type { Stock, StockSearchResult, WatchlistItem } from '@/lib/types';
-import { getRealStockData, searchRealStocks } from '@/lib/actions';
 
 export const mockStockData: { [key: string]: Stock } = {
   AAPL: {
@@ -178,7 +177,13 @@ export const mockWatchlist: WatchlistItem[] = [
 ];
 
 export const getStockData = async (ticker: string): Promise<Stock | null> => {
-  return getRealStockData(ticker);
+  // Simulate API delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  const upperTicker = ticker.toUpperCase();
+  if (mockStockData[upperTicker]) {
+    return Promise.resolve(mockStockData[upperTicker]);
+  }
+  return Promise.resolve(null);
 }
 
 export const getWatchlist = async (): Promise<WatchlistItem[]> => {
@@ -188,5 +193,23 @@ export const getWatchlist = async (): Promise<WatchlistItem[]> => {
 }
 
 export const searchStocks = async (query: string): Promise<StockSearchResult[]> => {
-    return searchRealStocks(query);
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 300));
+
+    if (!query) {
+        return Promise.resolve([]);
+    }
+
+    const lowerCaseQuery = query.toLowerCase();
+    const results = Object.values(mockStockData)
+        .filter(stock => 
+            stock.ticker.toLowerCase().includes(lowerCaseQuery) || 
+            stock.companyName.toLowerCase().includes(lowerCaseQuery)
+        )
+        .map(stock => ({
+            ticker: stock.ticker,
+            companyName: stock.companyName
+        }));
+    
+    return Promise.resolve(results);
 };

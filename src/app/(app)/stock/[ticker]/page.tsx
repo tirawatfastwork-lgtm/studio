@@ -23,7 +23,7 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
-                ไม่สามารถโหลดข้อมูลสำหรับสัญลักษณ์หุ้น "{params.ticker}" ได้ อาจเป็นเพราะสัญลักษณ์ไม่ถูกต้อง, API Key ของ Alpha Vantage ไม่ได้ตั้งค่า, หรืออาจใช้งานเกินขีดจำกัดการเรียก API โปรดตรวจสอบและลองอีกครั้ง
+                ไม่สามารถโหลดข้อมูลสำหรับสัญลักษณ์หุ้น "{params.ticker}" ได้ อาจเป็นเพราะสัญลักษณ์ไม่ถูกต้อง
               </AlertDescription>
             </Alert>
         </main>
