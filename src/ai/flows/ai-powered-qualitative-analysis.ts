@@ -33,7 +33,14 @@ const analyzeCompanyQualitativelyPrompt = ai.definePrompt({
   prompt: `You are an expert financial analyst providing qualitative analysis of companies.
 
   Analyze the company based on the provided information, focusing on key fundamentals and business factors.
-  Provide a concise yet insightful qualitative analysis.
+  Provide a concise yet insightful qualitative analysis. Structure your analysis into the following sections:
+  - Business Model: How does the company make money?
+  - Competitive Advantage: What is their moat? (e.g., brand, network effects, patents)
+  - Growth Catalysts: What are the potential drivers for future growth?
+  - Risk Factors: What are the key risks facing the business?
+  - Overall Conclusion: A summary of the investment thesis.
+
+  NOTE: Use markdown for formatting (e.g., headings, bullet points).
 
   Company Name: {{{companyName}}}
   Ticker Symbol: {{{ticker}}}

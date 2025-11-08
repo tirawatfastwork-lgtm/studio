@@ -17,7 +17,7 @@ const ExecutiveAnalysisInputSchema = z.object({
 export type ExecutiveAnalysisInput = z.infer<typeof ExecutiveAnalysisInputSchema>;
 
 const ExecutiveAnalysisOutputSchema = z.object({
-  executiveAnalysis: z.string().describe('An AI-powered analysis of the company\'s executive leadership.'),
+  executiveAnalysis: z.string().describe("An AI-powered analysis of the company's executive leadership."),
 });
 export type ExecutiveAnalysisOutput = z.infer<typeof ExecutiveAnalysisOutputSchema>;
 
@@ -32,8 +32,11 @@ const executiveAnalysisPrompt = ai.definePrompt({
   prompt: `You are an expert financial analyst specializing in leadership and management.
 
   Analyze the executive leadership team of the following company. Focus on the CEO and key C-suite executives.
-  Discuss their experience, track record, and any notable achievements or controversies.
+  Discuss their experience, track record, tenure at the company, and any notable achievements or controversies.
   Provide a concise but insightful analysis of their leadership's strengths and potential weaknesses.
+
+  Structure your analysis with a section for each key executive.
+  NOTE: Use markdown for formatting (e.g., headings, bullet points).
 
   Company Name: {{{companyName}}}
   Ticker Symbol: {{{ticker}}}
