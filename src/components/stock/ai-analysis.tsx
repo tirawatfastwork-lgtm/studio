@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { WandSparkles } from 'lucide-react';
 import { getQualitativeAnalysis } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -38,15 +38,21 @@ export function AiAnalysis({ stock }: AiAnalysisProps) {
     }
   };
 
+  useEffect(() => {
+    handleAnalysis();
+  }, []);
+
   return (
     <div className="space-y-4">
-      <Button onClick={handleAnalysis} disabled={loading}>
-        <WandSparkles className="mr-2 h-4 w-4" />
-        {loading ? 'กำลังวิเคราะห์...' : 'วิเคราะห์เชิงคุณภาพด้วย AI (Gemini)'}
-      </Button>
+      {!analysis && !loading && (
+        <Button onClick={handleAnalysis} disabled={loading}>
+          <WandSparkles className="mr-2 h-4 w-4" />
+          {loading ? 'กำลังวิเคราะห์...' : 'เริ่มการวิเคราะห์เชิงคุณภาพด้วย AI'}
+        </Button>
+      )}
       
       {loading && (
-        <div className="space-y-2">
+        <div className="space-y-2 pt-4">
           <Skeleton className="h-4 w-1/4" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-full" />
@@ -55,13 +61,7 @@ export function AiAnalysis({ stock }: AiAnalysisProps) {
       )}
 
       {analysis && (
-        <Alert>
-          <WandSparkles className="h-4 w-4" />
-          <AlertTitle className="font-headline">สรุปผลการวิเคราะห์เชิงคุณภาพ</AlertTitle>
-          <AlertDescription>
-            <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: analysis.replace(/\n/g, '<br />') }} />
-          </AlertDescription>
-        </Alert>
+        <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: analysis.replace(/\n/g, '<br />') }} />
       )}
     </div>
   );

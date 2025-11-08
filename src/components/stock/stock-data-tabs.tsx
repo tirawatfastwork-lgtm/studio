@@ -1,7 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import type { Stock } from '@/lib/types';
+import type { Stock, NewsArticle } from '@/lib/types';
 import { AiAnalysis } from './ai-analysis';
+import { ExecutiveAnalysis } from './executive-analysis';
+import { LatestNews } from './latest-news';
 import {
   Table,
   TableBody,
@@ -78,14 +80,15 @@ const DividendsTable = ({ data }: { data: Stock['dividends'] }) => (
 );
 
 
-export function StockDataTabs({ stock }: { stock: Stock }) {
+export function StockDataTabs({ stock, news }: { stock: Stock, news: NewsArticle[] }) {
   return (
     <Tabs defaultValue="overview">
-      <TabsList className="grid w-full grid-cols-4">
+      <TabsList className="grid w-full grid-cols-5">
         <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
+        <TabsTrigger value="analysis">บทวิเคราะห์ AI</TabsTrigger>
+        <TabsTrigger value="news">ข่าวล่าสุด</TabsTrigger>
         <TabsTrigger value="financials">งบการเงิน</TabsTrigger>
         <TabsTrigger value="ratios">อัตราส่วน</TabsTrigger>
-        <TabsTrigger value="dividends">เงินปันผล</TabsTrigger>
       </TabsList>
       <TabsContent value="overview" className="mt-4">
         <Card>
@@ -94,7 +97,34 @@ export function StockDataTabs({ stock }: { stock: Stock }) {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">{stock.businessSummary}</p>
+          </CardContent>
+        </Card>
+      </TabsContent>
+      <TabsContent value="analysis" className="mt-4 space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline">การวิเคราะห์เชิงคุณภาพด้วย AI</CardTitle>
+          </CardHeader>
+          <CardContent>
             <AiAnalysis stock={stock} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline">บทวิเคราะห์ผู้บริหารด้วย AI</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ExecutiveAnalysis stock={stock} />
+          </CardContent>
+        </Card>
+      </TabsContent>
+       <TabsContent value="news" className="mt-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline">ข่าวล่าสุด</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <LatestNews news={news} />
           </CardContent>
         </Card>
       </TabsContent>
@@ -131,16 +161,6 @@ export function StockDataTabs({ stock }: { stock: Stock }) {
             </CardHeader>
             <CardContent>
                 <RatiosTable data={stock.ratios} />
-            </CardContent>
-        </Card>
-      </TabsContent>
-      <TabsContent value="dividends" className="mt-4">
-      <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">ประวัติการจ่ายเงินปันผล</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <DividendsTable data={stock.dividends} />
             </CardContent>
         </Card>
       </TabsContent>
