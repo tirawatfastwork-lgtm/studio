@@ -11,11 +11,11 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandTitle,
 } from '@/components/ui/command';
 import { searchStocks } from '@/lib/mock-data';
 import type { StockSearchResult } from '@/lib/types';
 import { useDebounce } from '@/hooks/use-debounce';
+import { DialogTitle } from '@/components/ui/dialog';
 
 export function StockSearch() {
   const [open, setOpen] = React.useState(false);
@@ -74,7 +74,7 @@ export function StockSearch() {
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandTitle className="sr-only">ค้นหาหุ้น</CommandTitle>
+        <DialogTitle className="sr-only">ค้นหาหุ้น</DialogTitle>
         <CommandInput
           placeholder="พิมพ์ชื่อบริษัทหรือสัญลักษณ์หุ้น..."
           value={query}
