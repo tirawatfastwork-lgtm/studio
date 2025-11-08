@@ -42,7 +42,7 @@ export async function getStockNews(query: string): Promise<{ success: boolean, a
   const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&apiKey=${apiKey}&pageSize=5&sortBy=publishedAt&language=en`;
 
   try {
-    const response = await fetch(url, { cache: 'no-store' });
+    const response = await fetch(url, { next: { revalidate: 3600 } }); // Cache news for 1 hour
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
@@ -66,7 +66,7 @@ async function fetchAlphaVantageData(params: Record<string, string>) {
     const url = new URL('https://www.alphavantage.co/query');
     url.search = new URLSearchParams({ ...params, apikey: apiKey }).toString();
 
-    const response = await fetch(url, { cache: 'no-store' });
+    const response = await fetch(url, { next: { revalidate: 86400 } }); // Cache for 24 hours
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
     }
@@ -83,8 +83,18 @@ export async function getRealStockData(ticker: string): Promise<Stock | null> {
     try {
         const overviewPromise = fetchAlphaVantageData({ function: 'OVERVIEW', symbol: ticker });
         const timeSeriesPromise = fetchAlphaVantageData({ function: 'TIME_SERIES_DAILY_ADJUSTED', symbol: ticker });
+        const incomeStatementPromise = fetchAlphaVantageData({ function: 'INCOME_STATEMENT', symbol: ticker });
+        const balanceSheetPromise = fetchAlphaVantageData({ function: 'BALANCE_SHEET', symbol: ticker });
+        const cashFlowPromise = fetchAlphaVantageData({ function: 'CASH_FLOW', symbol: ticker });
 
-        const [overview, timeSeries] = await Promise.all([overviewPromise, timeSeriesPromise]);
+
+        const [overview, timeSeries, incomeStatement, balanceSheet, cashFlow] = await Promise.all([
+          overviewPromise, 
+          timeSeriesPromise,
+          incomeStatementPromise,
+          balanceSheetPromise,
+          cashFlowPromise
+        ]);
         
         if (!overview || !overview.Symbol || !timeSeries || !timeSeries['Time Series (Daily)']) {
             console.warn(`Incomplete data for ${ticker} from Alpha Vantage.`);
@@ -100,11 +110,46 @@ export async function getRealStockData(ticker: string): Promise<Stock | null> {
         const previousClose = parseFloat(dailySeries[previousDate]['4. close']);
         const changePercent = ((latestClose - previousClose) / previousClose) * 100;
         
-        const priceHistory = dates.slice(0, 365).reverse().map(date => ({
+        const priceHistory = dates.slice(0, 365 * 5).reverse().map(date => ({ // 5 years of data
             date: date,
             price: parseFloat(dailySeries[date]['4. close']),
         }));
 
+        const formatFinancials = (data: any, reportType: 'annualReports' | 'quarterlyReports') => {
+          if (!data || !data[reportType]) return { labels: [], data: [] };
+          const reports = data[reportType].slice(0, 5).reverse();
+          const labels = reports.map((r: any) => r.fiscalDateEnding.substring(0, 4));
+          const metrics = [
+            { key: 'totalRevenue', name: 'รายได้รวม' },
+            { key: 'grossProfit', name: 'กำไรขั้นต้น' },
+            { key: 'operatingIncome', name: 'กำไรจากการดำเนินงาน' },
+            { key: 'netIncome', name: 'กำไรสุทธิ' },
+            { key: 'totalAssets', name: 'สินทรัพย์รวม' },
+            { key: 'totalLiabilities', name: 'หนี้สินรวม' },
+            { key: 'totalShareholderEquity', name: 'ส่วนของผู้ถือหุ้น' },
+            { key: 'operatingCashflow', name: 'กระแสเงินสดจากการดำเนินงาน' },
+            { key: 'cashflowFromInvestment', name: 'กระแสเงินสดจากการลงทุน' },
+            { key: 'cashflowFromFinancing', name: 'กระแสเงินสดจากการจัดหาเงิน' },
+          ];
+
+          const financialData = metrics.map(metric => {
+            if (!reports[0][metric.key]) return null;
+            return {
+              metric: metric.name,
+              values: reports.map((r:any) => {
+                const val = parseFloat(r[metric.key]);
+                return isNaN(val) ? 'N/A' : val / 1_000_000; // in millions
+              })
+            }
+          }).filter((item): item is { metric: string; values: (string | number)[] } => item !== null);
+
+          return { labels, data: financialData };
+        }
+
+        const incomeData = formatFinancials(incomeStatement, 'annualReports');
+        const balanceData = formatFinancials(balanceSheet, 'annualReports');
+        const cashData = formatFinancials(cashFlow, 'annualReports');
+        
         return {
             ticker: overview.Symbol,
             companyName: overview.Name,
@@ -114,19 +159,18 @@ export async function getRealStockData(ticker: string): Promise<Stock | null> {
             peRatio: parseFloat(overview.PERatio),
             pegRatio: parseFloat(overview.PEGRatio),
             psRatio: parseFloat(overview.PriceToSalesRatioTTM),
-            epsGrowth: parseFloat(overview.QuarterlyEarningsGrowthYOY),
+            epsGrowth: parseFloat(overview.QuarterlyEarningsGrowthYOY) * 100, // as percentage
             dividendYield: parseFloat(overview.DividendYield) * 100,
             payoutRatio: parseFloat(overview.PayoutRatio) * 100,
             businessSummary: overview.Description,
             priceHistory: priceHistory,
-            // Financials, ratios and dividends are left empty as we are not fetching them yet
-            // to avoid hitting API limits during development.
             financials: {
-                incomeStatement: { labels: [], data: [] },
-                balanceSheet: { labels: [], data: [] },
-                cashFlow: { labels: [], data: [] },
+                incomeStatement: incomeData,
+                balanceSheet: balanceData,
+                cashFlow: cashData,
             },
-            ratios: [],
+            // This can be expanded later
+            ratios: [], 
             dividends: [],
         };
     } catch (error) {

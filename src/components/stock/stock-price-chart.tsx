@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Stock } from '@/lib/types';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 type StockPriceChartProps = {
   stock: Stock;
@@ -20,9 +20,35 @@ const chartConfig = {
 };
 
 export function StockPriceChart({ stock }: StockPriceChartProps) {
+  const [timeRange, setTimeRange] = useState('1Y');
+
   const chartData = useMemo(() => {
-    return stock.priceHistory.map(item => ({...item, price: Number(item.price)}));
-  }, [stock.priceHistory]);
+    const allData = stock.priceHistory.map(item => ({...item, price: Number(item.price)}));
+    const now = new Date();
+    
+    let fromDate = new Date();
+    switch (timeRange) {
+        case '1W':
+            fromDate.setDate(now.getDate() - 7);
+            break;
+        case '1M':
+            fromDate.setMonth(now.getMonth() - 1);
+            break;
+        case 'YTD':
+            fromDate = new Date(now.getFullYear(), 0, 1);
+            break;
+        case '1Y':
+            fromDate.setFullYear(now.getFullYear() - 1);
+            break;
+        case '5Y':
+             fromDate.setFullYear(now.getFullYear() - 5);
+            break;
+        default:
+            fromDate.setFullYear(now.getFullYear() - 1);
+    }
+    return allData.filter(item => new Date(item.date) >= fromDate);
+
+  }, [stock.priceHistory, timeRange]);
 
   if (!chartData || chartData.length === 0) {
     return (
@@ -44,7 +70,7 @@ export function StockPriceChart({ stock }: StockPriceChartProps) {
           <CardTitle className="font-headline">กราฟราคาหุ้น</CardTitle>
           <CardDescription>แสดงการเคลื่อนไหวของราคาในช่วงเวลาที่เลือก</CardDescription>
         </div>
-        <ToggleGroup type="single" defaultValue="1Y" size="sm">
+        <ToggleGroup type="single" defaultValue={timeRange} onValueChange={setTimeRange} size="sm">
             <ToggleGroupItem value="1W">1W</ToggleGroupItem>
             <ToggleGroupItem value="1M">1M</ToggleGroupItem>
             <ToggleGroupItem value="YTD">YTD</ToggleGroupItem>
@@ -76,18 +102,19 @@ export function StockPriceChart({ stock }: StockPriceChartProps) {
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              domain={['dataMin - 10', 'dataMax + 10']}
+              domain={['dataMin - (dataMin * 0.1)', 'dataMax + (dataMax * 0.1)']}
               tickFormatter={(value) => `$${Number(value).toFixed(0)}`}
             />
             <Tooltip
               cursor={{ strokeDasharray: '3 3' }}
               content={<ChartTooltipContent 
-                formatter={(value, name) => (`$${Number(value).toFixed(2)}`, name)}
+                formatter={(value) => (`$${Number(value).toFixed(2)}`, null)}
                 labelFormatter={(label) => new Date(label).toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric' })}
               />}
             />
             <Line
               dataKey="price"
+              name="Price"
               type="monotone"
               stroke="var(--color-price)"
               strokeWidth={2}

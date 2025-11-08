@@ -13,29 +13,36 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const FinancialsTable = ({ data }: { data: Stock['financials']['incomeStatement'] }) => (
-    <div className="overflow-x-auto">
-        <Table>
-            <TableHeader>
-                <TableRow>
-                <TableHead>รายการ</TableHead>
-                {data.labels.map(label => <TableHead key={label} className="text-right">{label}</TableHead>)}
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {data.data.map(row => (
-                <TableRow key={row.metric}>
-                    <TableCell className="font-medium">{row.metric}</TableCell>
-                    {row.values.map((value, index) => (
-                    <TableCell key={index} className="text-right font-mono">
-                        {typeof value === 'number' ? value.toLocaleString() : value}
-                    </TableCell>
+const FinancialsTable = ({ data, title }: { data: Stock['financials']['incomeStatement'], title: string }) => (
+    <Card>
+      <CardHeader>
+          <CardTitle className="font-headline">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>รายการ (ล้าน USD)</TableHead>
+                    {data.labels.map(label => <TableHead key={label} className="text-right">{label}</TableHead>)}
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {data.data.map(row => (
+                    <TableRow key={row.metric}>
+                        <TableCell className="font-medium">{row.metric}</TableCell>
+                        {row.values.map((value, index) => (
+                        <TableCell key={index} className="text-right font-mono">
+                            {typeof value === 'number' ? value.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : value}
+                        </TableCell>
+                        ))}
+                    </TableRow>
                     ))}
-                </TableRow>
-                ))}
-            </TableBody>
-        </Table>
-    </div>
+                </TableBody>
+            </Table>
+        </div>
+      </CardContent>
+    </Card>
 );
 
 const RatiosTable = ({ data }: { data: Stock['ratios'] }) => (
@@ -81,14 +88,18 @@ const DividendsTable = ({ data }: { data: Stock['dividends'] }) => (
 
 
 export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: NewsArticle[], newsError?: string }) {
+  const hasFinancials = stock.financials.incomeStatement.data.length > 0 ||
+                        stock.financials.balanceSheet.data.length > 0 ||
+                        stock.financials.cashFlow.data.length > 0;
+
   return (
     <Tabs defaultValue="overview">
       <TabsList className="grid w-full grid-cols-5">
         <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
         <TabsTrigger value="analysis">บทวิเคราะห์ AI</TabsTrigger>
         <TabsTrigger value="news">ข่าวล่าสุด</TabsTrigger>
-        <TabsTrigger value="financials">งบการเงิน</TabsTrigger>
-        <TabsTrigger value="ratios">อัตราส่วน</TabsTrigger>
+        <TabsTrigger value="financials" disabled={!hasFinancials}>งบการเงิน</TabsTrigger>
+        <TabsTrigger value="ratios" disabled={stock.ratios.length === 0}>อัตราส่วน</TabsTrigger>
       </TabsList>
       <TabsContent value="overview" className="mt-4">
         <Card>
@@ -129,30 +140,10 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
         </Card>
       </TabsContent>
       <TabsContent value="financials" className="mt-4 space-y-4">
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">งบกำไรขาดทุน</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <FinancialsTable data={stock.financials.incomeStatement} />
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">งบดุล</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <FinancialsTable data={stock.financials.balanceSheet} />
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">งบกระแสเงินสด</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <FinancialsTable data={stock.financials.cashFlow} />
-            </CardContent>
-        </Card>
+        {stock.financials.incomeStatement.data.length > 0 && <FinancialsTable data={stock.financials.incomeStatement} title="งบกำไรขาดทุน" />}
+        {stock.financials.balanceSheet.data.length > 0 && <FinancialsTable data={stock.financials.balanceSheet} title="งบดุล" />}
+        {stock.financials.cashFlow.data.length > 0 && <FinancialsTable data={stock.financials.cashFlow} title="งบกระแสเงินสด" />}
+        {!hasFinancials && <p>ไม่มีข้อมูลงบการเงินสำหรับหุ้นตัวนี้</p>}
       </TabsContent>
       <TabsContent value="ratios" className="mt-4">
         <Card>
@@ -161,6 +152,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
             </CardHeader>
             <CardContent>
                 <RatiosTable data={stock.ratios} />
+                 {stock.ratios.length === 0 && <p>ไม่มีข้อมูลอัตราส่วนสำหรับหุ้นตัวนี้</p>}
             </CardContent>
         </Card>
       </TabsContent>
