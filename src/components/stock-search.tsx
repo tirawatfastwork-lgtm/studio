@@ -11,6 +11,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandTitle,
 } from '@/components/ui/command';
 import { searchStocks } from '@/lib/mock-data';
 import type { StockSearchResult } from '@/lib/types';
@@ -39,7 +40,12 @@ export function StockSearch() {
     if (debouncedQuery) {
       setLoading(true);
       searchStocks(debouncedQuery).then((res) => {
-        setResults(res);
+        // Filter out duplicate tickers
+        const uniqueResults = res.filter(
+          (stock, index, self) =>
+            index === self.findIndex((s) => s.ticker === stock.ticker)
+        );
+        setResults(uniqueResults);
         setLoading(false);
       });
     } else {
@@ -49,6 +55,7 @@ export function StockSearch() {
 
   const handleSelect = (ticker: string) => {
     setOpen(false);
+    setQuery('');
     router.push(`/stock/${ticker}`);
   };
 
@@ -62,12 +69,13 @@ export function StockSearch() {
         <Search className="mr-2 h-4 w-4" />
         <span className="hidden lg:inline-flex">ค้นหาหุ้น...</span>
         <span className="inline-flex lg:hidden">ค้นหา...</span>
-        <kbd className="pointer-events-none absolute right-1.5 top-2 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+        <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
           <span className="text-xs">⌘</span>K
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput 
+        <CommandTitle className="sr-only">ค้นหาหุ้น</CommandTitle>
+        <CommandInput
           placeholder="พิมพ์ชื่อบริษัทหรือสัญลักษณ์หุ้น..."
           value={query}
           onValueChange={setQuery}
@@ -76,9 +84,9 @@ export function StockSearch() {
           {loading && <CommandEmpty>กำลังค้นหา...</CommandEmpty>}
           {!loading && !results.length && debouncedQuery && <CommandEmpty>ไม่พบผลลัพธ์</CommandEmpty>}
           <CommandGroup heading="หุ้น">
-            {results.map((stock) => (
+            {results.map((stock, index) => (
               <CommandItem
-                key={stock.ticker}
+                key={`${stock.ticker}-${index}`}
                 value={`${stock.ticker} ${stock.companyName}`}
                 onSelect={() => handleSelect(stock.ticker)}
                 className="cursor-pointer"
