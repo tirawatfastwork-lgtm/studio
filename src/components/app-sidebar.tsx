@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChartCandlestick, Home, Settings } from 'lucide-react';
+import { Home, Settings } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import {
   Sidebar,
@@ -14,8 +14,6 @@ import {
   SidebarFooter
 } from '@/components/ui/sidebar';
 import { UserNav } from '@/components/user-nav';
-import { cn } from '@/lib/utils';
-
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'แดชบอร์ด' },
@@ -33,14 +31,14 @@ export function AppSidebar() {
       <SidebarHeader>
         <Link
           href="/dashboard"
-          className="flex items-center justify-center gap-2 rounded-lg p-2 font-headline text-lg font-semibold text-primary group-data-[collapsible=icon]:hidden"
+          className="flex items-center justify-center gap-2 rounded-lg p-2 font-headline text-lg font-semibold text-sidebar-primary group-data-[collapsible=icon]:hidden"
         >
           <Logo className="size-6 shrink-0" />
           <h1>AlphaKit.ai</h1>
         </Link>
          <Link
           href="/dashboard"
-          className="hidden items-center justify-center gap-2 rounded-lg bg-primary p-2 font-headline text-lg font-semibold text-primary-foreground group-data-[collapsible=icon]:flex"
+          className="hidden items-center justify-center gap-2 rounded-lg bg-sidebar-primary p-2 font-headline text-lg font-semibold text-sidebar-primary-foreground group-data-[collapsible=icon]:flex"
         >
           <Logo className="size-6 shrink-0" />
         </Link>
