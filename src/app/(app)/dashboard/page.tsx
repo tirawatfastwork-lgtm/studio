@@ -67,6 +67,9 @@ export default function DashboardPage() {
                   <TableHead>บริษัท</TableHead>
                   <TableHead className="text-right">ราคาล่าสุด</TableHead>
                   <TableHead className="text-right">เปลี่ยนแปลง (%)</TableHead>
+                  <TableHead className="text-right">P/E</TableHead>
+                  <TableHead className="text-right">PEG</TableHead>
+                  <TableHead className="text-right">P/S</TableHead>
                   <TableHead className="text-right">รายได้ (YoY)</TableHead>
                   <TableHead className="text-right">กำไรสุทธิ (YoY)</TableHead>
                   {isEditing && <TableHead className="text-right w-[50px]">ลบ</TableHead>}
@@ -87,6 +90,9 @@ export default function DashboardPage() {
                         {stock.changePercent.toFixed(2)}%
                       </span>
                     </TableCell>
+                    <TableCell className="text-right">{stock.peRatio?.toFixed(2) ?? 'N/A'}</TableCell>
+                    <TableCell className="text-right">{stock.pegRatio?.toFixed(2) ?? 'N/A'}</TableCell>
+                    <TableCell className="text-right">{stock.psRatio?.toFixed(2) ?? 'N/A'}</TableCell>
                     <TableCell className="text-right">
                       <GrowthBadge value={stock.revenueGrowthYoY} />
                     </TableCell>
