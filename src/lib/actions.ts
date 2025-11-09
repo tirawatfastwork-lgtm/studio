@@ -3,6 +3,7 @@
 import {
   analyzeCompanyQualitatively,
   type AnalyzeCompanyQualitativelyInput,
+  type AnalyzeCompanyQualitativelyOutput
 } from '@/ai/flows/ai-powered-qualitative-analysis';
 import {
   getExecutiveAnalysis as getExecutiveAnalysisFlow,
@@ -10,12 +11,12 @@ import {
 } from '@/ai/flows/executive-analysis';
 import type { NewsArticle } from '@/lib/types';
 
-export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyInput) {
+export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyInput): Promise<{ success: boolean, analysis?: AnalyzeCompanyQualitativelyOutput, error?: string }> {
   try {
     // Simulate a delay to show loading states
     await new Promise((resolve) => setTimeout(resolve, 1500));
     const result = await analyzeCompanyQualitatively(input);
-    return { success: true, analysis: result.qualitativeAnalysis };
+    return { success: true, analysis: result };
   } catch (error) {
     console.error('Error getting qualitative analysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ด้วย AI' };

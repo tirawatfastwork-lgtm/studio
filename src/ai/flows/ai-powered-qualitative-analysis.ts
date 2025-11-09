@@ -18,7 +18,11 @@ const AnalyzeCompanyQualitativelyInputSchema = z.object({
 export type AnalyzeCompanyQualitativelyInput = z.infer<typeof AnalyzeCompanyQualitativelyInputSchema>;
 
 const AnalyzeCompanyQualitativelyOutputSchema = z.object({
-  qualitativeAnalysis: z.string().describe('An AI-powered qualitative analysis of the company, its fundamentals, and business factors.'),
+  businessModel: z.string().describe('บทวิเคราะห์รูปแบบธุรกิจ: บริษัทสร้างรายได้อย่างไร'),
+  competitiveAdvantage: z.string().describe('บทวิเคราะห์ความได้เปรียบทางการแข่งขัน: อะไรคือป้อมปราการทางธุรกิจ (Moat)'),
+  growthDrivers: z.string().describe('บทวิเคราะห์ปัจจัยขับเคลื่อนการเติบโต: อะไรคือศักยภาพขับเคลื่อนสำหรับการเติบโตในอนาคต'),
+  riskFactors: z.string().describe('บทวิเคราะห์ปัจจัยเสี่ยง: ความเสี่ยงหลักที่ธุรกิจกำลังเผชิญอยู่คืออะไร'),
+  summary: z.string().describe('สรุปภาพรวมและวิทยานิพนธ์การลงทุน (Investment Thesis)'),
 });
 export type AnalyzeCompanyQualitativelyOutput = z.infer<typeof AnalyzeCompanyQualitativelyOutputSchema>;
 
@@ -32,15 +36,14 @@ const analyzeCompanyQualitativelyPrompt = ai.definePrompt({
   output: {schema: AnalyzeCompanyQualitativelyOutputSchema},
   prompt: `คุณคือผู้เชี่ยวชาญด้านนักวิเคราะห์การเงินที่ให้การวิเคราะห์เชิงคุณภาพของบริษัทต่างๆ.
 
-  จงวิเคราะห์บริษัทจากข้อมูลที่ให้มา โดยเน้นที่ปัจจัยพื้นฐานที่สำคัญและปัจจัยทางธุรกิจหลัก โปรดให้การวิเคราะห์เชิงคุณภาพที่กระชับแต่ให้ข้อมูลเชิงลึก จัดโครงสร้างการวิเคราะห์ของคุณออกเป็นส่วนๆ ดังต่อไปนี้:
-  1. รูปแบบธุรกิจ: บริษัทสร้างรายได้อย่างไร?
-  2. ความได้เปรียบทางการแข่งขัน: อะไรคือป้อมปราการทางธุรกิจ (Moat) ของบริษัท? (เช่น, brand, network effects, switching cost, patents)
-  3. ปัจจัยขับเคลื่อนการเติบโต: อะไรคือศักยภาพขับเคลื่อนสำหรับการเติบโตในอนาคต?
-  4. ปัจจัยเสี่ยง: ความเสี่ยงหลักที่ธุรกิจกำลังเผชิญอยู่คืออะไร?
-  5. สรุปภาพรวม: บทสรุปวิทยานิพนธ์การลงทุน (Investment Thesis)
-
-จัดเรียงข้อมูลให้อ่านง่าย และเข้าใจง่าย อาจจะสรุปเป็น Bullet 
+  จงวิเคราะห์บริษัทจากข้อมูลที่ให้มา และสรุปประเด็นสำคัญลงในแต่ละหัวข้อต่อไปนี้ให้กระชับและเข้าใจง่าย:
   
+  - รูปแบบธุรกิจ
+  - ความได้เปรียบทางการแข่งขัน
+  - ปัจจัยขับเคลื่อนการเติบโต
+  - ปัจจัยเสี่ยง
+  - สรุปภาพรวม
+ 
   Company Name: {{{companyName}}}
   Ticker Symbol: {{{ticker}}}
   Business Summary: {{{businessSummary}}}
