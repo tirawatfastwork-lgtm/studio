@@ -91,9 +91,8 @@ export async function getStockMetrics(ticker: string) {
 
 export async function getPriceHistory(ticker: string): Promise<{ date: string; price: number }[]> {
     const data = await alphaVantageFetch({
-        function: 'TIME_SERIES_DAILY_ADJUSTED',
+        function: 'TIME_SERIES_DAILY',
         symbol: ticker,
-        outputsize: 'full' // Get up to 20+ years of data
     });
 
     const timeSeries = data['Time Series (Daily)'];
@@ -103,8 +102,7 @@ export async function getPriceHistory(ticker: string): Promise<{ date: string; p
       .map(([date, values]: [string, any]) => ({
         date,
         price: parseFloat(values['4. close'])
-      }))
-      .slice(0, 365 * 5); // Limit to last 5 years
+      }));
 }
 
 export async function getCompanyNews(ticker: string): Promise<NewsArticle[]> {
