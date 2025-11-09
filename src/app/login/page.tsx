@@ -6,8 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/logo';
-import { useState } from 'react';
-import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useState, useEffect } from 'react';
+import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { app } from '@/firebase/client-app';
@@ -20,6 +20,26 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const auth = getAuth(app);
+
+  useEffect(() => {
+    setLoading(true);
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          router.push('/dashboard');
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Provider login redirect error', error);
+        toast({
+          variant: 'destructive',
+          title: 'การเข้าสู่ระบบล้มเหลว',
+          description: error.message,
+        });
+        setLoading(false);
+      });
+  }, [auth, router, toast]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,19 +60,8 @@ export default function LoginPage() {
 
   const handleGoogleLogin = async () => {
     setLoading(true);
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-      router.push('/dashboard');
-    } catch (error: any) {
-      console.error('Provider login error', error);
-      // Handle specific errors, like account-exists-with-different-credential
-      toast({
-        variant: 'destructive',
-        title: 'การเข้าสู่ระบบล้มเหลว',
-        description: error.message,
-      });
-    }
-    setLoading(false);
+    const provider = new GoogleAuthProvider();
+    await signInWithRedirect(auth, provider);
   };
 
   return (

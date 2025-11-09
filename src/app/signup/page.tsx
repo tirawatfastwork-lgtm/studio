@@ -12,8 +12,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/logo';
-import { useState } from 'react';
-import { getAuth, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useState, useEffect } from 'react';
+import { getAuth, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { app } from '@/firebase/client-app';
@@ -27,6 +27,30 @@ export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
   const auth = getAuth(app);
+
+  useEffect(() => {
+    setLoading(true);
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          toast({
+            title: 'สมัครสมาชิกสำเร็จ',
+            description: 'กำลังนำคุณไปยังแดชบอร์ด',
+          });
+          router.push('/dashboard');
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Provider signup redirect error', error);
+        toast({
+          variant: 'destructive',
+          title: 'Signup Failed',
+          description: error.message,
+        });
+        setLoading(false);
+      });
+  }, [auth, router, toast]);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,23 +80,8 @@ export default function SignupPage() {
   
   const handleGoogleSignup = async () => {
     setLoading(true);
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-      toast({
-        title: 'สมัครสมาชิกสำเร็จ',
-        description: 'กำลังนำคุณไปยังแดชบอร์ด',
-      });
-      router.push('/dashboard');
-    } catch (error: any)
-      {
-      console.error('Provider signup error', error);
-       toast({
-        variant: 'destructive',
-        title: 'Signup Failed',
-        description: error.message,
-      });
-    }
-    setLoading(false);
+    const provider = new GoogleAuthProvider();
+    await signInWithRedirect(auth, provider);
   };
 
   return (
