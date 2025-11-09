@@ -9,13 +9,14 @@ import { StockDataTabs } from '@/components/stock/stock-data-tabs';
 import { ActionsSidebar } from '@/components/stock/actions-sidebar';
 import type { NewsArticle, Stock } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, ChevronLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getStockFromSheet } from '@/lib/google-sheets';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 async function getStock(ticker: string): Promise<Stock | null> {
     try {
-        // We will replace this with a fully implemented function once the Google Sheet is ready.
         const stockData = await getStockFromSheet(ticker);
         return stockData;
     } catch (error) {
@@ -32,14 +33,20 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
     return (
       <div className="flex min-h-screen w-full flex-col">
         <AppHeader title="ไม่พบข้อมูล" />
-        <main className="flex-1 p-4 md:p-8">
-            <Alert variant="destructive">
+        <main className="flex flex-1 flex-col items-center justify-center p-4 text-center md:p-8">
+            <Alert variant="destructive" className="max-w-lg">
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
                 ไม่สามารถโหลดข้อมูลสำหรับสัญลักษณ์หุ้น "{params.ticker.toUpperCase()}" ได้ อาจเป็นเพราะสัญลักษณ์ไม่ถูกต้อง, หรือยังไม่มีข้อมูลสำหรับหุ้นตัวนี้ใน Google Sheet ของคุณ
               </AlertDescription>
             </Alert>
+             <Button variant="outline" asChild className="mt-4">
+                <Link href="/dashboard">
+                    <ChevronLeft className="mr-2 h-4 w-4" />
+                    กลับไปที่แดชบอร์ด
+                </Link>
+            </Button>
         </main>
       </div>
     )
