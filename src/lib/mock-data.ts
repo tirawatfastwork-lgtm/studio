@@ -126,6 +126,50 @@ export const mockStockData: { [key: string]: Stock } = {
     ratios: [],
     dividends: []
   },
+  AMZN: {
+    ticker: 'AMZN',
+    companyName: 'Amazon.com, Inc.',
+    price: 183.63,
+    changePercent: -0.11,
+    marketCap: 1910000000000,
+    peRatio: 51.9,
+    pegRatio: 1.3,
+    psRatio: 3.1,
+    epsGrowth: 224.0,
+    dividendYield: 0.0,
+    payoutRatio: 0.0,
+    businessSummary: 'Amazon.com, Inc. ดำเนินธุรกิจค้าปลีกออนไลน์และให้บริการคลาวด์คอมพิวติ้ง บริษัทนำเสนอสินค้าและเนื้อหาที่หลากหลายซึ่งซื้อทางกายภาพและดิจิทัลผ่านเว็บไซต์และอุปกรณ์มือถือ',
+    priceHistory: [],
+    financials: {
+      incomeStatement: { labels: [], data: [] },
+      balanceSheet: { labels: [], data: [] },
+      cashFlow: { labels: [], data: [] },
+    },
+    ratios: [],
+    dividends: []
+  },
+  TSLA: {
+    ticker: 'TSLA',
+    companyName: 'Tesla, Inc.',
+    price: 184.86,
+    changePercent: 0.83,
+    marketCap: 590000000000,
+    peRatio: 42.5,
+    pegRatio: 1.8,
+    psRatio: 5.9,
+    epsGrowth: -55.0,
+    dividendYield: 0.0,
+    payoutRatio: 0.0,
+    businessSummary: 'Tesla, Inc. ออกแบบ พัฒนา ผลิต และจำหน่ายรถยนต์ไฟฟ้าและระบบผลิตและจัดเก็บพลังงานที่ยั่งยืน บริษัทดำเนินงานผ่านสองส่วน: ยานยนต์ และการผลิตและจัดเก็บพลังงาน',
+    priceHistory: [],
+    financials: {
+      incomeStatement: { labels: [], data: [] },
+      balanceSheet: { labels: [], data: [] },
+      cashFlow: { labels: [], data: [] },
+    },
+    ratios: [],
+    dividends: []
+  },
 };
 
 export const mockWatchlist: WatchlistItem[] = [
