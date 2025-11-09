@@ -31,10 +31,11 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
     <Button 
       onClick={handleClick} 
       disabled={isLoading} 
-      variant={isAdded ? "default" : "outline"} 
+      variant={isAdded ? "secondary" : "outline"} 
+      size="sm"
       className="w-full transition-all"
     >
-      <Icon className={cn("mr-2 h-4 w-4", isAdded && "fill-yellow-400 text-yellow-400")} />
+      <Icon className={cn("mr-2 h-4 w-4", isAdded && "text-yellow-400 fill-yellow-400")} />
       {isLoading ? 'กำลังดำเนินการ...' : isAdded ? 'อยู่ในรายการติดตาม' : 'เพิ่มในรายการติดตาม'}
     </Button>
   );

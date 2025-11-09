@@ -1,6 +1,6 @@
 'use client';
 
-import { getWatchlist } from '@/lib/mock-data';
+import { getWatchlist } from '@/lib/actions';
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import type { WatchlistItem } from '@/lib/types';
 import { Trash2, Pencil, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const GrowthBadge = ({ value }: { value: number }) => {
   const isPositive = value >= 0;
@@ -51,13 +52,24 @@ const TableHeadWithTooltip = ({ children, tooltip }: { children: React.ReactNode
 
 export default function DashboardPage() {
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
-    getWatchlist().then(setWatchlist);
+    const fetchWatchlist = async () => {
+      setLoading(true);
+      const result = await getWatchlist();
+      if (result.success && result.watchlist) {
+        setWatchlist(result.watchlist);
+      }
+      // TODO: Handle error case
+      setLoading(false);
+    };
+    fetchWatchlist();
   }, []);
   
   const handleRemove = (ticker: string) => {
+    // This should call a server action to remove from the database
     setWatchlist(current => current.filter(stock => stock.ticker !== ticker));
   };
 
@@ -104,7 +116,22 @@ export default function DashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {watchlist.map((stock) => (
+                {loading ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell><Skeleton className="h-5 w-[80px]" /></TableCell>
+                      <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-[70px] ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-[70px] ml-auto" /></TableCell>
+                      {isEditing && <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto rounded-full" /></TableCell>}
+                    </TableRow>
+                  ))
+                ) : watchlist.map((stock) => (
                   <TableRow key={stock.ticker}>
                     <TableCell className="font-medium">
                        <Link href={`/stock/${stock.ticker}`} className="hover:underline">
@@ -139,6 +166,12 @@ export default function DashboardPage() {
                 ))}
               </TableBody>
             </Table>
+            {!loading && watchlist.length === 0 && (
+              <div className="text-center py-10">
+                <p className="text-muted-foreground">คุณยังไม่ได้เพิ่มหุ้นในรายการติดตาม</p>
+                <Button variant="link" asChild><Link href="/stock/AAPL">ลองค้นหาหุ้นเพื่อเริ่มต้น</Link></Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </main>

@@ -10,7 +10,8 @@ import {
   type ExecutiveAnalysisInput,
   type ExecutiveAnalysisOutput,
 } from '@/ai/flows/executive-analysis';
-import type { NewsArticle } from '@/lib/types';
+import type { NewsArticle, WatchlistItem } from '@/lib/types';
+import { getWatchlist as getMockWatchlist } from './mock-data';
 
 export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyInput): Promise<{ success: boolean, analysis?: AnalyzeCompanyQualitativelyOutput, error?: string }> {
   try {
@@ -57,5 +58,16 @@ export async function getStockNews(query: string): Promise<{ success: boolean, a
   } catch (error) {
     console.error('Error fetching stock news:', error);
     return { success: false, error: 'ไม่สามารถดึงข้อมูลข่าวสารได้' };
+  }
+}
+
+export async function getWatchlist(): Promise<{ success: boolean, watchlist?: WatchlistItem[], error?: string }> {
+  try {
+    // This will be replaced with a real database call
+    const watchlist = await getMockWatchlist();
+    return { success: true, watchlist };
+  } catch (error) {
+    console.error('Error fetching watchlist:', error);
+    return { success: false, error: 'Could not fetch watchlist.' };
   }
 }

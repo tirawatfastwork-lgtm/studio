@@ -17,7 +17,7 @@ export default function LoginPage() {
               <Logo className="size-10 text-primary" />
             </Link>
           </div>
-          <CardTitle className="text-2xl font-body">เข้าสู่ระบบ AlphaKit.ai</CardTitle>
+          <CardTitle className="text-2xl font-body">เข้าสู่ระบบ</CardTitle>
           <CardDescription>
             กรอกอีเมลและรหัสผ่านของคุณเพื่อเข้าถึงแดชบอร์ด
           </CardDescription>
@@ -52,7 +52,7 @@ export default function LoginPage() {
           </div>
           <div className="mt-4 text-center text-sm">
             ยังไม่มีบัญชี?{' '}
-            <Link href="/pricing" className="underline">
+            <Link href="/signup" className="underline">
               สมัครสมาชิก
             </Link>
           </div>
