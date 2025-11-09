@@ -20,9 +20,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
-  const auth = getAuth(app);
+  const auth = app ? getAuth(app) : null;
 
   useEffect(() => {
+    if (!auth) {
+        setLoading(false);
+        return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
@@ -40,6 +44,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [auth, router, pathname]);
   
   const isPublicPath = publicPaths.includes(pathname) || pathname.startsWith('/stock/');
+
+  // If firebase is not configured, just render children for public paths
+  if (!auth && isPublicPath) {
+      return <>{children}</>;
+  }
+  if (!auth && !isPublicPath) {
+    // Or redirect to login if trying to access a protected page
+    router.push('/login');
+    return null;
+  }
 
   if (loading && !isPublicPath) {
     return (
