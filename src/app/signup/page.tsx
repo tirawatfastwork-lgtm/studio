@@ -16,7 +16,7 @@ import { useState, useEffect } from 'react';
 import { getAuth, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { app } from '@/firebase/client-app';
+import { auth } from '@/firebase/client-app';
 import { GoogleIcon } from '@/components/google-icon';
 
 export default function SignupPage() {
@@ -26,9 +26,12 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-  const auth = getAuth(app);
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     getRedirectResult(auth)
       .then((result) => {
@@ -54,6 +57,14 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) {
+        toast({
+          variant: 'destructive',
+          title: 'การสมัครสมาชิกล้มเหลว',
+          description: 'Firebase ยังไม่ได้ตั้งค่าอย่างถูกต้อง',
+        });
+        return;
+    }
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -92,6 +103,14 @@ export default function SignupPage() {
   };
   
   const handleGoogleSignup = async () => {
+     if (!auth) {
+        toast({
+          variant: 'destructive',
+          title: 'การสมัครสมาชิกล้มเหลว',
+          description: 'Firebase ยังไม่ได้ตั้งค่าอย่างถูกต้อง',
+        });
+        return;
+    }
     setLoading(true);
     const provider = new GoogleAuthProvider();
     await signInWithRedirect(auth, provider);
