@@ -1,3 +1,4 @@
+
 import { notFound } from 'next/navigation';
 import { getStockNews } from '@/lib/actions';
 import { AppHeader } from '@/components/app-header';
@@ -57,7 +58,7 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
             <Card>
               <CardHeader>
                 <CardTitle>สรุปบริษัท</CardTitle>
-              </Header>
+              </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">{stock.businessSummary}</p>
               </CardContent>

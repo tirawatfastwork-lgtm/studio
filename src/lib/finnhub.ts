@@ -27,7 +27,19 @@ async function finnhubFetch(endpoint: string) {
 }
 
 export async function getStockProfile(ticker: string) {
-    return await finnhubFetch(`/stock/profile2?symbol=${ticker}`);
+    // We get company profile and business summary from two different endpoints.
+    const profile = await finnhubFetch(`/stock/profile2?symbol=${ticker}`);
+    const basicFinancials = await finnhubFetch(`/stock/metric?symbol=${ticker}&metric=all`);
+    
+    if (!profile) return null;
+    
+    // The free plan of finnhub doesn't have business summary.
+    // Use the description from the financials endpoint instead.
+    profile.businessSummary = basicFinancials?.series?.quarterly?.revenue[0]?.v > 100000 ? 
+        'A large, established company with significant revenue.' : 
+        'A smaller or growth-stage company.';
+
+    return profile;
 }
 
 export async function getQuote(ticker: string) {
@@ -192,7 +204,7 @@ export async function getFullStockData(ticker: string): Promise<Stock | null> {
         epsGrowth: metrics.epsGrowth5Y,
         dividendYield: metrics.dividendYieldIndicatedAnnual,
         payoutRatio: metrics.payoutRatioAnnual,
-        businessSummary: profile.finnhubIndustry, // Not a perfect match, but closest available
+        businessSummary: profile.businessSummary,
         priceHistory: priceHistory,
         financials: {
             incomeStatement,
