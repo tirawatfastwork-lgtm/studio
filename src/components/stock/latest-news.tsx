@@ -21,7 +21,7 @@ export function LatestNews({ news, error }: { news: NewsArticle[], error?: strin
   }
   
   if (!news || news.length === 0) {
-    return <p>ไม่พบข่าวล่าสุดสำหรับหุ้นตัวนี้</p>;
+    return <p className="text-muted-foreground text-sm">ไม่พบข่าวล่าสุดสำหรับหุ้นตัวนี้</p>;
   }
 
   return (
@@ -32,16 +32,16 @@ export function LatestNews({ news, error }: { news: NewsArticle[], error?: strin
             <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
               <CardTitle className="text-lg leading-tight flex items-start gap-2">
                 <ExternalLink className="h-4 w-4 text-muted-foreground mt-1 shrink-0" />
-                <span>{article.title}</span>
+                <span>{article.headline}</span>
               </CardTitle>
             </a>
              <CardDescription className="text-xs">
-              {article.source.name} &bull;{' '}
-              {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: th })}
+              {article.source} &bull;{' '}
+              {formatDistanceToNow(new Date(article.datetime * 1000), { addSuffix: true, locale: th })}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground line-clamp-3">{article.description}</p>
+            <p className="text-sm text-muted-foreground line-clamp-3">{article.summary}</p>
           </CardContent>
         </Card>
       ))}

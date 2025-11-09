@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { getStockData } from '@/lib/mock-data';
 import { getStockNews } from '@/lib/actions';
 import { AppHeader } from '@/components/app-header';
 import { StockHeaderSummary } from '@/components/stock/stock-header-summary';
@@ -7,13 +6,25 @@ import { RatiosGrid } from '@/components/stock/ratios-grid';
 import { StockPriceChart } from '@/components/stock/stock-price-chart';
 import { StockDataTabs } from '@/components/stock/stock-data-tabs';
 import { ActionsSidebar } from '@/components/stock/actions-sidebar';
-import type { NewsArticle } from '@/lib/types';
+import type { NewsArticle, Stock } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getFullStockData } from '@/lib/finnhub';
+
+async function getStock(ticker: string): Promise<Stock | null> {
+    try {
+        const stockData = await getFullStockData(ticker);
+        return stockData;
+    } catch (error) {
+        console.error(`Failed to get data for ${ticker}:`, error);
+        return null;
+    }
+}
+
 
 export default async function StockDetailPage({ params }: { params: { ticker: string } }) {
-  const stock = await getStockData(params.ticker);
+  const stock = await getStock(params.ticker);
   
   if (!stock) {
     return (
@@ -24,7 +35,7 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
-                ไม่สามารถโหลดข้อมูลสำหรับสัญลักษณ์หุ้น "{params.ticker}" ได้ อาจเป็นเพราะสัญลักษณ์ไม่ถูกต้อง
+                ไม่สามารถโหลดข้อมูลสำหรับสัญลักษณ์หุ้น "{params.ticker.toUpperCase()}" ได้ อาจเป็นเพราะสัญลักษณ์ไม่ถูกต้อง หรือเกินขีดจำกัดการเรียก API
               </AlertDescription>
             </Alert>
         </main>
@@ -32,7 +43,7 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
     )
   }
 
-  const newsResult = await getStockNews(stock.companyName);
+  const newsResult = await getStockNews(stock.companyName, stock.ticker);
   const news: NewsArticle[] = newsResult.success ? (newsResult.articles || []) : [];
 
 
@@ -46,7 +57,7 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
             <Card>
               <CardHeader>
                 <CardTitle>สรุปบริษัท</CardTitle>
-              </CardHeader>
+              </Header>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">{stock.businessSummary}</p>
               </CardContent>

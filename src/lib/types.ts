@@ -43,12 +43,15 @@ export type StockSearchResult = {
   companyName: string;
 };
 
+// Based on Finnhub
 export type NewsArticle = {
-  title: string;
-  description: string;
+  category: string;
+  datetime: number;
+  headline: string;
+  id: number;
+  image: string;
+  related: string;
+  source: string;
+  summary: string;
   url: string;
-  source: {
-    name: string;
-  };
-  publishedAt: string;
 };

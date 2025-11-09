@@ -12,7 +12,7 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
-import { searchStocks } from '@/lib/mock-data';
+import { searchStocks } from '@/lib/actions';
 import type { StockSearchResult } from '@/lib/types';
 import { useDebounce } from '@/hooks/use-debounce';
 import { DialogTitle } from '@/components/ui/dialog';
@@ -40,12 +40,7 @@ export function StockSearch() {
     if (debouncedQuery) {
       setLoading(true);
       searchStocks(debouncedQuery).then((res) => {
-        // Filter out duplicate tickers
-        const uniqueResults = res.filter(
-          (stock, index, self) =>
-            index === self.findIndex((s) => s.ticker === stock.ticker)
-        );
-        setResults(uniqueResults);
+        setResults(res);
         setLoading(false);
       });
     } else {
