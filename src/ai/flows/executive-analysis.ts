@@ -17,7 +17,7 @@ const ExecutiveAnalysisInputSchema = z.object({
 export type ExecutiveAnalysisInput = z.infer<typeof ExecutiveAnalysisInputSchema>;
 
 const ExecutiveAnalysisOutputSchema = z.object({
-  executiveAnalysis: z.string().describe("An AI-powered analysis of the company's executive leadership."),
+  executiveAnalysis: z.string().describe("An AI-powered analysis of the company's executive leadership, formatted as a readable article without markdown characters like '#' or '*'."),
 });
 export type ExecutiveAnalysisOutput = z.infer<typeof ExecutiveAnalysisOutputSchema>;
 
@@ -30,16 +30,11 @@ const executiveAnalysisPrompt = ai.definePrompt({
   input: {schema: ExecutiveAnalysisInputSchema},
   output: {schema: ExecutiveAnalysisOutputSchema},
   prompt: `คุณคือนักวิเคราะห์การเงินผู้เชี่ยวชาญ ที่เชี่ยวชาญด้านการวิเคราะห์ผู้บริหาร และการจัดการ
-1. วิเคราะห์ทีมผู้นำระดับสูงของบริษัทต่อไปนี้ โดยเน้นที่ซีอีโอและผู้บริหารระดับสูง ให้กระชับเข้าใจง่าย โดยอาจใช้ไอคอนน่ารักเพื่อสื่อถึงความเกี่ยวข้องกับหัวข้อนั้นๆ
-2. อภิปรายประสบการณ์ ผลงานที่ผ่านมา และความสำเร็จหรือข้อถกเถียงที่สำคัญ ห้กระชับเข้าใจง่าย โดยอาจใช้ไอคอนน่ารักเพื่อสื่อถึงความเกี่ยวข้องกับหัวข้อนั้นๆ
-3. วิเคราะห์จุดแข็งและจุดอ่อนที่อาจเกิดขึ้นของผู้นำอย่างกระชับแต่ลึกซึ้ง ห้กระชับเข้าใจง่าย โดยอาจใช้ไอคอนน่ารักเพื่อสื่อถึงความเกี่ยวข้องกับหัวข้อนั้นๆ
-4. จัดโครงสร้างการวิเคราะห์ของคุณโดยแบ่งส่วนสำหรับผู้บริหารระดับสูงแต่ละคน ห้กระชับเข้าใจง่าย โดยอาจใช้ไอคอนน่ารักเพื่อสื่อถึงความเกี่ยวข้องกับหัวข้อนั้นๆ
-
-สรุปการวิเคราะห์ให้กระชับและเข้าใจง่าย
-
- 
-
-
+  
+  วิเคราะห์ทีมผู้นำระดับสูงของบริษัทต่อไปนี้ โดยเน้นที่ซีอีโอและผู้บริหารระดับสูง อภิปรายประสบการณ์ ผลงานที่ผ่านมา และความสำเร็จหรือข้อถกเถียงที่สำคัญ รวมถึงจุดแข็งและจุดอ่อนที่อาจเกิดขึ้นของผู้นำ
+  
+  จัดโครงสร้างการวิเคราะห์ของคุณให้เป็นบทความที่อ่านง่าย ไม่ต้องใช้ Markdown (เช่น #, *, -) สำหรับการจัดรูปแบบ
+  
   Company Name: {{{companyName}}}
   Ticker Symbol: {{{ticker}}}
   `,

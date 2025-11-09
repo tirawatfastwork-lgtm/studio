@@ -8,6 +8,7 @@ import {
 import {
   getExecutiveAnalysis as getExecutiveAnalysisFlow,
   type ExecutiveAnalysisInput,
+  type ExecutiveAnalysisOutput,
 } from '@/ai/flows/executive-analysis';
 import type { NewsArticle } from '@/lib/types';
 
@@ -23,11 +24,11 @@ export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyI
   }
 }
 
-export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput) {
+export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promise<{ success: boolean, analysis?: ExecutiveAnalysisOutput, error?: string }> {
   try {
     await new Promise(resolve => setTimeout(resolve, 1500));
     const result = await getExecutiveAnalysisFlow(input);
-    return { success: true, analysis: result.executiveAnalysis };
+    return { success: true, analysis: result };
   } catch (error) {
     console.error('Error getting executive analysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ผู้บริหาร' };
