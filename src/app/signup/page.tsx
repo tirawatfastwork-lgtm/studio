@@ -64,7 +64,8 @@ export default function SignupPage() {
         description: 'กำลังนำคุณไปยังแดชบอร์ด',
       });
       router.push('/dashboard');
-    } catch (error: any) {
+    } catch (error: any)
+{
       console.error('Google signup error', error);
        toast({
         variant: 'destructive',

@@ -27,19 +27,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(user);
       setLoading(false);
       
-      const isPublicPath = publicPaths.includes(pathname);
+      const isPublicPath = publicPaths.includes(pathname) || pathname.startsWith('/stock/');
 
       if (!user && !isPublicPath) {
         router.push('/login');
-      } else if (user && isPublicPath && pathname !== '/') {
+      } else if (user && (pathname === '/login' || pathname === '/signup')) {
         router.push('/dashboard');
       }
     });
 
     return () => unsubscribe();
   }, [auth, router, pathname]);
+  
+  const isPublicPath = publicPaths.includes(pathname) || pathname.startsWith('/stock/');
 
-  if (loading) {
+  if (loading && !isPublicPath) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <div className="flex flex-col items-center gap-4">
@@ -53,9 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  const isPublicPath = publicPaths.includes(pathname);
   if (!user && !isPublicPath) {
-    // We are still showing the loader while redirecting
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <div className="flex flex-col items-center gap-4">
@@ -68,7 +68,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         </div>
     );
   }
-
 
   return (
     <AuthContext.Provider value={{ user, loading }}>

@@ -102,7 +102,7 @@ export default function LoginPage() {
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
               </Button>
-              <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={loading}>
+              <Button variant="outline" type="button" className="w-full" onClick={handleGoogleLogin} disabled={loading}>
                 เข้าสู่ระบบด้วย Google
               </Button>
             </div>
