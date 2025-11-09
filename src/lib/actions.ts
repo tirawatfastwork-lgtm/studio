@@ -14,6 +14,9 @@ import type { NewsArticle, WatchlistItem } from '@/lib/types';
 import { getWatchlist as getMockWatchlist } from './mock-data';
 
 export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyInput): Promise<{ success: boolean, analysis?: AnalyzeCompanyQualitativelyOutput, error?: string }> {
+  if (!process.env.GEMINI_API_KEY) {
+    return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ GEMINI_API_KEY โปรดตรวจสอบการตั้งค่าของคุณในไฟล์ .env' };
+  }
   try {
     // Simulate a delay to show loading states
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -26,6 +29,9 @@ export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyI
 }
 
 export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promise<{ success: boolean, analysis?: ExecutiveAnalysisOutput, error?: string }> {
+   if (!process.env.GEMINI_API_KEY) {
+    return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ GEMINI_API_KEY โปรดตรวจสอบการตั้งค่าของคุณในไฟล์ .env' };
+  }
   try {
     await new Promise(resolve => setTimeout(resolve, 1500));
     const result = await getExecutiveAnalysisFlow(input);
