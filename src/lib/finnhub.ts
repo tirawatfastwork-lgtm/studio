@@ -27,18 +27,14 @@ async function finnhubFetch(endpoint: string) {
 }
 
 export async function getStockProfile(ticker: string) {
-    // We get company profile and business summary from two different endpoints.
     const profile = await finnhubFetch(`/stock/profile2?symbol=${ticker}`);
-    const basicFinancials = await finnhubFetch(`/stock/metric?symbol=${ticker}&metric=all`);
-    
     if (!profile) return null;
     
-    // The free plan of finnhub doesn't have business summary.
-    // Use the description from the financials endpoint instead.
-    profile.businessSummary = basicFinancials?.series?.quarterly?.revenue[0]?.v > 100000 ? 
-        'A large, established company with significant revenue.' : 
-        'A smaller or growth-stage company.';
-
+    // The official `company-profile` endpoint with business summary is not available on free plan.
+    // We'll use a placeholder or description from another source if available.
+    // For now, we will use the industry as a placeholder.
+    profile.businessSummary = `An American company operating in the ${profile.finnhubIndustry} industry.`;
+    
     return profile;
 }
 
@@ -69,7 +65,7 @@ export async function getFinancialsAsReported(ticker: string): Promise<{
 
 export async function getPriceHistory(ticker: string): Promise<{ date: string; price: number }[]> {
     const to = Math.floor(Date.now() / 1000);
-    const from = to - (365 * 5 * 24 * 60 * 60); // 5 years
+    const from = to - (365 * 1 * 24 * 60 * 60); // 1 year
     const data = await finnhubFetch(`/stock/candle?symbol=${ticker}&resolution=D&from=${from}&to=${to}`);
 
     if (!data.t) return [];
