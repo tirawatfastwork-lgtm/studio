@@ -69,10 +69,23 @@ export default function SignupPage() {
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Signup error', error);
+      let title = 'การสมัครสมาชิกผิดพลาด';
+      let description = 'เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองใหม่อีกครั้ง';
+
+      if (error.code === 'auth/email-already-in-use') {
+        title = 'อีเมลนี้ถูกใช้งานแล้ว';
+        description = 'อีเมลนี้ได้ลงทะเบียนไว้แล้ว กรุณาเข้าสู่ระบบแทน';
+      } else if (error.code === 'auth/weak-password') {
+        title = 'รหัสผ่านไม่ปลอดภัย';
+        description = 'รหัสผ่านควรมีความยาวอย่างน้อย 6 ตัวอักษร';
+      } else {
+        description = error.message;
+      }
+      
       toast({
         variant: 'destructive',
-        title: 'Signup Failed',
-        description: error.message,
+        title: title,
+        description: description,
       });
     }
     setLoading(false);
