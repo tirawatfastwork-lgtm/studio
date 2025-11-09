@@ -95,7 +95,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
   return (
     <Tabs defaultValue="analysis">
       <TabsList className="grid w-full grid-cols-4">
-        <TabsTrigger value="analysis">บทวิเคราะห์ AI</TabsTrigger>
+        <TabsTrigger value="analysis">สรุปธุรกิจ</TabsTrigger>
         <TabsTrigger value="news">ข่าวล่าสุด</TabsTrigger>
         <TabsTrigger value="financials" disabled={!hasFinancials}>งบการเงิน</TabsTrigger>
         <TabsTrigger value="ratios" disabled={stock.ratios.length === 0}>อัตราส่วน</TabsTrigger>
@@ -103,7 +103,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
       <TabsContent value="analysis" className="mt-4 space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle>การวิเคราะห์เชิงคุณภาพด้วย AI</CardTitle>
+            <CardTitle>การวิเคราะห์ธุรกิจ</CardTitle>
           </CardHeader>
           <CardContent>
             <AiAnalysis stock={stock} />
@@ -111,7 +111,7 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>บทวิเคราะห์ผู้บริหารด้วย AI</CardTitle>
+            <CardTitle>วิเคราะห์ผู้บริหาร</CardTitle>
           </CardHeader>
           <CardContent>
             <ExecutiveAnalysis stock={stock} />
