@@ -59,7 +59,7 @@ export function ExecutiveAnalysis({ stock }: ExecutiveAnalysisProps) {
       )}
 
       {analysis && (
-        <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: analysis.replace(/\n/g, '<br />') }} />
+        <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">{analysis}</div>
       )}
     </div>
   );

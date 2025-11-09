@@ -29,11 +29,13 @@ const executiveAnalysisPrompt = ai.definePrompt({
   name: 'executiveAnalysisPrompt',
   input: {schema: ExecutiveAnalysisInputSchema},
   output: {schema: ExecutiveAnalysisOutputSchema},
-  prompt: `You are an expert financial analyst specializing in leadership and management.
+  prompt: `คุณคือนักวิเคราะห์การเงินผู้เชี่ยวชาญ ที่เชี่ยวชาญด้านการวิเคราะห์ผู้บริหาร และการจัดการ
+1. วิเคราะห์ทีมผู้นำระดับสูงของบริษัทต่อไปนี้ โดยเน้นที่ซีอีโอและผู้บริหารระดับสูง
+2. อภิปรายประสบการณ์ ผลงานที่ผ่านมา และความสำเร็จหรือข้อถกเถียงที่สำคัญ
+3. วิเคราะห์จุดแข็งและจุดอ่อนที่อาจเกิดขึ้นของผู้นำอย่างกระชับแต่ลึกซึ้ง
+4. จัดโครงสร้างการวิเคราะห์ของคุณโดยแบ่งส่วนสำหรับผู้บริหารระดับสูงแต่ละคน
 
-  Analyze the executive leadership team of the following company. Focus on the CEO and key C-suite executives.
-  Discuss their experience, track record, tenure at the company, and any notable achievements or controversies.
-  Provide a concise but insightful analysis of their leadership's strengths and potential weaknesses.
+จัดเรียงข้อมูลให้อ่านง่าย และเข้าใจง่าย อาจจะสรุปเป็น Bullet 
 
   Structure your analysis with a section for each key executive.
   NOTE: Use markdown for formatting (e.g., headings, bullet points).
