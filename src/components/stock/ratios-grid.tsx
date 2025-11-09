@@ -66,25 +66,20 @@ export function RatiosGrid({ stock }: RatiosGridProps) {
   };
   
   const revenue = getLatestFinancial('รายได้');
-  const grossProfit = getLatestFinancial('กำไรขั้นต้น');
-  const operatingIncome = getLatestFinancial('กำไรจากการดำเนินงาน');
   const netIncome = getLatestFinancial('กำไรสุทธิ');
   
   const ratios = [
     { label: 'Revenue', value: revenue ? formatNumber(revenue) : 'N/A', tooltip: 'รายได้รวมของบริษัทในรอบบัญชีล่าสุด (หน่วย: USD)', unit: '$' },
-    { label: 'Gross Profit', value: grossProfit ? formatNumber(grossProfit) : 'N/A', tooltip: 'กำไรขั้นต้น (รายได้หักต้นทุนขาย) (หน่วย: USD)', unit: '$' },
-    { label: 'Operating Income', value: operatingIncome ? formatNumber(operatingIncome) : 'N/A', tooltip: 'กำไรจากการดำเนินงาน (ก่อนหักดอกเบี้ยและภาษี) (หน่วย: USD)', unit: '$' },
     { label: 'Net Income', value: netIncome ? formatNumber(netIncome) : 'N/A', tooltip: 'กำไรสุทธิหลังหักค่าใช้จ่ายทั้งหมด (หน่วย: USD)', unit: '$' },
     { label: 'P/E Ratio', value: stock.peRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อกำไร: บอกว่านักลงทุนยินดีจ่ายเงินซื้อหุ้นกี่เท่าของกำไรสุทธิต่อหุ้นของบริษัท' },
     { label: 'PEG Ratio', value: stock.pegRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อการเติบโตของกำไร: วัดความถูกแพงของหุ้นโดยเทียบ P/E กับการเติบโตของกำไร (ค่าต่ำกว่า 1 อาจดี)' },
     { label: 'P/S Ratio', value: stock.psRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อยอดขาย: บอกว่านักลงทุนยินดีจ่ายเงินกี่เท่าของยอดขายต่อหุ้น' },
     { label: 'EPS Growth', value: stock.epsGrowth?.toFixed(1) ?? 'N/A', growth: stock.epsGrowth, tooltip: 'การเติบโตของกำไรต่อหุ้น (YoY): แสดงการเติบโตของกำไรต่อหุ้นเทียบกับปีก่อน', unit: '%' },
     { label: 'Dividend Yield', value: stock.dividendYield?.toFixed(2) ?? 'N/A', tooltip: 'อัตราผลตอบแทนจากเงินปันผล: บอกว่านักลงทุนจะได้รับเงินปันผลคิดเป็นกี่เปอร์เซ็นต์ของราคาหุ้น', unit: '%' },
-    { label: 'Payout Ratio', value: stock.payoutRatio?.toFixed(1) ?? 'N/A', tooltip: 'อัตราการจ่ายเงินปันผล: สัดส่วนของกำไรที่บริษัทนำมาจ่ายเป็นเงินปันผล', unit: '%' },
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
+    <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
       {ratios.map((ratio) => (
         <RatioTile key={ratio.label} {...ratio} value={`${ratio.value}`} />
       ))}
