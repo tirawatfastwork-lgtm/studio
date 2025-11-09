@@ -21,18 +21,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const auth = app ? getAuth(app) : null;
+  const isPublicPath = publicPaths.includes(pathname) || pathname.startsWith('/stock/');
+
 
   useEffect(() => {
+    // If firebase is not configured, don't do anything auth related
     if (!auth) {
         setLoading(false);
+        // But if user tries to access a protected page, redirect to login
+        if (!isPublicPath) {
+             router.push('/login');
+        }
         return;
     }
+
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
       
-      const isPublicPath = publicPaths.includes(pathname) || pathname.startsWith('/stock/');
-
       if (!user && !isPublicPath) {
         router.push('/login');
       } else if (user && (pathname === '/login' || pathname === '/signup')) {
@@ -41,20 +47,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => unsubscribe();
-  }, [auth, router, pathname]);
+  }, [auth, router, pathname, isPublicPath]);
   
-  const isPublicPath = publicPaths.includes(pathname) || pathname.startsWith('/stock/');
-
   // If firebase is not configured, just render children for public paths
   if (!auth && isPublicPath) {
       return <>{children}</>;
   }
-  if (!auth && !isPublicPath) {
-    // Or redirect to login if trying to access a protected page
-    router.push('/login');
-    return null;
-  }
-
+  
   if (loading && !isPublicPath) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
@@ -69,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  // This case can happen for a brief moment before the useEffect redirect kicks in
   if (!user && !isPublicPath) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
