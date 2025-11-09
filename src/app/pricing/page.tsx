@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check } from 'lucide-react';
@@ -21,36 +22,46 @@ const proFeatures = [
 ];
 
 export default function PricingPage() {
+  const searchParams = useSearchParams();
+  const mode = searchParams.get('mode');
+  const isUpgradeMode = mode === 'upgrade';
+
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted p-4 font-body">
       <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold font-body">เลือกแผนที่ใช่สำหรับคุณ</h1>
-        <p className="text-muted-foreground">เริ่มต้นเส้นทางการลงทุนของคุณวันนี้</p>
+        <h1 className="text-4xl font-bold font-body">
+          {isUpgradeMode ? 'Upgrade แผน Pro' : 'เลือกแผนที่ใช่สำหรับคุณ'}
+        </h1>
+        <p className="text-muted-foreground">
+          {isUpgradeMode ? 'Upgrade แผน Pro เพื่อใช้งานเครื่องคิดเลขประเมินราคาหุ้น' : 'เริ่มต้นเส้นทางการลงทุนของคุณวันนี้'}
+        </p>
       </div>
-      <div className="grid gap-8 md:grid-cols-2 max-w-4xl w-full">
-        <Card className="flex flex-col">
-          <CardHeader>
-            <CardTitle>Free Trial</CardTitle>
-            <CardDescription>เริ่มต้นวิเคราะห์หุ้นด้วยฟีเจอร์พื้นฐาน</CardDescription>
-            <div className="pt-4">
-              <span className="text-4xl font-bold">฿0</span>
-              <span className="text-muted-foreground">/ 30 วัน</span>
-            </div>
-          </CardHeader>
-          <CardContent className="flex-1 space-y-2">
-            {freeFeatures.map((feature) => (
-              <div key={feature} className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-green-500" />
-                <span>{feature}</span>
+      <div className="grid gap-8 md:grid-cols-2 max-w-4xl w-full justify-center">
+        {!isUpgradeMode && (
+          <Card className="flex flex-col">
+            <CardHeader>
+              <CardTitle>Free Trial</CardTitle>
+              <CardDescription>เริ่มต้นวิเคราะห์หุ้นด้วยฟีเจอร์พื้นฐาน</CardDescription>
+              <div className="pt-4">
+                <span className="text-4xl font-bold">฿0</span>
+                <span className="text-muted-foreground">/ 30 วัน</span>
               </div>
-            ))}
-          </CardContent>
-          <CardFooter>
-            <Button variant="outline" className="w-full" asChild>
-              <Link href="/signup">เริ่มต้นทดลองใช้</Link>
-            </Button>
-          </CardFooter>
-        </Card>
+            </CardHeader>
+            <CardContent className="flex-1 space-y-2">
+              {freeFeatures.map((feature) => (
+                <div key={feature} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-green-500" />
+                  <span>{feature}</span>
+                </div>
+              ))}
+            </CardContent>
+            <CardFooter>
+              <Button variant="outline" className="w-full" asChild>
+                <Link href="/signup">เริ่มต้นทดลองใช้</Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        )}
         <Card className="border-primary flex flex-col">
           <CardHeader>
             <CardTitle>Pro</CardTitle>

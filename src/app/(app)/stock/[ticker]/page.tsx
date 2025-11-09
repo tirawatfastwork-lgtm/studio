@@ -10,6 +10,7 @@ import { ActionsSidebar } from '@/components/stock/actions-sidebar';
 import type { NewsArticle } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default async function StockDetailPage({ params }: { params: { ticker: string } }) {
   const stock = await getStockData(params.ticker);
@@ -42,9 +43,17 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="space-y-8 lg:col-span-2">
             <StockHeaderSummary stock={stock} />
+            <Card>
+              <CardHeader>
+                <CardTitle>สรุปบริษัท</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">{stock.businessSummary}</p>
+              </CardContent>
+            </Card>
             <RatiosGrid stock={stock} />
-            <StockPriceChart stock={stock} />
             <StockDataTabs stock={stock} news={news} newsError={newsResult.error} />
+            <StockPriceChart stock={stock} />
           </div>
           <div className="lg:col-span-1">
             <ActionsSidebar stock={stock} />

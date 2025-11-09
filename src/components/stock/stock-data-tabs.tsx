@@ -93,24 +93,13 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
                         stock.financials.cashFlow.data.length > 0;
 
   return (
-    <Tabs defaultValue="overview">
-      <TabsList className="grid w-full grid-cols-5">
-        <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
+    <Tabs defaultValue="analysis">
+      <TabsList className="grid w-full grid-cols-4">
         <TabsTrigger value="analysis">บทวิเคราะห์ AI</TabsTrigger>
         <TabsTrigger value="news">ข่าวล่าสุด</TabsTrigger>
         <TabsTrigger value="financials" disabled={!hasFinancials}>งบการเงิน</TabsTrigger>
         <TabsTrigger value="ratios" disabled={stock.ratios.length === 0}>อัตราส่วน</TabsTrigger>
       </TabsList>
-      <TabsContent value="overview" className="mt-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>สรุปบริษัท</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">{stock.businessSummary}</p>
-          </CardContent>
-        </Card>
-      </TabsContent>
       <TabsContent value="analysis" className="mt-4 space-y-4">
         <Card>
           <CardHeader>
