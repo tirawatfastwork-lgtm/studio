@@ -17,7 +17,8 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { WatchlistItem } from '@/lib/types';
-import { Trash2, Pencil } from 'lucide-react';
+import { Trash2, Pencil, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const GrowthBadge = ({ value }: { value: number }) => {
   const isPositive = value >= 0;
@@ -30,6 +31,23 @@ const GrowthBadge = ({ value }: { value: number }) => {
     </span>
   );
 };
+
+const TableHeadWithTooltip = ({ children, tooltip }: { children: React.ReactNode, tooltip: string }) => (
+    <TableHead>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger className="flex items-center gap-1">
+                    {children}
+                    <Info className="h-3 w-3 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{tooltip}</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+    </TableHead>
+);
+
 
 export default function DashboardPage() {
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
@@ -67,11 +85,21 @@ export default function DashboardPage() {
                   <TableHead>บริษัท</TableHead>
                   <TableHead className="text-right">ราคาล่าสุด</TableHead>
                   <TableHead className="text-right">เปลี่ยนแปลง (%)</TableHead>
-                  <TableHead className="text-right">P/E</TableHead>
-                  <TableHead className="text-right">PEG</TableHead>
-                  <TableHead className="text-right">P/S</TableHead>
-                  <TableHead className="text-right">รายได้ (YoY)</TableHead>
-                  <TableHead className="text-right">กำไรสุทธิ (YoY)</TableHead>
+                  <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อกำไร: บอกว่านักลงทุนยินดีจ่ายเงินซื้อหุ้นกี่เท่าของกำไรสุทธิต่อหุ้นของบริษัท">
+                    <span className="text-right w-full block">P/E</span>
+                  </TableHeadWithTooltip>
+                   <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อการเติบโตของกำไร: วัดความถูกแพงของหุ้นโดยเทียบ P/E กับการเติบโตของกำไร (ค่าต่ำกว่า 1 อาจดี)">
+                    <span className="text-right w-full block">PEG</span>
+                  </TableHeadWithTooltip>
+                  <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อยอดขาย: บอกว่านักลงทุนยินดีจ่ายเงินกี่เท่าของยอดขายต่อหุ้น">
+                     <span className="text-right w-full block">P/S</span>
+                  </TableHeadWithTooltip>
+                  <TableHeadWithTooltip tooltip="การเติบโตของรายได้เทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
+                     <span className="text-right w-full block">รายได้ (YoY)</span>
+                  </TableHeadWithTooltip>
+                   <TableHeadWithTooltip tooltip="การเติบโตของกำไรสุทธิเทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
+                     <span className="text-right w-full block">กำไรสุทธิ (YoY)</span>
+                  </TableHeadWithTooltip>
                   {isEditing && <TableHead className="text-right w-[50px]">ลบ</TableHead>}
                 </TableRow>
               </TableHeader>
