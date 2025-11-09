@@ -59,12 +59,17 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
 }
 
 // Mock watchlist for now, this would come from a database
-const MOCK_WATCHLIST_TICKERS = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'TSLA'];
+const MOCK_WATCHLIST_TICKERS: string[] = [];
 
 export async function getWatchlist(): Promise<{ success: boolean, watchlist?: WatchlistItem[], error?: string }> {
   if (!process.env.ALPHAVANTAGE_API_KEY) {
     return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ ALPHAVANTAGE_API_KEY' };
   }
+  // For a new user, the watchlist will be empty.
+  if (MOCK_WATCHLIST_TICKERS.length === 0) {
+    return { success: true, watchlist: [] };
+  }
+
   try {
     const watchlistData = await Promise.all(
         MOCK_WATCHLIST_TICKERS.map(async (ticker) => {

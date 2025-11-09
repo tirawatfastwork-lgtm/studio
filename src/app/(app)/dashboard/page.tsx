@@ -84,93 +84,123 @@ export default function DashboardPage() {
               <CardTitle>หุ้นที่ติดตาม</CardTitle>
               <CardDescription>ภาพรวมของหุ้นที่คุณสนใจ</CardDescription>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setIsEditing(!isEditing)}>
-              <Pencil className="h-4 w-4" />
-              <span className="sr-only">แก้ไขรายการ</span>
-            </Button>
+            {watchlist.length > 0 && (
+                <Button variant="ghost" size="icon" onClick={() => setIsEditing(!isEditing)}>
+                    <Pencil className="h-4 w-4" />
+                    <span className="sr-only">แก้ไขรายการ</span>
+                </Button>
+            )}
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[100px]">สัญลักษณ์</TableHead>
-                  <TableHead>บริษัท</TableHead>
-                  <TableHead className="text-right">ราคาล่าสุด</TableHead>
-                  <TableHead className="text-right">เปลี่ยนแปลง (%)</TableHead>
-                  <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อกำไร: บอกว่านักลงทุนยินดีจ่ายเงินซื้อหุ้นกี่เท่าของกำไรสุทธิต่อหุ้นของบริษัท">
-                    <span className="text-right w-full block">P/E</span>
-                  </TableHeadWithTooltip>
-                   <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อการเติบโตของกำไร: วัดความถูกแพงของหุ้นโดยเทียบ P/E กับการเติบโตของกำไร (ค่าต่ำกว่า 1 อาจดี)">
-                    <span className="text-right w-full block">PEG</span>
-                  </TableHeadWithTooltip>
-                  <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อยอดขาย: บอกว่านักลงทุนยินดีจ่ายเงินกี่เท่าของยอดขายต่อหุ้น">
-                     <span className="text-right w-full block">P/S</span>
-                  </TableHeadWithTooltip>
-                  <TableHeadWithTooltip tooltip="การเติบโตของรายได้เทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
-                     <span className="text-right w-full block">รายได้ (YoY)</span>
-                  </TableHeadWithTooltip>
-                   <TableHeadWithTooltip tooltip="การเติบโตของกำไรสุทธิเทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
-                     <span className="text-right w-full block">กำไรสุทธิ (YoY)</span>
-                  </TableHeadWithTooltip>
-                  {isEditing && <TableHead className="text-right w-[50px]">ลบ</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading ? (
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell><Skeleton className="h-5 w-[80px]" /></TableCell>
-                      <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-5 w-[70px] ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-5 w-[70px] ml-auto" /></TableCell>
-                      {isEditing && <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto rounded-full" /></TableCell>}
+            {loading ? (
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead className="w-[100px]">สัญลักษณ์</TableHead>
+                            <TableHead>บริษัท</TableHead>
+                            <TableHead className="text-right">ราคาล่าสุด</TableHead>
+                            <TableHead className="text-right">เปลี่ยนแปลง (%)</TableHead>
+                            <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อกำไร: บอกว่านักลงทุนยินดีจ่ายเงินซื้อหุ้นกี่เท่าของกำไรสุทธิต่อหุ้นของบริษัท">
+                                <span className="text-right w-full block">P/E</span>
+                            </TableHeadWithTooltip>
+                            <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อการเติบโตของกำไร: วัดความถูกแพงของหุ้นโดยเทียบ P/E กับการเติบโตของกำไร (ค่าต่ำกว่า 1 อาจดี)">
+                                <span className="text-right w-full block">PEG</span>
+                            </TableHeadWithTooltip>
+                            <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อยอดขาย: บอกว่านักลงทุนยินดีจ่ายเงินกี่เท่าของยอดขายต่อหุ้น">
+                                <span className="text-right w-full block">P/S</span>
+                            </TableHeadWithTooltip>
+                            <TableHeadWithTooltip tooltip="การเติบโตของรายได้เทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
+                                <span className="text-right w-full block">รายได้ (YoY)</span>
+                            </TableHeadWithTooltip>
+                            <TableHeadWithTooltip tooltip="การเติบโตของกำไรสุทธิเทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
+                                <span className="text-right w-full block">กำไรสุทธิ (YoY)</span>
+                            </TableHeadWithTooltip>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                            <TableRow key={i}>
+                                <TableCell><Skeleton className="h-5 w-[80px]" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-[50px] ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-[70px] ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-[70px] ml-auto" /></TableCell>
+                                {isEditing && <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto rounded-full" /></TableCell>}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            ) : watchlist.length > 0 ? (
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[100px]">สัญลักษณ์</TableHead>
+                    <TableHead>บริษัท</TableHead>
+                    <TableHead className="text-right">ราคาล่าสุด</TableHead>
+                    <TableHead className="text-right">เปลี่ยนแปลง (%)</TableHead>
+                    <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อกำไร: บอกว่านักลงทุนยินดีจ่ายเงินซื้อหุ้นกี่เท่าของกำไรสุทธิต่อหุ้นของบริษัท">
+                        <span className="text-right w-full block">P/E</span>
+                    </TableHeadWithTooltip>
+                    <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อการเติบโตของกำไร: วัดความถูกแพงของหุ้นโดยเทียบ P/E กับการเติบโตของกำไร (ค่าต่ำกว่า 1 อาจดี)">
+                        <span className="text-right w-full block">PEG</span>
+                    </TableHeadWithTooltip>
+                    <TableHeadWithTooltip tooltip="อัตราส่วนราคาต่อยอดขาย: บอกว่านักลงทุนยินดีจ่ายเงินกี่เท่าของยอดขายต่อหุ้น">
+                        <span className="text-right w-full block">P/S</span>
+                    </TableHeadWithTooltip>
+                    <TableHeadWithTooltip tooltip="การเติบโตของรายได้เทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
+                        <span className="text-right w-full block">รายได้ (YoY)</span>
+                    </TableHeadWithTooltip>
+                    <TableHeadWithTooltip tooltip="การเติบโตของกำไรสุทธิเทียบกับช่วงเดียวกันของปีก่อน (Year-over-Year)">
+                        <span className="text-right w-full block">กำไรสุทธิ (YoY)</span>
+                    </TableHeadWithTooltip>
+                    {isEditing && <TableHead className="text-right w-[50px]">ลบ</TableHead>}
                     </TableRow>
-                  ))
-                ) : watchlist.map((stock) => (
-                  <TableRow key={stock.ticker}>
-                    <TableCell className="font-medium">
-                       <Link href={`/stock/${stock.ticker}`} className="hover:underline">
-                        {stock.ticker}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{stock.companyName}</TableCell>
-                    <TableCell className="text-right">${stock.price.toFixed(2)}</TableCell>
-                    <TableCell className="text-right">
-                      <span className={cn(stock.changePercent >= 0 ? 'text-green-600' : 'text-red-600', 'dark:text-green-500 dark:text-red-500')}>
-                        {stock.changePercent.toFixed(2)}%
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">{stock.peRatio?.toFixed(2) ?? 'N/A'}</TableCell>
-                    <TableCell className="text-right">{stock.pegRatio?.toFixed(2) ?? 'N/A'}</TableCell>
-                    <TableCell className="text-right">{stock.psRatio?.toFixed(2) ?? 'N/A'}</TableCell>
-                    <TableCell className="text-right">
-                      <GrowthBadge value={stock.revenueGrowthYoY} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                       <GrowthBadge value={stock.netIncomeGrowthYoY} />
-                    </TableCell>
-                    {isEditing && (
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => handleRemove(stock.ticker)}>
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                          <span className="sr-only">Remove {stock.ticker}</span>
-                        </Button>
-                      </TableCell>
-                    )}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {!loading && watchlist.length === 0 && (
-              <div className="text-center py-10">
-                <p className="text-muted-foreground">คุณยังไม่ได้เพิ่มหุ้นในรายการติดตาม</p>
-                <Button variant="link" asChild><Link href="/stock/AAPL">ลองค้นหาหุ้นเพื่อเริ่มต้น</Link></Button>
-              </div>
+                </TableHeader>
+                <TableBody>
+                    {watchlist.map((stock) => (
+                    <TableRow key={stock.ticker}>
+                        <TableCell className="font-medium">
+                        <Link href={`/stock/${stock.ticker}`} className="hover:underline">
+                            {stock.ticker}
+                        </Link>
+                        </TableCell>
+                        <TableCell>{stock.companyName}</TableCell>
+                        <TableCell className="text-right">${stock.price.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">
+                        <span className={cn(stock.changePercent >= 0 ? 'text-green-600' : 'text-red-600', 'dark:text-green-500 dark:text-red-500')}>
+                            {stock.changePercent.toFixed(2)}%
+                        </span>
+                        </TableCell>
+                        <TableCell className="text-right">{stock.peRatio?.toFixed(2) ?? 'N/A'}</TableCell>
+                        <TableCell className="text-right">{stock.pegRatio?.toFixed(2) ?? 'N/A'}</TableCell>
+                        <TableCell className="text-right">{stock.psRatio?.toFixed(2) ?? 'N/A'}</TableCell>
+                        <TableCell className="text-right">
+                        <GrowthBadge value={stock.revenueGrowthYoY} />
+                        </TableCell>
+                        <TableCell className="text-right">
+                        <GrowthBadge value={stock.netIncomeGrowthYoY} />
+                        </TableCell>
+                        {isEditing && (
+                        <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" onClick={() => handleRemove(stock.ticker)}>
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                            <span className="sr-only">Remove {stock.ticker}</span>
+                            </Button>
+                        </TableCell>
+                        )}
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+            ) : (
+                <div className="text-center py-10">
+                    <p className="text-muted-foreground">คุณยังไม่ได้เพิ่มหุ้นในรายการติดตาม</p>
+                    <Button variant="link" asChild><Link href="/stock/AAPL">ลองค้นหาหุ้นเพื่อเริ่มต้น</Link></Button>
+                </div>
             )}
           </CardContent>
         </Card>
