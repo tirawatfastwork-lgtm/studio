@@ -1,6 +1,4 @@
-import { AddToWatchlistButton } from './add-to-watchlist-button';
 import { ValuationTool } from '@/components/valuation-tool';
-import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Stock } from '@/lib/types';
 
@@ -12,7 +10,6 @@ export function ActionsSidebar({ stock }: { stock: Stock }) {
           <CardTitle>เครื่องมือ</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <AddToWatchlistButton ticker={stock.ticker} />
           <ValuationTool />
         </CardContent>
       </Card>

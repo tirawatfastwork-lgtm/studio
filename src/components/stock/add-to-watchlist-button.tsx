@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Star, Plus, Check } from 'lucide-react';
+import { Star, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export function AddToWatchlistButton({ ticker }: { ticker: string }) {
   const [isAdded, setIsAdded] = useState(false);
@@ -20,16 +21,20 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
       toast({
         title: newStatus ? 'เพิ่มในรายการโปรดแล้ว' : 'นำออกจากรายการโปรดแล้ว',
         description: `${ticker} ได้${newStatus ? 'ถูกเพิ่มใน' : 'ถูกนำออกจาก'}รายการที่คุณติดตาม`,
-        action: <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />,
       });
     }, 500);
   };
 
-  const Icon = isAdded ? Check : Plus;
+  const Icon = isAdded ? Check : Star;
 
   return (
-    <Button onClick={handleClick} disabled={isLoading} variant="outline" className="w-full">
-      <Icon className="mr-2 h-4 w-4" />
+    <Button 
+      onClick={handleClick} 
+      disabled={isLoading} 
+      variant={isAdded ? "default" : "outline"} 
+      className="w-full transition-all"
+    >
+      <Icon className={cn("mr-2 h-4 w-4", isAdded && "fill-yellow-400 text-yellow-400")} />
       {isLoading ? 'กำลังดำเนินการ...' : isAdded ? 'อยู่ในรายการติดตาม' : 'เพิ่มในรายการติดตาม'}
     </Button>
   );
