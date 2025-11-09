@@ -24,7 +24,7 @@ export default function PricingPage() {
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted p-4 font-body">
       <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold font-headline">เลือกแผนที่ใช่สำหรับคุณ</h1>
+        <h1 className="text-4xl font-bold font-body">เลือกแผนที่ใช่สำหรับคุณ</h1>
         <p className="text-muted-foreground">เริ่มต้นเส้นทางการลงทุนของคุณวันนี้</p>
       </div>
       <div className="grid gap-8 md:grid-cols-2 max-w-4xl w-full">
