@@ -54,7 +54,7 @@ export default function HomePage() {
             <div className="grid gap-6 lg:grid-cols-[1fr_550px] lg:gap-12 xl:grid-cols-[1fr_650px]">
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
-                  <h1 className="font-headline text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
+                  <h1 className="font-body text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
                     ปลดล็อกศักยภาพการลงทุน ด้วยข้อมูลเชิงลึก
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
@@ -88,7 +88,7 @@ export default function HomePage() {
                   <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">
                     สำหรับนักลงทุนมือใหม่
                   </div>
-                  <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl">
+                  <h2 className="font-body text-3xl font-bold tracking-tighter sm:text-4xl">
                     ทำไมต้องวิเคราะห์พื้นฐานหุ้น?
                   </h2>
                   <p className="max-w-[600px] text-muted-foreground">
