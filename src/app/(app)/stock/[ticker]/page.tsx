@@ -11,11 +11,12 @@ import type { NewsArticle, Stock } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getFullStockData } from '@/lib/alpha-vantage';
+import { getStockFromSheet } from '@/lib/google-sheets';
 
 async function getStock(ticker: string): Promise<Stock | null> {
     try {
-        const stockData = await getFullStockData(ticker);
+        // We will replace this with a fully implemented function once the Google Sheet is ready.
+        const stockData = await getStockFromSheet(ticker);
         return stockData;
     } catch (error) {
         console.error(`Failed to get data for ${ticker}:`, error);
@@ -36,7 +37,7 @@ export default async function StockDetailPage({ params }: { params: { ticker: st
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
-                ไม่สามารถโหลดข้อมูลสำหรับสัญลักษณ์หุ้น "{params.ticker.toUpperCase()}" ได้ อาจเป็นเพราะสัญลักษณ์ไม่ถูกต้อง, เกินขีดจำกัดการเรียก API ของ Alpha Vantage (25 ครั้งต่อวันสำหรับ Free tier), หรือไม่มีข้อมูลสำหรับหุ้นตัวนี้
+                ไม่สามารถโหลดข้อมูลสำหรับสัญลักษณ์หุ้น "{params.ticker.toUpperCase()}" ได้ อาจเป็นเพราะสัญลักษณ์ไม่ถูกต้อง, หรือยังไม่มีข้อมูลสำหรับหุ้นตัวนี้ใน Google Sheet ของคุณ
               </AlertDescription>
             </Alert>
         </main>
