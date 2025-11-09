@@ -23,9 +23,10 @@ import { useRouter } from 'next/navigation';
 export function UserNav() {
   const { user, loading } = useUser();
   const router = useRouter();
-  const auth = getAuth(app);
+  const auth = app ? getAuth(app) : null;
 
   const handleLogout = async () => {
+    if (!auth) return;
     await signOut(auth);
     router.push('/login');
   };
