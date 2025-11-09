@@ -96,8 +96,16 @@ export const mockStockData: { [key: string]: Stock } = {
     payoutRatio: 25.0,
     businessSummary: 'Microsoft Corporation เป็นบริษัทเทคโนโลยีข้ามชาติที่พัฒนา ผลิต ให้บริการ และสนับสนุนซอฟต์แวร์คอมพิวเตอร์ อุปกรณ์อิเล็กทรอนิกส์สำหรับผู้บริโภค คอมพิวเตอร์ส่วนบุคคล และบริการที่เกี่ยวข้อง',
     priceHistory: [],
-    financials: {
-      incomeStatement: { labels: [], data: [] },
+     financials: {
+      incomeStatement: {
+        labels: ['2023', '2022', '2021'],
+        data: [
+          { metric: 'รายได้', values: [211915, 198270, 168088] },
+          { metric: 'กำไรขั้นต้น', values: [146052, 135620, 115856] },
+          { metric: 'กำไรจากการดำเนินงาน', values: [88523, 83383, 69916] },
+          { metric: 'กำไรสุทธิ', values: [72361, 72738, 61271] },
+        ],
+      },
       balanceSheet: { labels: [], data: [] },
       cashFlow: { labels: [], data: [] },
     },
@@ -118,8 +126,16 @@ export const mockStockData: { [key: string]: Stock } = {
     payoutRatio: 0.0,
     businessSummary: 'Alphabet Inc. เป็นกลุ่มบริษัทข้ามชาติของอเมริกา มีสำนักงานใหญ่อยู่ที่ Mountain View, California ถูกสร้างขึ้นจากการปรับโครงสร้างองค์กรของ Google เมื่อวันที่ 2 ตุลาคม 2015 และกลายเป็นบริษัทแม่ของ Google และบริษัทในเครือหลายแห่ง',
     priceHistory: [],
-    financials: {
-      incomeStatement: { labels: [], data: [] },
+     financials: {
+      incomeStatement: {
+        labels: ['2023', '2022', '2021'],
+        data: [
+          { metric: 'รายได้', values: [307394, 282836, 257637] },
+          { metric: 'กำไรขั้นต้น', values: [174581, 159346, 146698] },
+          { metric: 'กำไรจากการดำเนินงาน', values: [86450, 74842, 78714] },
+          { metric: 'กำไรสุทธิ', values: [73795, 59972, 76033] },
+        ],
+      },
       balanceSheet: { labels: [], data: [] },
       cashFlow: { labels: [], data: [] },
     },
@@ -140,8 +156,16 @@ export const mockStockData: { [key: string]: Stock } = {
     payoutRatio: 0.0,
     businessSummary: 'Amazon.com, Inc. ดำเนินธุรกิจค้าปลีกออนไลน์และให้บริการคลาวด์คอมพิวติ้ง บริษัทนำเสนอสินค้าและเนื้อหาที่หลากหลายซึ่งซื้อทางกายภาพและดิจิทัลผ่านเว็บไซต์และอุปกรณ์มือถือ',
     priceHistory: [],
-    financials: {
-      incomeStatement: { labels: [], data: [] },
+     financials: {
+      incomeStatement: {
+        labels: ['2023', '2022', '2021'],
+        data: [
+          { metric: 'รายได้', values: [574785, 513983, 469822] },
+          { metric: 'กำไรขั้นต้น', values: [270007, 227986, 203434] },
+          { metric: 'กำไรจากการดำเนินงาน', values: [36852, 12248, 24879] },
+          { metric: 'กำไรสุทธิ', values: [30425, -2722, 33364] },
+        ],
+      },
       balanceSheet: { labels: [], data: [] },
       cashFlow: { labels: [], data: [] },
     },
@@ -163,7 +187,15 @@ export const mockStockData: { [key: string]: Stock } = {
     businessSummary: 'Tesla, Inc. ออกแบบ พัฒนา ผลิต และจำหน่ายรถยนต์ไฟฟ้าและระบบผลิตและจัดเก็บพลังงานที่ยั่งยืน บริษัทดำเนินงานผ่านสองส่วน: ยานยนต์ และการผลิตและจัดเก็บพลังงาน',
     priceHistory: [],
     financials: {
-      incomeStatement: { labels: [], data: [] },
+      incomeStatement: {
+        labels: ['2023', '2022', '2021'],
+        data: [
+          { metric: 'รายได้', values: [96773, 81462, 53823] },
+          { metric: 'กำไรขั้นต้น', values: [17660, 20853, 13606] },
+          { metric: 'กำไรจากการดำเนินงาน', values: [8891, 13656, 6523] },
+          { metric: 'กำไรสุทธิ', values: [14997, 12556, 5519] },
+        ],
+      },
       balanceSheet: { labels: [], data: [] },
       cashFlow: { labels: [], data: [] },
     },
