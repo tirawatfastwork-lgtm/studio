@@ -9,7 +9,7 @@ import { Logo } from '@/components/logo';
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen w-full items-center justify-center bg-background p-4 font-body">
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
@@ -17,7 +17,7 @@ export default function LoginPage() {
               <Logo className="size-10 text-primary" />
             </Link>
           </div>
-          <CardTitle className="text-2xl font-headline">เข้าสู่ระบบ AlphaKit.ai</CardTitle>
+          <CardTitle className="text-2xl font-body">เข้าสู่ระบบ AlphaKit.ai</CardTitle>
           <CardDescription>
             กรอกอีเมลและรหัสผ่านของคุณเพื่อเข้าถึงแดชบอร์ด
           </CardDescription>
