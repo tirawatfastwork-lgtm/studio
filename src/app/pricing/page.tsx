@@ -87,8 +87,11 @@ export default function PricingPage() {
         </Card>
       </div>
        <div className="mt-8 text-center">
-          <Link href="/" className="text-sm text-muted-foreground underline hover:text-primary">
-            กลับไปหน้าหลัก
+          <Link 
+            href={isUpgradeMode ? "/dashboard" : "/"} 
+            className="text-sm text-muted-foreground underline hover:text-primary"
+          >
+            {isUpgradeMode ? 'กลับไปหน้าแดชบอร์ด / รายการหุ้นที่ติดตาม' : 'กลับไปหน้าหลัก'}
           </Link>
         </div>
     </div>
