@@ -7,6 +7,16 @@ import { formatDistanceToNow } from 'date-fns';
 import { th } from 'date-fns/locale';
 import { Alert, AlertTitle } from '../ui/alert';
 
+function parseDate(dateString: string) {
+    const year = parseInt(dateString.substring(0, 4));
+    const month = parseInt(dateString.substring(4, 6)) - 1;
+    const day = parseInt(dateString.substring(6, 8));
+    const hour = parseInt(dateString.substring(9, 11));
+    const minute = parseInt(dateString.substring(11, 13));
+    return new Date(year, month, day, hour, minute);
+}
+
+
 export function LatestNews({ news, error }: { news: NewsArticle[], error?: string }) {
   if (error) {
     return (
@@ -32,12 +42,12 @@ export function LatestNews({ news, error }: { news: NewsArticle[], error?: strin
             <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
               <CardTitle className="text-lg leading-tight flex items-start gap-2">
                 <ExternalLink className="h-4 w-4 text-muted-foreground mt-1 shrink-0" />
-                <span>{article.headline}</span>
+                <span>{article.title}</span>
               </CardTitle>
             </a>
              <CardDescription className="text-xs">
               {article.source} &bull;{' '}
-              {formatDistanceToNow(new Date(article.datetime * 1000), { addSuffix: true, locale: th })}
+              {formatDistanceToNow(parseDate(article.time_published), { addSuffix: true, locale: th })}
             </CardDescription>
           </CardHeader>
           <CardContent>

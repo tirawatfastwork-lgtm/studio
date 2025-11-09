@@ -7,9 +7,9 @@ export type Stock = {
   peRatio: number | null;
   pegRatio: number | null;
   psRatio: number | null;
-  epsGrowth: number;
+  eps: number | null;
   dividendYield: number;
-  payoutRatio: number;
+  payoutRatio: number | null;
   businessSummary: string;
   priceHistory: { date: string; price: number }[];
   financials: {
@@ -43,15 +43,14 @@ export type StockSearchResult = {
   companyName: string;
 };
 
-// Based on Finnhub
 export type NewsArticle = {
-  category: string;
-  datetime: number;
-  headline: string;
-  id: number;
-  image: string;
-  related: string;
-  source: string;
-  summary: string;
+  title: string;
   url: string;
+  time_published: string;
+  summary: string;
+  banner_image: string;
+  source: string;
+  authors: string[];
+  overall_sentiment_label: string;
+  ticker_sentiment: { ticker: string; sentiment_label: string }[];
 };

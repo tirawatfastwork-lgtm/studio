@@ -11,7 +11,9 @@ import {
   type ExecutiveAnalysisOutput,
 } from '@/ai/flows/executive-analysis';
 import type { NewsArticle, Stock, WatchlistItem } from '@/lib/types';
-import { getCompanyNews, getQuote, getStockMetrics, getStockProfile } from './finnhub';
+import { getCompanyNews, getQuote, getStockMetrics } from './alpha-vantage';
+import { searchStocks as alphaSearchStocks } from './alpha-vantage';
+
 
 export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyInput): Promise<{ success: boolean, analysis?: AnalyzeCompanyQualitativelyOutput, error?: string }> {
   if (!process.env.GEMINI_API_KEY) {
@@ -40,8 +42,8 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
 }
 
 export async function getStockNews(query: string, ticker: string): Promise<{ success: boolean, articles?: NewsArticle[], error?: string }> {
-  if (!process.env.FINNHUB_API_KEY) {
-    return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ FINNHUB_API_KEY โปรดตรวจสอบการตั้งค่าของคุณ' };
+  if (!process.env.ALPHAVANTAGE_API_KEY) {
+    return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ ALPHAVANTAGE_API_KEY โปรดตรวจสอบการตั้งค่าของคุณ' };
   }
 
   try {
@@ -60,26 +62,26 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
 const MOCK_WATCHLIST_TICKERS = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'TSLA'];
 
 export async function getWatchlist(): Promise<{ success: boolean, watchlist?: WatchlistItem[], error?: string }> {
-  if (!process.env.FINNHUB_API_KEY) {
-    return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ FINNHUB_API_KEY' };
+  if (!process.env.ALPHAVANTAGE_API_KEY) {
+    return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ ALPHAVANTAGE_API_KEY' };
   }
   try {
     const watchlistData = await Promise.all(
         MOCK_WATCHLIST_TICKERS.map(async (ticker) => {
-            const profile = await getStockProfile(ticker);
             const quote = await getQuote(ticker);
             const metrics = await getStockMetrics(ticker);
 
             return {
               ticker: ticker,
-              companyName: profile?.name ?? 'N/A',
-              price: quote?.c ?? 0,
-              changePercent: quote?.dp ?? 0,
-              peRatio: metrics?.peAnnual ?? null,
-              pegRatio: metrics?.pegAnnual ?? null,
-              psRatio: metrics?.psAnnual ?? null,
-              revenueGrowthYoY: metrics?.revenueGrowthQuarterlyYoy ?? 0,
-              netIncomeGrowthYoY: metrics?.netIncomeGrowthQuarterlyYoy ?? 0,
+              companyName: metrics?.Name ?? 'N/A',
+              price: quote?.price ?? 0,
+              changePercent: quote?.changePercent ?? 0,
+              peRatio: metrics?.PERatio ? parseFloat(metrics.PERatio) : null,
+              pegRatio: metrics?.PEGRatio ? parseFloat(metrics.PEGRatio) : null,
+              psRatio: metrics?.PriceToSalesRatioTTM ? parseFloat(metrics.PriceToSalesRatioTTM) : null,
+              // AlphaVantage free tier doesn't have this readily available
+              revenueGrowthYoY: 0, 
+              netIncomeGrowthYoY: 0,
             } as WatchlistItem
         })
     );
@@ -96,27 +98,11 @@ export async function getWatchlist(): Promise<{ success: boolean, watchlist?: Wa
 }
 
 export async function searchStocks(query: string): Promise<{ ticker: string, companyName: string }[]> {
-    if (!process.env.FINNHUB_API_KEY) {
-        console.error('FINNHUB_API_KEY is not set');
+    if (!process.env.ALPHAVANTAGE_API_KEY) {
+        console.error('ALPHAVANTAGE_API_KEY is not set');
         return [];
     }
     if (!query) return [];
-
-    try {
-        const res = await fetch(`https://finnhub.io/api/v1/search?q=${query}&token=${process.env.FINNHUB_API_KEY}`);
-        const data = await res.json();
-
-        if (data.result) {
-            return data.result
-                .filter((item: any) => !item.symbol.includes('.')) // Filter out non-common stocks
-                .map((item: any) => ({
-                    ticker: item.symbol,
-                    companyName: item.description,
-                }));
-        }
-        return [];
-    } catch (error) {
-        console.error('Error searching stocks:', error);
-        return [];
-    }
+    
+    return alphaSearchStocks(query);
 }

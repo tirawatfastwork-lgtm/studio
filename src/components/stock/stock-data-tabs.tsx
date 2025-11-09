@@ -67,7 +67,11 @@ const RatiosTable = ({ data }: { data: Stock['ratios'] }) => (
     </div>
 );
 
-const DividendsTable = ({ data }: { data: Stock['dividends'] }) => (
+const DividendsTable = ({ data }: { data: Stock['dividends'] }) => {
+    if (!data || data.length === 0) {
+        return <p className="text-muted-foreground text-sm">ไม่มีข้อมูลเงินปันผลสำหรับหุ้นตัวนี้</p>;
+    }
+    return (
     <Table>
         <TableHeader>
             <TableRow>
@@ -79,12 +83,13 @@ const DividendsTable = ({ data }: { data: Stock['dividends'] }) => (
             {data.map(div => (
             <TableRow key={div.date}>
                 <TableCell>{new Date(div.date).toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}</TableCell>
-                <TableCell className="text-right font-mono">${div.dividend.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-mono">${div.dividend.toFixed(4)}</TableCell>
             </TableRow>
             ))}
         </TableBody>
     </Table>
-);
+    );
+};
 
 
 export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: NewsArticle[], newsError?: string }) {
@@ -94,11 +99,12 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
 
   return (
     <Tabs defaultValue="analysis">
-      <TabsList className="grid w-full grid-cols-4">
+      <TabsList className="grid w-full grid-cols-5">
         <TabsTrigger value="analysis">สรุปธุรกิจ</TabsTrigger>
         <TabsTrigger value="news">ข่าวล่าสุด</TabsTrigger>
         <TabsTrigger value="financials" disabled={!hasFinancials}>งบการเงิน</TabsTrigger>
         <TabsTrigger value="ratios" disabled={stock.ratios.length === 0}>อัตราส่วน</TabsTrigger>
+        <TabsTrigger value="dividends">เงินปันผล</TabsTrigger>
       </TabsList>
       <TabsContent value="analysis" className="mt-4 space-y-4">
         <Card>
@@ -129,9 +135,9 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
         </Card>
       </TabsContent>
       <TabsContent value="financials" className="mt-4 space-y-4">
-        {stock.financials.incomeStatement.data.length > 0 && <FinancialsTable data={stock.financials.incomeStatement} title="งบกำไรขาดทุน" />}
-        {stock.financials.balanceSheet.data.length > 0 && <FinancialsTable data={stock.financials.balanceSheet} title="งบดุล" />}
-        {stock.financials.cashFlow.data.length > 0 && <FinancialsTable data={stock.financials.cashFlow} title="งบกระแสเงินสด" />}
+        {stock.financials.incomeStatement.data.length > 0 && <FinancialsTable data={stock.financials.incomeStatement} title="งบกำไรขาดทุน (รายปี)" />}
+        {stock.financials.balanceSheet.data.length > 0 && <FinancialsTable data={stock.financials.balanceSheet} title="งบดุล (รายปี)" />}
+        {stock.financials.cashFlow.data.length > 0 && <FinancialsTable data={stock.financials.cashFlow} title="งบกระแสเงินสด (รายปี)" />}
         {!hasFinancials && <p>ไม่มีข้อมูลงบการเงินสำหรับหุ้นตัวนี้</p>}
       </TabsContent>
       <TabsContent value="ratios" className="mt-4">
@@ -142,6 +148,16 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
             <CardContent>
                 <RatiosTable data={stock.ratios} />
                  {stock.ratios.length === 0 && <p>ไม่มีข้อมูลอัตราส่วนสำหรับหุ้นตัวนี้</p>}
+            </CardContent>
+        </Card>
+      </TabsContent>
+      <TabsContent value="dividends" className="mt-4">
+        <Card>
+            <CardHeader>
+                <CardTitle>ประวัติการจ่ายเงินปันผล (1 ปีล่าสุด)</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <DividendsTable data={stock.dividends} />
             </CardContent>
         </Card>
       </TabsContent>

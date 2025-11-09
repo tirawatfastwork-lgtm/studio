@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowDown, ArrowUp, Info, Minus } from 'lucide-react';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
-const formatNumber = (num: number) => {
+const formatNumber = (num: number | null | undefined): string => {
+  if (num === null || num === undefined) return 'N/A';
   if (num >= 1e12) {
     return `${(num / 1e12).toFixed(2)}T`;
   }
@@ -59,22 +60,21 @@ type RatiosGridProps = {
 
 export function RatiosGrid({ stock }: RatiosGridProps) {
   
-   const getLatestFinancial = (metricName: string) => {
-    const statement = stock.financials.incomeStatement;
-    const metric = statement.data.find(d => d.metric === metricName);
-    return metric && typeof metric.values[0] === 'number' ? metric.values[0] * 1_000_000 : null;
+  const getLatestFinancial = (financials: { metric: string; values: (string | number)[] }[], metricName: string) => {
+    const metric = financials.find(d => d.metric === metricName);
+    return metric && typeof metric.values[0] === 'number' ? metric.values[0] : null;
   };
   
-  const revenue = getLatestFinancial('รายได้');
-  const netIncome = getLatestFinancial('กำไรสุทธิ');
+  const revenue = getLatestFinancial(stock.financials.incomeStatement.data, 'Total Revenue');
+  const netIncome = getLatestFinancial(stock.financials.incomeStatement.data, 'Net Income');
   
   const ratios = [
-    { label: 'Revenue', value: revenue ? formatNumber(revenue) : 'N/A', tooltip: 'รายได้รวมของบริษัทในรอบบัญชีล่าสุด (หน่วย: USD)', unit: '$' },
-    { label: 'Net Income', value: netIncome ? formatNumber(netIncome) : 'N/A', tooltip: 'กำไรสุทธิหลังหักค่าใช้จ่ายทั้งหมด (หน่วย: USD)', unit: '$' },
+    { label: 'Revenue', value: formatNumber(revenue), tooltip: 'รายได้รวมของบริษัทในรอบบัญชีล่าสุด (หน่วย: USD)', unit: '$' },
+    { label: 'Net Income', value: formatNumber(netIncome), tooltip: 'กำไรสุทธิหลังหักค่าใช้จ่ายทั้งหมด (หน่วย: USD)', unit: '$' },
     { label: 'P/E Ratio', value: stock.peRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อกำไร: บอกว่านักลงทุนยินดีจ่ายเงินซื้อหุ้นกี่เท่าของกำไรสุทธิต่อหุ้นของบริษัท' },
     { label: 'PEG Ratio', value: stock.pegRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อการเติบโตของกำไร: วัดความถูกแพงของหุ้นโดยเทียบ P/E กับการเติบโตของกำไร (ค่าต่ำกว่า 1 อาจดี)' },
     { label: 'P/S Ratio', value: stock.psRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อยอดขาย: บอกว่านักลงทุนยินดีจ่ายเงินกี่เท่าของยอดขายต่อหุ้น' },
-    { label: 'EPS Growth', value: stock.epsGrowth?.toFixed(1) ?? 'N/A', growth: stock.epsGrowth, tooltip: 'การเติบโตของกำไรต่อหุ้น (YoY): แสดงการเติบโตของกำไรต่อหุ้นเทียบกับปีก่อน', unit: '%' },
+    { label: 'EPS', value: stock.eps?.toFixed(2) ?? 'N/A', tooltip: 'กำไรต่อหุ้น (Earnings Per Share)', unit: '$' },
     { label: 'Dividend Yield', value: stock.dividendYield?.toFixed(2) ?? 'N/A', tooltip: 'อัตราผลตอบแทนจากเงินปันผล: บอกว่านักลงทุนจะได้รับเงินปันผลคิดเป็นกี่เปอร์เซ็นต์ของราคาหุ้น', unit: '%' },
   ];
 
