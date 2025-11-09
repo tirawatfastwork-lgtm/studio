@@ -47,7 +47,7 @@ export default function PricingPage() {
           </CardContent>
           <CardFooter>
             <Button variant="outline" className="w-full" asChild>
-              <Link href="/dashboard">เริ่มต้นทดลองใช้</Link>
+              <Link href="/signup">เริ่มต้นทดลองใช้</Link>
             </Button>
           </CardFooter>
         </Card>
