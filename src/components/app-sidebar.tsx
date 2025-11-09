@@ -14,6 +14,8 @@ import {
   SidebarFooter
 } from '@/components/ui/sidebar';
 import { UserNav } from '@/components/user-nav';
+import { useUser } from '@/firebase/auth/use-user';
+
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'แดชบอร์ด' },
@@ -22,6 +24,7 @@ const navItems = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { user } = useUser();
 
   return (
     <Sidebar
@@ -66,10 +69,12 @@ export function AppSidebar() {
             <UserNav />
          </div>
          <div className="flex w-full items-center justify-between p-2 group-data-[collapsible=icon]:hidden">
-            <div className="text-sm">
-                <p className="font-semibold">นักลงทุน</p>
-                <p className="text-xs text-muted-foreground">Free Trial</p>
-            </div>
+            {user && (
+              <div className="text-sm">
+                  <p className="font-semibold">{user.displayName || 'User'}</p>
+                  <p className="text-xs text-muted-foreground">Free Trial</p>
+              </div>
+            )}
             <UserNav />
         </div>
       </SidebarFooter>
