@@ -7,12 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/logo';
 import { useState } from 'react';
-import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, FacebookAuthProvider } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { app } from '@/firebase/client-app';
 import { GoogleIcon } from '@/components/google-icon';
-import { FacebookIcon } from '@/components/facebook-icon';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('investor@alphakit.ai');
@@ -39,10 +38,10 @@ export default function LoginPage() {
     setLoading(false);
   };
 
-  const handleProviderLogin = async (provider: GoogleAuthProvider | FacebookAuthProvider) => {
+  const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      await signInWithPopup(auth, provider);
+      await signInWithPopup(auth, new GoogleAuthProvider());
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Provider login error', error);
@@ -117,14 +116,9 @@ export default function LoginPage() {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" type="button" className="w-full" onClick={() => handleProviderLogin(new GoogleAuthProvider())} disabled={loading}>
-                <GoogleIcon className="mr-2 h-4 w-4" /> Google
-              </Button>
-               <Button variant="outline" type="button" className="w-full" onClick={() => handleProviderLogin(new FacebookAuthProvider())} disabled={loading}>
-                <FacebookIcon className="mr-2 h-4 w-4" /> Facebook
-              </Button>
-            </div>
+            <Button variant="outline" type="button" className="w-full" onClick={handleGoogleLogin} disabled={loading}>
+              <GoogleIcon className="mr-2 h-4 w-4" /> Google
+            </Button>
           </div>
           <div className="mt-4 text-center text-sm">
             ยังไม่มีบัญชี?{' '}

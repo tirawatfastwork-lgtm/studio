@@ -13,12 +13,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/logo';
 import { useState } from 'react';
-import { getAuth, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, FacebookAuthProvider } from 'firebase/auth';
+import { getAuth, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { app } from '@/firebase/client-app';
 import { GoogleIcon } from '@/components/google-icon';
-import { FacebookIcon } from '@/components/facebook-icon';
 
 export default function SignupPage() {
   const [fullName, setFullName] = useState('');
@@ -55,16 +54,17 @@ export default function SignupPage() {
     setLoading(false);
   };
   
-  const handleProviderSignup = async (provider: GoogleAuthProvider | FacebookAuthProvider) => {
+  const handleGoogleSignup = async () => {
     setLoading(true);
     try {
-      await signInWithPopup(auth, provider);
+      await signInWithPopup(auth, new GoogleAuthProvider());
       toast({
         title: 'สมัครสมาชิกสำเร็จ',
         description: 'กำลังนำคุณไปยังแดชบอร์ด',
       });
       router.push('/dashboard');
-    } catch (error: any) {
+    } catch (error: any)
+      {
       console.error('Provider signup error', error);
        toast({
         variant: 'destructive',
@@ -140,14 +140,9 @@ export default function SignupPage() {
                 </span>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" className="w-full" onClick={() => handleProviderSignup(new GoogleAuthProvider())} disabled={loading} type="button">
-                <GoogleIcon className="mr-2 h-4 w-4" /> Google
-              </Button>
-               <Button variant="outline" className="w-full" onClick={() => handleProviderSignup(new FacebookAuthProvider())} disabled={loading} type="button">
-                <FacebookIcon className="mr-2 h-4 w-4" /> Facebook
-              </Button>
-            </div>
+            <Button variant="outline" className="w-full" onClick={handleGoogleSignup} disabled={loading} type="button">
+              <GoogleIcon className="mr-2 h-4 w-4" /> Google
+            </Button>
           </div>
           <div className="mt-4 text-center text-sm">
             มีบัญชีอยู่แล้ว?{' '}
