@@ -14,8 +14,8 @@ import { app } from '@/firebase/client-app';
 import { GoogleIcon } from '@/components/google-icon';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('investor@alphakit.ai');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -31,8 +31,8 @@ export default function LoginPage() {
       console.error('Login error', error);
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
-        description: error.message,
+        title: 'การเข้าสู่ระบบล้มเหลว',
+        description: 'กรุณาตรวจสอบอีเมลและรหัสผ่านของคุณ หรือสมัครสมาชิกหากยังไม่มีบัญชี',
       });
     }
     setLoading(false);
@@ -48,7 +48,7 @@ export default function LoginPage() {
       // Handle specific errors, like account-exists-with-different-credential
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
+        title: 'การเข้าสู่ระบบล้มเหลว',
         description: error.message,
       });
     }
@@ -101,23 +101,21 @@ export default function LoginPage() {
                 />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+                {loading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ'}
               </Button>
             </form>
-            
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
                 <span className="bg-background px-2 text-muted-foreground">
-                  หรือดำเนินการต่อด้วย
+                  หรือเข้าสู่ระบบด้วย
                 </span>
               </div>
             </div>
-            
-            <Button variant="outline" type="button" className="w-full" onClick={handleGoogleLogin} disabled={loading}>
-              <GoogleIcon className="mr-2 h-4 w-4" /> Google
+            <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={loading} type="button">
+               <GoogleIcon className="mr-2 h-4 w-4" /> Google
             </Button>
           </div>
           <div className="mt-4 text-center text-sm">
