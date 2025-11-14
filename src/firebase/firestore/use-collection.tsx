@@ -38,7 +38,7 @@ export function useCollection<T = DocumentData>(
     setLoading(true);
 
     const handleSuccess = (snapshot: QuerySnapshot<T>) => {
-      const data = snapshot.docs.map(doc => doc.data());
+      const data = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
       setData(data);
       setLoading(false);
       setError(null);

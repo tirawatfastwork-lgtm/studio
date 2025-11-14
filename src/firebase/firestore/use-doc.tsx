@@ -39,8 +39,8 @@ export function useDoc<T = DocumentData>(
     setLoading(true);
 
     const handleSuccess = (snapshot: DocumentSnapshot<T>) => {
-      const data = snapshot.data() || null;
-      setData(data);
+      const data = snapshot.exists() ? { ...snapshot.data(), id: snapshot.id } : null;
+      setData(data as T | null);
       setLoading(false);
       setError(null);
     };

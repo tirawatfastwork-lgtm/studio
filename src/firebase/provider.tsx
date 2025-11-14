@@ -115,10 +115,10 @@ export function getFirebase() {
   }, [isAuthInitialized]);
 
   useEffect(() => {
-    if (!loading && !user && !isPublic) {
-      router.push(publicPaths[0]);
+    if (isAuthInitialized && !loading && !user && !isPublic) {
+      router.push('/login');
     }
-  }, [loading, user, isPublic, router]);
+  }, [isAuthInitialized, loading, user, isPublic, router]);
 
   const authInitialized = () => {
     if (!isAuthInitialized) {
