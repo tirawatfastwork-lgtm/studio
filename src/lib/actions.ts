@@ -1,5 +1,6 @@
 'use server';
-
+import { initializeApp, getApps, getApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 import {
   analyzeCompanyQualitatively,
   type AnalyzeCompanyQualitativelyInput,
@@ -10,8 +11,170 @@ import {
   type ExecutiveAnalysisInput,
   type ExecutiveAnalysisOutput,
 } from '@/ai/flows/executive-analysis';
-import type { NewsArticle, Stock, WatchlistItem } from '@/lib/types';
-// We will replace these with google-sheets functions later
+import type { NewsArticle, Stock, WatchlistItem, StockSearchResult } from '@/lib/types';
+import fetch from 'node-fetch';
+
+if (getApps().length === 0) {
+  initializeApp();
+}
+const db = getFirestore();
+
+async function fetchStockData(ticker: string): Promise<Stock | null> {
+  const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
+  if (!apiKey) {
+    console.error("ALPHA_VANTAGE_API_KEY is not set.");
+    return null;
+  }
+
+  try {
+    const overviewPromise = fetch(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${ticker}&apikey=${apiKey}`);
+    const timeSeriesPromise = fetch(`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=${ticker}&apikey=${apiKey}`);
+    const incomePromise = fetch(`https://www.alphavantage.co/query?function=INCOME_STATEMENT&symbol=${ticker}&apikey=${apiKey}`);
+    const balancePromise = fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${apiKey}`);
+    const cashflowPromise = fetch(`https://www.alphavantage.co/query?function=CASH_FLOW&symbol=${ticker}&apikey=${apiKey}`);
+
+    const [overviewRes, timeSeriesRes, incomeRes, balanceRes, cashflowRes] = await Promise.all([
+      overviewPromise,
+      timeSeriesPromise,
+      incomePromise,
+      balancePromise,
+      cashflowPromise,
+    ]);
+
+    const [overview, timeSeries, incomeData, balanceData, cashflowData] = await Promise.all([
+      overviewRes.json() as any,
+      timeSeriesRes.json() as any,
+      incomeRes.json() as any,
+      balanceRes.json() as any,
+      cashflowRes.json() as any,
+    ]);
+
+    if (overview['Note'] || timeSeries['Note'] || incomeData['Note'] || balanceData['Note'] || cashflowData['Note']) {
+       console.error("API limit reached for Alpha Vantage.");
+       return null; // Or handle as an error
+    }
+
+    if (!overview.Symbol) {
+      return null;
+    }
+    
+    const dailyData = timeSeries['Time Series (Daily)'];
+    const sortedDates = Object.keys(dailyData).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+    const latestDate = sortedDates[0];
+    const previousDate = sortedDates[1];
+    const latestPrice = parseFloat(dailyData[latestDate]['4. close']);
+    const prevPrice = parseFloat(dailyData[previousDate]['4. close']);
+
+    const formatFinancialStatement = (rawData: any) => {
+        if (!rawData.annualReports || rawData.annualReports.length === 0) {
+            return { labels: [], data: [] };
+        }
+        const reports = rawData.annualReports.slice(0, 5).reverse();
+        const labels = reports.map((r: any) => r.fiscalDateEnding.substring(0, 4));
+        const metrics: { [key: string]: string } = {};
+        
+        // Collect all possible metrics
+        reports.forEach((r: any) => {
+            Object.keys(r).forEach(key => {
+                if (key !== 'fiscalDateEnding' && key !== 'reportedCurrency') {
+                    // A simple mapping for better display names can be added here
+                    const displayName = key.replace(/([A-Z])/g, ' $1').trim();
+                    metrics[key] = displayName;
+                }
+            });
+        });
+        
+        const data = Object.keys(metrics).map(metricKey => {
+            return {
+                metric: metrics[metricKey],
+                values: reports.map((r: any) => {
+                  const value = r[metricKey];
+                  return value === 'None' || value === undefined ? '-' : parseFloat(value) / 1_000_000; // Convert to millions
+                })
+            }
+        });
+
+        return { labels, data };
+    };
+
+    const stock: Stock = {
+      ticker: overview.Symbol,
+      companyName: overview.Name,
+      price: latestPrice,
+      changePercent: ((latestPrice - prevPrice) / prevPrice) * 100,
+      marketCap: parseFloat(overview.MarketCapitalization),
+      peRatio: parseFloat(overview.PERatio),
+      pegRatio: parseFloat(overview.PEGRatio),
+      psRatio: parseFloat(overview.PriceToSalesRatioTTM),
+      eps: parseFloat(overview.EPS),
+      dividendYield: parseFloat(overview.DividendYield),
+      payoutRatio: parseFloat(overview.PayoutRatio),
+      businessSummary: overview.Description,
+      priceHistory: sortedDates.slice(0, 365 * 5).map(date => ({
+        date: date,
+        price: parseFloat(dailyData[date]['4. close'])
+      })),
+      financials: {
+        incomeStatement: formatFinancialStatement(incomeData),
+        balanceSheet: formatFinancialStatement(balanceData),
+        cashFlow: formatFinancialStatement(cashflowData),
+      },
+      ratios: [], // This would need another API or complex calculation
+      dividends: Object.entries(dailyData)
+        .filter(([_, data]: [string, any]) => parseFloat(data['7. dividend amount']) > 0)
+        .map(([date, data]: [string, any]) => ({
+            date: date,
+            dividend: parseFloat(data['7. dividend amount'])
+        })).slice(0, 4), // Last 4 dividends
+    };
+
+    return stock;
+  } catch (error) {
+    console.error(`Error fetching data for ${ticker}:`, error);
+    return null;
+  }
+}
+
+export async function searchStocks(query: string): Promise<StockSearchResult[]> {
+    if (!query) return [];
+
+    const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
+    if (!apiKey) {
+      console.error("ALPHA_VANTAGE_API_KEY is not set.");
+      return [];
+    }
+    
+    try {
+        const response = await fetch(`https://www.alphavantage.co/query?function=SYMBOL_SEARCH&keywords=${query}&apikey=${apiKey}`);
+        const data = await response.json() as any;
+        
+        if (data.Note) {
+            console.error("API limit reached for Alpha Vantage search.");
+            return [];
+        }
+
+        const searchResults: StockSearchResult[] = data.bestMatches.map((match: any) => ({
+            ticker: match['1. symbol'],
+            companyName: match['2. name'],
+        }));
+
+        // After searching, fetch full data for the top result and save to Firestore
+        if (searchResults.length > 0) {
+            const topResultTicker = searchResults[0].ticker;
+            const stockData = await fetchStockData(topResultTicker);
+            if (stockData) {
+                await db.collection('stocks').doc(topResultTicker).set(stockData, { merge: true });
+                console.log(`Saved ${topResultTicker} to Firestore.`);
+            }
+        }
+        
+        return searchResults;
+
+    } catch (error) {
+        console.error('Error searching stocks:', error);
+        return [];
+    }
+}
 
 
 export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyInput): Promise<{ success: boolean, analysis?: AnalyzeCompanyQualitativelyOutput, error?: string }> {
@@ -40,27 +203,15 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
   }
 }
 
-// This will be removed or changed to a different news source later, as it requires an API key.
 export async function getStockNews(query: string, ticker: string): Promise<{ success: boolean, articles?: NewsArticle[], error?: string }> {
     return { success: true, articles: [] };
 }
 
-// Mock watchlist for now, this would come from a database
 const MOCK_WATCHLIST_TICKERS: string[] = [];
 
 export async function getWatchlist(): Promise<{ success: boolean, watchlist?: WatchlistItem[], error?: string }> {
-  // For a new user, the watchlist will be empty.
   if (MOCK_WATCHLIST_TICKERS.length === 0) {
     return { success: true, watchlist: [] };
   }
-  // This function will be updated to fetch data from the Google Sheet.
   return { success: true, watchlist: [] };
-}
-
-// Search will need a new strategy, as Google Sheets doesn't have a native search API.
-// We might read all tickers into memory and search from there.
-export async function searchStocks(query: string): Promise<{ ticker: string, companyName: string }[]> {
-    if (!query) return [];
-    // This will be reimplemented to search from the Google Sheet data.
-    return [];
 }
