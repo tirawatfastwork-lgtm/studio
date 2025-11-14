@@ -6,6 +6,11 @@ import {
   type AnalyzeCompanyQualitativelyInput,
   type AnalyzeCompanyQualitativelyOutput
 } from '@/ai/flows/ai-powered-qualitative-analysis';
+import {
+  getExecutiveAnalysis as getExecutiveAnalysisFlow,
+  type ExecutiveAnalysisInput,
+  type ExecutiveAnalysisOutput
+} from '@/ai/flows/executive-analysis';
 import type { NewsArticle, Stock, WatchlistItem, StockSearchResult } from '@/lib/types';
 import fetch from 'node-fetch';
 
@@ -191,6 +196,20 @@ export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyI
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ด้วย AI' };
   }
 }
+
+export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promise<{ success: boolean, analysis?: ExecutiveAnalysisOutput, error?: string }> {
+  if (!process.env.GEMINI_API_KEY) {
+    return { success: false, error: 'ฟีเจอร์นี้ต้องใช้ GEMINI_API_KEY โปรดตรวจสอบการตั้งค่าของคุณในไฟล์ .env' };
+  }
+  try {
+    const result = await getExecutiveAnalysisFlow(input);
+    return { success: true, analysis: result };
+  } catch (error) {
+    console.error('Error getting executive analysis:', error);
+    return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ผู้บริหารด้วย AI' };
+  }
+}
+
 
 export async function getStockNews(query: string, ticker: string): Promise<{ success: boolean, articles?: NewsArticle[], error?: string }> {
     const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
