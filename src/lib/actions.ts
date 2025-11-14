@@ -12,7 +12,6 @@ import {
 } from '@/ai/flows/executive-analysis';
 import type { NewsArticle, Stock, WatchlistItem } from '@/lib/types';
 // We will replace these with google-sheets functions later
-import { getCompanyNews, getQuote, getStockMetrics, searchStocks as alphaSearchStocks } from './alpha-vantage';
 
 
 export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyInput): Promise<{ success: boolean, analysis?: AnalyzeCompanyQualitativelyOutput, error?: string }> {
