@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { collection, query, doc } from 'firebase/firestore';
+import { collection, query, doc, deleteDoc } from 'firebase/firestore';
 import { useCollection, useDoc, useFirestore, useUser } from '@/firebase';
 
 import { AppHeader } from '@/components/app-header';
@@ -14,6 +14,9 @@ import { Pencil, Info, Trash2 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Stock } from '@/lib/types';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 // A component to fetch and display data for a single watchlist item
 const WatchlistItemRow = ({ ticker, isEditing, onRemove }: { ticker: string; isEditing: boolean, onRemove: (ticker: string) => void; }) => {
@@ -104,11 +107,16 @@ export default function DashboardPage() {
 
   const { data: watchlist, loading: watchlistLoading } = useCollection<{ticker: string}>(watchlistQuery, { deps: [watchlistQuery] });
   
-  const handleRemove = async (ticker: string) => {
+  const handleRemove = (ticker: string) => {
      if (!user || !firestore) return;
-     // Optimistically remove from UI, though useCollection should handle it
      const docRef = doc(firestore, 'users', user.uid, 'watchlist', ticker);
-     await deleteDoc(docRef);
+     deleteDoc(docRef).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'delete'
+        });
+        errorEmitter.emit('permission-error', permissionError);
+     });
   };
 
   const loading = watchlistLoading;
