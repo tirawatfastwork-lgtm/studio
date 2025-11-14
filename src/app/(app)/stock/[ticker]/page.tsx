@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams, notFound } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
@@ -64,7 +64,7 @@ const StockDetailPageSkeleton = () => (
                 <Skeleton className="h-10 w-full" />
             </CardHeader>
             <CardContent>
-                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-96 w-full" />
             </CardContent>
           </Card>
         </div>
@@ -101,10 +101,11 @@ export default function StockDetailPage() {
   
   const stockRef = useMemo(() => {
     if (!firestore || !ticker) return null;
+    // Firestore collection/document IDs are case-sensitive. Ensure consistency.
     return doc(firestore, 'stocks', ticker.toUpperCase());
   }, [firestore, ticker]);
 
-  const { data: stock, loading: stockLoading, error: stockError } = useDoc<Stock>(stockRef);
+  const { data: stock, loading: stockLoading, error: stockError } = useDoc<Stock>(stockRef, { deps: [stockRef] });
 
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [newsError, setNewsError] = useState<string | undefined>(undefined);
@@ -112,8 +113,8 @@ export default function StockDetailPage() {
 
   useEffect(() => {
     if (stock) {
+      setNewsLoading(true);
       const fetchNews = async () => {
-        setNewsLoading(true);
         const newsResult = await getStockNews(stock.companyName, stock.ticker);
         if (newsResult.success) {
           setNews(newsResult.articles || []);
@@ -139,7 +140,7 @@ export default function StockDetailPage() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
-                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" ในฐานข้อมูล Firestore ของเรา`}
+                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" ในฐานข้อมูลของเรา`}
               </AlertDescription>
             </Alert>
              <Button variant="outline" asChild className="mt-4">
@@ -169,7 +170,7 @@ export default function StockDetailPage() {
               </CardContent>
             </Card>
             <RatiosGrid stock={stock} />
-            <StockDataTabs stock={stock} news={news} newsError={newsError} />
+            <StockDataTabs stock={stock} news={news} newsError={newsError} newsLoading={newsLoading} />
             <StockPriceChart stock={stock} />
           </div>
           <div className="lg:col-span-1">

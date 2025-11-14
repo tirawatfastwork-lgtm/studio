@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Skeleton } from '../ui/skeleton';
 
 const FinancialsTable = ({ data, title }: { data: Stock['financials']['incomeStatement'], title: string }) => (
     <Card>
@@ -92,7 +93,7 @@ const DividendsTable = ({ data }: { data: Stock['dividends'] }) => {
 };
 
 
-export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: NewsArticle[], newsError?: string }) {
+export function StockDataTabs({ stock, news, newsError, newsLoading }: { stock: Stock, news: NewsArticle[], newsError?: string, newsLoading: boolean }) {
   const hasFinancials = stock.financials.incomeStatement.data.length > 0 ||
                         stock.financials.balanceSheet.data.length > 0 ||
                         stock.financials.cashFlow.data.length > 0;
@@ -130,7 +131,24 @@ export function StockDataTabs({ stock, news, newsError }: { stock: Stock, news: 
             <CardTitle>ข่าวล่าสุด</CardTitle>
           </CardHeader>
           <CardContent>
-            <LatestNews news={news} error={newsError} />
+            {newsLoading ? (
+                 <div className="space-y-4">
+                    {Array.from({length: 3}).map((_, i) => (
+                        <Card key={i}>
+                            <CardHeader>
+                                <Skeleton className="h-5 w-3/4" />
+                                <Skeleton className="h-3 w-1/4 mt-2" />
+                            </CardHeader>
+                            <CardContent>
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-5/6 mt-2" />
+                            </CardContent>
+                        </Card>
+                    ))}
+                 </div>
+            ) : (
+                <LatestNews news={news} error={newsError} />
+            )}
           </CardContent>
         </Card>
       </TabsContent>
