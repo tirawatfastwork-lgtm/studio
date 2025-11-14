@@ -15,15 +15,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
-import { useUser } from '@/firebase/auth/use-user';
-import { getAuth, signOut } from 'firebase/auth';
-import { app } from '@/firebase/client-app';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
 export function UserNav() {
   const { user, loading } = useUser();
   const router = useRouter();
-  const auth = app ? getAuth(app) : null;
+  const auth = useAuth();
 
   const handleLogout = async () => {
     if (!auth) return;

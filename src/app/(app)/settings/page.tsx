@@ -3,7 +3,7 @@
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/firebase/auth/use-user';
+import { useUser } from '@/firebase';
 import { differenceInDays, addDays } from 'date-fns';
 import Link from 'next/link';
 import { ProfileCard } from '@/components/settings/profile-card';

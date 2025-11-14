@@ -1,16 +1,16 @@
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
-import { AuthProvider } from '@/firebase/auth/auth-provider';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AuthProvider>
+    <FirebaseClientProvider>
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           {children}
         </SidebarInset>
       </SidebarProvider>
-    </AuthProvider>
+    </FirebaseClientProvider>
   );
 }

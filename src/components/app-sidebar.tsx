@@ -14,7 +14,7 @@ import {
   SidebarFooter
 } from '@/components/ui/sidebar';
 import { UserNav } from '@/components/user-nav';
-import { useUser } from '@/firebase/auth/use-user';
+import { useUser } from '@/firebase';
 
 
 const navItems = [
