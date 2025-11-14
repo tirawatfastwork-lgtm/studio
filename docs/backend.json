@@ -1,0 +1,115 @@
+
+{
+  "entities": {
+    "Stock": {
+      "title": "Stock",
+      "description": "Represents a stock's data.",
+      "type": "object",
+      "properties": {
+        "ticker": { "type": "string", "description": "The stock ticker symbol." },
+        "companyName": { "type": "string", "description": "The name of the company." },
+        "price": { "type": "number", "description": "The current stock price." },
+        "changePercent": { "type": "number", "description": "The percentage change in price." },
+        "marketCap": { "type": "number", "description": "The market capitalization of the company." },
+        "peRatio": { "type": "number", "description": "The Price-to-Earnings ratio." },
+        "pegRatio": { "type": "number", "description": "The Price/Earnings to Growth ratio." },
+        "psRatio": { "type": "number", "description": "The Price-to-Sales ratio." },
+        "eps": { "type": "number", "description": "The Earnings Per Share." },
+        "dividendYield": { "type": "number", "description": "The dividend yield." },
+        "payoutRatio": { "type": "number", "description": "The dividend payout ratio." },
+        "businessSummary": { "type": "string", "description": "A summary of the company's business." },
+        "priceHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "price": { "type": "number" }
+            },
+            "required": ["date", "price"]
+          }
+        },
+        "financials": {
+          "type": "object",
+          "properties": {
+            "incomeStatement": { "$ref": "#/backend/entities/FinancialStatement" },
+            "balanceSheet": { "$ref": "#/backend/entities/FinancialStatement" },
+            "cashFlow": { "$ref": "#/backend/entities/FinancialStatement" }
+          }
+        },
+        "ratios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": { "type": "string" },
+              "ratios": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "metric": { "type": "string" },
+                    "value": { "type": "string" }
+                  },
+                   "required": ["metric", "value"]
+                }
+              }
+            },
+            "required": ["category", "ratios"]
+          }
+        },
+        "dividends": {
+           "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "date": { "type": "string", "format": "date" },
+                    "dividend": { "type": "number" }
+                },
+                "required": ["date", "dividend"]
+            }
+        }
+      },
+      "required": ["ticker", "companyName", "price", "changePercent", "marketCap", "businessSummary"]
+    },
+    "FinancialStatement": {
+        "title": "Financial Statement",
+        "description": "Represents a financial statement like income statement, balance sheet, or cash flow.",
+        "type": "object",
+        "properties": {
+            "labels": {
+                "type": "array",
+                "items": { "type": "string" }
+            },
+            "data": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "metric": { "type": "string" },
+                        "values": {
+                            "type": "array",
+                            "items": {
+                                "type": ["number", "string"]
+                            }
+                        }
+                    },
+                    "required": ["metric", "values"]
+                }
+            }
+        },
+        "required": ["labels", "data"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/stocks/{stockId}": {
+      "schema": { "$ref": "#/backend/entities/Stock" },
+      "description": "Stores individual stock data, where the document ID is the ticker symbol."
+    }
+  }
+}
+
+    
