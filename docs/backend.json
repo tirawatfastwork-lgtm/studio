@@ -99,6 +99,23 @@
             }
         },
         "required": ["labels", "data"]
+    },
+    "WatchlistItem": {
+        "title": "Watchlist Item",
+        "description": "Represents a single stock in a user's watchlist.",
+        "type": "object",
+        "properties": {
+            "ticker": {
+                "type": "string",
+                "description": "The stock ticker symbol."
+            },
+            "addedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The timestamp when the stock was added to the watchlist."
+            }
+        },
+        "required": ["ticker", "addedAt"]
     }
   },
   "auth": {
@@ -108,8 +125,10 @@
     "/stocks/{stockId}": {
       "schema": { "$ref": "#/backend/entities/Stock" },
       "description": "Stores individual stock data, where the document ID is the ticker symbol."
+    },
+    "/users/{userId}/watchlist/{stockId}": {
+        "schema": { "$ref": "#/backend/entities/WatchlistItem" },
+        "description": "Stores the watchlist items for a specific user. The document ID is the stock ticker."
     }
   }
 }
-
-    

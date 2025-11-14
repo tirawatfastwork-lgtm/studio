@@ -157,15 +157,22 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
             ticker: match['1. symbol'],
             companyName: match['2. name'],
         }));
-
-        // After searching, fetch full data for the top result and save to Firestore
+        
+        // This is inefficient as it fetches full data for every search.
+        // In a real app, this might be a background job or triggered differently.
         if (searchResults.length > 0) {
-            const topResultTicker = searchResults[0].ticker;
-            const stockData = await fetchStockData(topResultTicker);
-            if (stockData) {
-                await db.collection('stocks').doc(topResultTicker).set(stockData, { merge: true });
-                console.log(`Saved ${topResultTicker} to Firestore.`);
-            }
+            const fetchPromises = searchResults.map(result => 
+                db.collection('stocks').doc(result.ticker).get().then(doc => {
+                    if (!doc.exists) {
+                        return fetchStockData(result.ticker).then(stockData => {
+                            if (stockData) {
+                                return db.collection('stocks').doc(result.ticker).set(stockData);
+                            }
+                        });
+                    }
+                })
+            );
+            await Promise.all(fetchPromises);
         }
         
         return searchResults;
@@ -204,14 +211,19 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
 }
 
 export async function getStockNews(query: string, ticker: string): Promise<{ success: boolean, articles?: NewsArticle[], error?: string }> {
-    return { success: true, articles: [] };
-}
-
-const MOCK_WATCHLIST_TICKERS: string[] = [];
-
-export async function getWatchlist(): Promise<{ success: boolean, watchlist?: WatchlistItem[], error?: string }> {
-  if (MOCK_WATCHLIST_TICKERS.length === 0) {
-    return { success: true, watchlist: [] };
-  }
-  return { success: true, watchlist: [] };
+    const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
+    if (!apiKey) {
+      return { success: false, error: 'News API key is not configured.' };
+    }
+    try {
+        const response = await fetch(`https://www.alphavantage.co/query?function=NEWS_SENTIMENT&tickers=${ticker}&apikey=${apiKey}`);
+        const data = await response.json() as any;
+        if(data.feed) {
+            return { success: true, articles: data.feed.slice(0, 10) };
+        }
+        return { success: true, articles: [] };
+    } catch (error) {
+        console.error('Error fetching news:', error);
+        return { success: false, error: 'Failed to fetch news.' };
+    }
 }
