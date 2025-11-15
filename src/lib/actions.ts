@@ -252,7 +252,13 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
     try {
         const response = await fetch(`https://www.alphavantage.co/query?function=NEWS_SENTIMENT&tickers=${ticker}&apikey=${apiKey}`);
         const data = await response.json() as any;
-        if(data.feed) {
+
+        if (data.Note || data.Information) {
+            console.error('Alpha Vantage News API Error:', data.Note || data.Information);
+            return { success: false, error: 'ไม่สามารถดึงข้อมูลข่าวได้เนื่องจากข้อจำกัดของ API' };
+        }
+
+        if(data.feed && Array.isArray(data.feed)) {
             return { success: true, articles: data.feed.slice(0, 10) };
         }
         return { success: true, articles: [] };

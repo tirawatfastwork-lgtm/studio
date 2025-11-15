@@ -168,7 +168,7 @@ export default function StockDetailPage() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
-                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" ในฐานข้อมูลของเรา`}
+                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" หรืออาจเกิดข้อผิดพลาดในการเชื่อมต่อกับ API`}
               </AlertDescription>
             </Alert>
              <Button variant="outline" asChild className="mt-4">
