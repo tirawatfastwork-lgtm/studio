@@ -52,26 +52,17 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
              return null;
         }
 
-        await delay(15000); 
-
         const timeSeriesParams = new URLSearchParams({ function: 'TIME_SERIES_DAILY_ADJUSTED', symbol: ticker, outputsize: 'full' });
         const timeSeries = await fetchFromAlphaVantage(timeSeriesParams) as any;
         if (timeSeries.apiNote) throw new Error(`API limit reached or error fetching TIME_SERIES for ${ticker}: ${timeSeries.apiNote}`);
         
-        await delay(15000);
-
         const incomeParams = new URLSearchParams({ function: 'INCOME_STATEMENT', symbol: ticker });
         const incomeStatement = await fetchFromAlphaVantage(incomeParams) as any;
          if (incomeStatement.apiNote) throw new Error(`API limit reached or error fetching INCOME_STATEMENT for ${ticker}: ${incomeStatement.apiNote}`);
 
-        await delay(15000);
-
         const balanceParams = new URLSearchParams({ function: 'BALANCE_SHEET', symbol: ticker });
         const balanceSheet = await fetchFromAlphaVantage(balanceParams) as any;
         if (balanceSheet.apiNote) throw new Error(`API limit reached or error fetching BALANCE_SHEET for ${ticker}: ${balanceSheet.apiNote}`);
-
-
-        await delay(15000);
 
         const cashFlowParams = new URLSearchParams({ function: 'CASH_FLOW', symbol: ticker });
         const cashFlow = await fetchFromAlphaVantage(cashFlowParams) as any;
@@ -300,3 +291,4 @@ export async function seedStockData(tickers: string[]): Promise<{ success: boole
 
   return { success: true };
 }
+
