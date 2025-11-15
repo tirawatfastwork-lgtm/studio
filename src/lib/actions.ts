@@ -219,7 +219,7 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
   try {
     const result = await getExecutiveAnalysisFlow(input);
     return { success: true, analysis: result };
-  } catch (error)
+  } catch (error) {
     console.error('Error getting executive analysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ผู้บริหารด้วย AI' };
   }
