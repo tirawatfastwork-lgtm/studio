@@ -1,3 +1,4 @@
+
 'use server';
 import {
   analyzeCompanyQualitatively,
@@ -12,6 +13,8 @@ import {
 import type { NewsArticle, Stock, StockSearchResult } from '@/lib/types';
 import fetch from 'node-fetch';
 
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 async function fetchStockData(ticker: string): Promise<Stock | null> {
   const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
   if (!apiKey) {
@@ -20,52 +23,75 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
   }
 
   try {
-    const overviewPromise = fetch(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${ticker}&apikey=${apiKey}`);
-    const timeSeriesPromise = fetch(`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=${ticker}&apikey=${apiKey}`);
-    const incomePromise = fetch(`https://www.alphavantage.co/query?function=INCOME_STATEMENT&symbol=${ticker}&apikey=${apiKey}`);
-    const balancePromise = fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${apiKey}`);
-    const cashflowPromise = fetch(`https://www.alphavantage.co/query?function=CASH_FLOW&symbol=${ticker}&apikey=${apiKey}`);
+    console.log(`Fetching OVERVIEW for ${ticker}`);
+    const overviewRes = await fetch(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${ticker}&apikey=${apiKey}`);
+    const overview = await overviewRes.json() as any;
 
-    const [overviewRes, timeSeriesRes, incomeRes, balanceRes, cashflowRes] = await Promise.all([
-      overviewPromise,
-      timeSeriesPromise,
-      incomePromise,
-      balancePromise,
-      cashflowPromise,
-    ]);
-
-    const [overview, timeSeries, incomeData, balanceData, cashflowData] = await Promise.all([
-      overviewRes.json() as any,
-      timeSeriesRes.json() as any,
-      incomeRes.json() as any,
-      balanceRes.json() as any,
-      cashflowRes.json() as any,
-    ]);
-
-    const apiNote = overview['Note'] || timeSeries['Note'] || incomeData['Note'] || balanceData['Note'] || cashflowData['Note'];
-    const apiInfo = overview['Information'] || timeSeries['Information'] || incomeData['Information'] || balanceData['Information'] || cashflowData['Information'];
-
-    if (apiNote || apiInfo) {
-      console.error("Alpha Vantage API Error:", apiNote || apiInfo);
+    let apiNote = overview['Note'] || overview['Information'];
+    if (apiNote) {
+      console.error(`Alpha Vantage API (OVERVIEW) for ${ticker}: ${apiNote}`);
+      return null;
+    }
+     if (!overview.Symbol) {
+      console.log(`No valid data found for ticker (OVERVIEW): ${ticker}`);
       return null;
     }
     
-    if (!overview.Symbol) {
-      console.log(`No valid data found for ticker: ${ticker}`);
+    await delay(15000); // Wait 15 seconds
+
+    console.log(`Fetching TIME_SERIES_DAILY_ADJUSTED for ${ticker}`);
+    const timeSeriesRes = await fetch(`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=${ticker}&apikey=${apiKey}`);
+    const timeSeries = await timeSeriesRes.json() as any;
+
+    apiNote = timeSeries['Note'] || timeSeries['Information'];
+    if (apiNote) {
+      console.error(`Alpha Vantage API (TIME_SERIES) for ${ticker}: ${apiNote}`);
       return null;
     }
-    
     const dailyData = timeSeries['Time Series (Daily)'];
     if (!dailyData) {
         console.log(`No time series data for ${ticker}`);
         return null;
+    }
+    
+    await delay(15000);
+
+    console.log(`Fetching INCOME_STATEMENT for ${ticker}`);
+    const incomeRes = await fetch(`https://www.alphavantage.co/query?function=INCOME_STATEMENT&symbol=${ticker}&apikey=${apiKey}`);
+    const incomeData = await incomeRes.json() as any;
+    apiNote = incomeData['Note'] || incomeData['Information'];
+     if (apiNote) {
+      console.error(`Alpha Vantage API (INCOME) for ${ticker}: ${apiNote}`);
+    }
+
+    await delay(15000);
+
+    console.log(`Fetching BALANCE_SHEET for ${ticker}`);
+    const balanceRes = await fetch(`https://www.alphavantage.co/query?function=BALANCE_SHEET&symbol=${ticker}&apikey=${apiKey}`);
+    const balanceData = await balanceRes.json() as any;
+    apiNote = balanceData['Note'] || balanceData['Information'];
+    if (apiNote) {
+      console.error(`Alpha Vantage API (BALANCE) for ${ticker}: ${apiNote}`);
+    }
+    
+    await delay(15000);
+
+    console.log(`Fetching CASH_FLOW for ${ticker}`);
+    const cashflowRes = await fetch(`https://www.alphavantage.co/query?function=CASH_FLOW&symbol=${ticker}&apikey=${apiKey}`);
+    const cashflowData = await cashflowRes.json() as any;
+    apiNote = cashflowData['Note'] || cashflowData['Information'];
+    if (apiNote) {
+      console.error(`Alpha Vantage API (CASHFLOW) for ${ticker}: ${apiNote}`);
     }
 
     const sortedDates = Object.keys(dailyData).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
     const latestDate = sortedDates[0];
     const previousDate = sortedDates[1];
     
-    if(!latestDate || !previousDate) return null;
+    if(!latestDate || !previousDate) {
+        console.error(`Not enough price history for ${ticker} to calculate change.`);
+        return null;
+    };
 
     const latestPrice = parseFloat(dailyData[latestDate]['4. close']);
     const prevPrice = parseFloat(dailyData[previousDate]['4. close']);
