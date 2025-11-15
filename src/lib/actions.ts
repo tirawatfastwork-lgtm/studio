@@ -177,19 +177,28 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
             companyName: match['2. name'],
         }));
         
-        const fetchPromises = searchResults.map(result => 
-            db.collection('stocks').doc(result.ticker).get().then(doc => {
-                if (!doc.exists) {
-                    return fetchStockData(result.ticker).then(stockData => {
-                        if (stockData) {
-                            return db.collection('stocks').doc(result.ticker).set(stockData);
-                        }
-                    });
-                }
-            })
-        );
-        await Promise.all(fetchPromises);
+        // Return results to the client immediately
+        // And then asynchronously fetch and cache the data in Firestore
         
+        // Fire-and-forget: No need to await this.
+        (async () => {
+          for (const result of searchResults) {
+            try {
+              const docRef = db.collection('stocks').doc(result.ticker);
+              const doc = await docRef.get();
+              if (!doc.exists) {
+                const stockData = await fetchStockData(result.ticker);
+                if (stockData) {
+                  await docRef.set(stockData);
+                  console.log(`Cached ${result.ticker} to Firestore.`);
+                }
+              }
+            } catch (e) {
+                console.error(`Error caching ${result.ticker}:`, e)
+            }
+          }
+        })();
+
         return searchResults;
 
     } catch (error) {
