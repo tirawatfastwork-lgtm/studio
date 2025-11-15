@@ -177,18 +177,17 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
             companyName: match['2. name'],
         }));
         
-        const fetchPromises = searchResults.map(result => 
-            db.collection('stocks').doc(result.ticker).get().then(doc => {
-                if (!doc.exists) {
-                    return fetchStockData(result.ticker).then(stockData => {
-                        if (stockData) {
-                            return db.collection('stocks').doc(result.ticker).set(stockData);
-                        }
-                    });
+        const fetchPromises = searchResults.map(async (result) => {
+            const docRef = db.collection('stocks').doc(result.ticker);
+            const doc = await docRef.get();
+            if (!doc.exists) {
+                const stockData = await fetchStockData(result.ticker);
+                if (stockData) {
+                    await docRef.set(stockData);
                 }
-            })
-        );
-        
+            }
+        });
+
         await Promise.all(fetchPromises);
 
         return searchResults;
@@ -220,7 +219,7 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
   try {
     const result = await getExecutiveAnalysisFlow(input);
     return { success: true, analysis: result };
-  } catch (error) {
+  } catch (error)
     console.error('Error getting executive analysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ผู้บริหารด้วย AI' };
   }
