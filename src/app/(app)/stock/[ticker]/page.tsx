@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -18,10 +19,8 @@ import { AlertTriangle, ChevronLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getStockNews, getAndCacheStockData } from '@/lib/actions';
+import { getStockNews } from '@/lib/actions';
 import { Skeleton } from '@/components/ui/skeleton';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 const StockDetailPageSkeleton = () => (
   <div className="flex min-h-screen w-full flex-col">
@@ -107,33 +106,6 @@ export default function StockDetailPage() {
   }, [firestore, ticker]);
 
   const { data: stock, loading: stockLoading, error: stockError } = useDoc<Stock>(stockRef, { deps: [stockRef] });
-  const [isFetching, setIsFetching] = useState(false);
-
-  useEffect(() => {
-    if (!stockLoading && !stock && ticker && firestore && !isFetching) {
-      setIsFetching(true);
-      const fetchData = async () => {
-        const stockData = await getAndCacheStockData(ticker.toUpperCase());
-        if (stockData) {
-          const newStockRef = doc(firestore, 'stocks', ticker.toUpperCase());
-           setDoc(newStockRef, stockData).catch(async (serverError) => {
-              const permissionError = new FirestorePermissionError({
-                path: newStockRef.path,
-                operation: 'create',
-                requestResourceData: stockData
-              });
-              errorEmitter.emit('permission-error', permissionError);
-           });
-          // The useDoc hook will automatically pick up the new data
-        } else {
-          // Handle case where stock data couldn't be fetched
-          console.error("Could not fetch stock data for", ticker);
-        }
-        setIsFetching(false);
-      };
-      fetchData();
-    }
-  }, [stockLoading, stock, ticker, firestore, isFetching]);
 
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [newsError, setNewsError] = useState<string | undefined>(undefined);
@@ -155,11 +127,11 @@ export default function StockDetailPage() {
     }
   }, [stock]);
 
-  if (stockLoading || isFetching) {
+  if (stockLoading) {
     return <StockDetailPageSkeleton />;
   }
 
-  if (stockError || (!stock && !isFetching)) {
+  if (stockError || !stock) {
     return (
       <div className="flex min-h-screen w-full flex-col">
         <AppHeader title="ไม่พบข้อมูล" />
@@ -168,7 +140,7 @@ export default function StockDetailPage() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
-                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" หรืออาจเกิดข้อผิดพลาดในการเชื่อมต่อกับ API`}
+                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" ในฐานข้อมูลของเรา`}
               </AlertDescription>
             </Alert>
              <Button variant="outline" asChild className="mt-4">
@@ -180,10 +152,6 @@ export default function StockDetailPage() {
         </main>
       </div>
     )
-  }
-
-  if (!stock) {
-      return <StockDetailPageSkeleton />;
   }
 
   return (

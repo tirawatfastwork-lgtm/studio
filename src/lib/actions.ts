@@ -12,6 +12,15 @@ import {
 } from '@/ai/flows/executive-analysis';
 import type { NewsArticle, Stock, StockSearchResult } from '@/lib/types';
 import fetch from 'node-fetch';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import { firebaseConfig } from '@/firebase/config';
+
+
+// Initialize Firebase Admin
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+const db = getFirestore(app);
+
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -172,37 +181,27 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
 export async function searchStocks(query: string): Promise<StockSearchResult[]> {
     if (!query) return [];
 
-    const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
-    if (!apiKey) {
-      console.error("ALPHA_VANTAGE_API_KEY is not set.");
-      return [];
-    }
-    
     try {
-        const response = await fetch(`https://www.alphavantage.co/query?function=SYMBOL_SEARCH&keywords=${query}&apikey=${apiKey}`);
-        const data = await response.json() as any;
-        
-        let apiNote = data['Note'] || data['Information'];
-        if (apiNote) {
-            console.error("Alpha Vantage API Error (Search):", apiNote);
-            return [];
-        }
-        
-        if (!data.bestMatches || data.bestMatches.length === 0) {
-            return [];
-        }
+        const stocksRef = collection(db, "stocks");
+        const querySnapshot = await getDocs(stocksRef);
+        const allStocks = querySnapshot.docs.map(doc => doc.data() as Stock);
 
-        const searchResults: StockSearchResult[] = data.bestMatches
-            .map((match: any) => ({
-                ticker: match['1. symbol'],
-                companyName: match['2. name'],
-            }))
-            .filter((match: StockSearchResult) => !match.ticker.includes('.')); // Filter out non-stocks like ETFs
+        const upperCaseQuery = query.toUpperCase();
 
-        return searchResults;
+        const results = allStocks
+            .filter(stock => 
+                stock.ticker.toUpperCase().includes(upperCaseQuery) || 
+                stock.companyName.toUpperCase().includes(upperCaseQuery)
+            )
+            .map(stock => ({
+                ticker: stock.ticker,
+                companyName: stock.companyName
+            }));
+            
+        return results;
 
     } catch (error) {
-        console.error('Error searching stocks:', error);
+        console.error('Error searching stocks from Firestore:', error);
         return [];
     }
 }
