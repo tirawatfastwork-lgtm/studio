@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
 import { useEffect, useState, useMemo } from 'react';
 
@@ -18,8 +18,10 @@ import { AlertTriangle, ChevronLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getStockNews } from '@/lib/actions';
+import { getStockNews, getAndCacheStockData } from '@/lib/actions';
 import { Skeleton } from '@/components/ui/skeleton';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const StockDetailPageSkeleton = () => (
   <div className="flex min-h-screen w-full flex-col">
@@ -101,11 +103,37 @@ export default function StockDetailPage() {
   
   const stockRef = useMemo(() => {
     if (!firestore || !ticker) return null;
-    // Firestore collection/document IDs are case-sensitive. Ensure consistency.
     return doc(firestore, 'stocks', ticker.toUpperCase());
   }, [firestore, ticker]);
 
   const { data: stock, loading: stockLoading, error: stockError } = useDoc<Stock>(stockRef, { deps: [stockRef] });
+  const [isFetching, setIsFetching] = useState(false);
+
+  useEffect(() => {
+    if (!stockLoading && !stock && ticker && firestore && !isFetching) {
+      setIsFetching(true);
+      const fetchData = async () => {
+        const stockData = await getAndCacheStockData(ticker.toUpperCase());
+        if (stockData) {
+          const newStockRef = doc(firestore, 'stocks', ticker.toUpperCase());
+           setDoc(newStockRef, stockData).catch(async (serverError) => {
+              const permissionError = new FirestorePermissionError({
+                path: newStockRef.path,
+                operation: 'create',
+                requestResourceData: stockData
+              });
+              errorEmitter.emit('permission-error', permissionError);
+           });
+          // The useDoc hook will automatically pick up the new data
+        } else {
+          // Handle case where stock data couldn't be fetched
+          console.error("Could not fetch stock data for", ticker);
+        }
+        setIsFetching(false);
+      };
+      fetchData();
+    }
+  }, [stockLoading, stock, ticker, firestore, isFetching]);
 
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [newsError, setNewsError] = useState<string | undefined>(undefined);
@@ -127,11 +155,11 @@ export default function StockDetailPage() {
     }
   }, [stock]);
 
-  if (stockLoading) {
+  if (stockLoading || isFetching) {
     return <StockDetailPageSkeleton />;
   }
 
-  if (stockError || !stock) {
+  if (stockError || (!stock && !isFetching)) {
     return (
       <div className="flex min-h-screen w-full flex-col">
         <AppHeader title="ไม่พบข้อมูล" />
@@ -152,6 +180,10 @@ export default function StockDetailPage() {
         </main>
       </div>
     )
+  }
+
+  if (!stock) {
+      return <StockDetailPageSkeleton />;
   }
 
   return (

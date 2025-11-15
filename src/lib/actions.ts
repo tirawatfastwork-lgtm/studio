@@ -1,6 +1,4 @@
 'use server';
-import { initializeApp, getApps, getApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
 import {
   analyzeCompanyQualitatively,
   type AnalyzeCompanyQualitativelyInput,
@@ -13,11 +11,6 @@ import {
 } from '@/ai/flows/executive-analysis';
 import type { NewsArticle, Stock, StockSearchResult } from '@/lib/types';
 import fetch from 'node-fetch';
-
-if (getApps().length === 0) {
-  initializeApp();
-}
-const db = getFirestore();
 
 async function fetchStockData(ticker: string): Promise<Stock | null> {
   const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
@@ -51,11 +44,9 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
 
     if (overview['Note'] || timeSeries['Note'] || incomeData['Note'] || balanceData['Note'] || cashflowData['Note']) {
        console.error("API limit reached for Alpha Vantage.");
-       // In a real app, you might want to throw an error that the client can handle.
        return null;
     }
     
-    // Check if the overview has a symbol, indicating a valid response
     if (!overview.Symbol) {
       console.log(`No valid data found for ticker: ${ticker}`);
       return null;
@@ -95,7 +86,6 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
         const metricDisplayNames: { [key: string]: string } = {
             'totalRevenue': 'Total Revenue',
             'netIncome': 'Net Income',
-            // Add other common mappings here
         };
 
         const data = Array.from(allMetrics).map(metricKey => {
@@ -104,7 +94,7 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
                 metric: displayName,
                 values: reports.map((r: any) => {
                   const value = r[metricKey];
-                  return value === 'None' || value === undefined ? '-' : parseFloat(value) / 1_000_000; // Convert to millions
+                  return value === 'None' || value === undefined ? '-' : parseFloat(value) / 1_000_000;
                 })
             }
         });
@@ -134,13 +124,13 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
         balanceSheet: formatFinancialStatement(balanceData),
         cashFlow: formatFinancialStatement(cashflowData),
       },
-      ratios: [], // This would need another API or complex calculation
+      ratios: [],
       dividends: Object.entries(dailyData)
         .filter(([_, data]: [string, any]) => parseFloat(data['7. dividend amount']) > 0)
         .map(([date, data]: [string, any]) => ({
             date: date,
             dividend: parseFloat(data['7. dividend amount'])
-        })).slice(0, 4), // Last 4 dividends for a year approx.
+        })).slice(0, 4),
     };
 
     return stock;
@@ -172,29 +162,28 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
             return [];
         }
 
-        const searchResults: StockSearchResult[] = data.bestMatches.map((match: any) => ({
-            ticker: match['1. symbol'],
-            companyName: match['2. name'],
-        }));
-        
-        const fetchPromises = searchResults.map(async (result) => {
-            const docRef = db.collection('stocks').doc(result.ticker);
-            const doc = await docRef.get();
-            if (!doc.exists) {
-                const stockData = await fetchStockData(result.ticker);
-                if (stockData) {
-                    await docRef.set(stockData);
-                }
-            }
-        });
-
-        await Promise.all(fetchPromises);
+        const searchResults: StockSearchResult[] = data.bestMatches
+            .map((match: any) => ({
+                ticker: match['1. symbol'],
+                companyName: match['2. name'],
+            }))
+            .filter((match: StockSearchResult) => !match.ticker.includes('.')); // Filter out non-stocks like ETFs
 
         return searchResults;
 
     } catch (error) {
         console.error('Error searching stocks:', error);
         return [];
+    }
+}
+
+export async function getAndCacheStockData(ticker: string): Promise<Stock | null> {
+    try {
+        const stockData = await fetchStockData(ticker);
+        return stockData;
+    } catch (error) {
+        console.error(`Error in getAndCacheStockData for ${ticker}:`, error);
+        return null;
     }
 }
 
