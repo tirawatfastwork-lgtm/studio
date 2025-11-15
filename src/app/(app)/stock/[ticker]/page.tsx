@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -124,8 +125,11 @@ export default function StockDetailPage() {
         setNewsLoading(false);
       };
       fetchNews();
+    } else if (!stockLoading) {
+      // If stock loading is finished and there's no stock, no need to fetch news.
+      setNewsLoading(false);
     }
-  }, [stock]);
+  }, [stock, stockLoading]);
 
   if (stockLoading) {
     return <StockDetailPageSkeleton />;
@@ -140,7 +144,7 @@ export default function StockDetailPage() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
               <AlertDescription>
-                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" ในฐานข้อมูลของเรา`}
+                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" ในฐานข้อมูลของเรา อาจเป็นเพราะข้อมูลยังไม่ถูกเพิ่มเข้ามาในระบบ`}
               </AlertDescription>
             </Alert>
              <Button variant="outline" asChild className="mt-4">
