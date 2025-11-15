@@ -17,22 +17,22 @@ const stockLists: Record<string, string[]> = {
 
 
 export default function SeedPage() {
-  const [loading, setLoading] = useState(false);
+  const [loadingSet, setLoadingSet] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const handleSeeding = async (tickers: string[]) => {
-    setLoading(true);
+  const handleSeeding = async (dayKey: string, tickers: string[]) => {
+    setLoadingSet(dayKey);
     toast({
-      title: 'กำลังเริ่มดึงข้อมูล...',
+      title: `กำลังเริ่มดึงข้อมูล (ชุด ${dayKey.replace('day', '')})...`,
       description: `กำลังดึงข้อมูลสำหรับ: ${tickers.join(', ')}. อาจใช้เวลาหลายนาที กรุณาอย่าปิดหน้านี้`,
     });
 
     const result = await seedStockData(tickers);
 
-    setLoading(false);
+    setLoadingSet(null);
     if (result.success) {
       toast({
-        title: 'ดึงข้อมูลสำเร็จ!',
+        title: `ดึงข้อมูลสำเร็จ! (ชุด ${dayKey.replace('day', '')})`,
         description: `ข้อมูลสำหรับ ${tickers.join(', ')} ได้ถูกบันทึกลงในฐานข้อมูลเรียบร้อยแล้ว`,
       });
     } else {
@@ -44,6 +44,8 @@ export default function SeedPage() {
     }
   };
 
+  const isLoading = loadingSet !== null;
+
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted p-4">
       <Card className="w-full max-w-2xl">
@@ -51,7 +53,7 @@ export default function SeedPage() {
           <CardTitle>เครื่องมือดึงข้อมูลหุ้น (Data Seeding)</CardTitle>
           <CardDescription>
             ใช้หน้านี้เพื่อดึงข้อมูลหุ้นจาก Alpha Vantage และบันทึกลงในฐานข้อมูล Firestore
-            กระบวนการนี้ถูกออกแบบมาให้ทำงานช้าๆ เพื่อหลีกเลี่ยง API Rate Limit
+            กระบวนการนี้อาจใช้เวลาหลายนาทีต่อชุดข้อมูล โปรดรอให้การทำงานปัจจุบันเสร็จสิ้นก่อนเริ่มชุดถัดไป
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -61,9 +63,15 @@ export default function SeedPage() {
                         <p className="font-semibold">ชุดข้อมูลวันที่ {day.replace('day', '')}</p>
                         <p className="text-sm text-muted-foreground">{tickers.join(', ')}</p>
                     </div>
-                    <Button onClick={() => handleSeeding(tickers)} disabled={loading}>
-                        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                        {loading ? 'กำลังทำงาน...' : `เริ่มดึงข้อมูลชุดนี้`}
+                    <Button onClick={() => handleSeeding(day, tickers)} disabled={isLoading}>
+                        {loadingSet === day ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                กำลังทำงาน...
+                            </>
+                        ) : (
+                           `เริ่มดึงข้อมูลชุดนี้`
+                        )}
                     </Button>
                 </div>
             ))}
