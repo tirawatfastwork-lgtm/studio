@@ -11,7 +11,7 @@ import {
   type ExecutiveAnalysisInput,
   type ExecutiveAnalysisOutput
 } from '@/ai/flows/executive-analysis';
-import type { NewsArticle, Stock, WatchlistItem, StockSearchResult } from '@/lib/types';
+import type { NewsArticle, Stock, StockSearchResult } from '@/lib/types';
 import fetch from 'node-fetch';
 
 if (getApps().length === 0) {
@@ -51,17 +51,28 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
 
     if (overview['Note'] || timeSeries['Note'] || incomeData['Note'] || balanceData['Note'] || cashflowData['Note']) {
        console.error("API limit reached for Alpha Vantage.");
-       return null; // Or handle as an error
+       // In a real app, you might want to throw an error that the client can handle.
+       return null;
     }
-
+    
+    // Check if the overview has a symbol, indicating a valid response
     if (!overview.Symbol) {
+      console.log(`No valid data found for ticker: ${ticker}`);
       return null;
     }
     
     const dailyData = timeSeries['Time Series (Daily)'];
+    if (!dailyData) {
+        console.log(`No time series data for ${ticker}`);
+        return null;
+    }
+
     const sortedDates = Object.keys(dailyData).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
     const latestDate = sortedDates[0];
     const previousDate = sortedDates[1];
+    
+    if(!latestDate || !previousDate) return null;
+
     const latestPrice = parseFloat(dailyData[latestDate]['4. close']);
     const prevPrice = parseFloat(dailyData[previousDate]['4. close']);
 
@@ -71,22 +82,26 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
         }
         const reports = rawData.annualReports.slice(0, 5).reverse();
         const labels = reports.map((r: any) => r.fiscalDateEnding.substring(0, 4));
-        const metrics: { [key: string]: string } = {};
         
-        // Collect all possible metrics
+        const allMetrics = new Set<string>();
         reports.forEach((r: any) => {
             Object.keys(r).forEach(key => {
                 if (key !== 'fiscalDateEnding' && key !== 'reportedCurrency') {
-                    // A simple mapping for better display names can be added here
-                    const displayName = key.replace(/([A-Z])/g, ' $1').trim();
-                    metrics[key] = displayName;
+                    allMetrics.add(key);
                 }
             });
         });
-        
-        const data = Object.keys(metrics).map(metricKey => {
+
+        const metricDisplayNames: { [key: string]: string } = {
+            'totalRevenue': 'Total Revenue',
+            'netIncome': 'Net Income',
+            // Add other common mappings here
+        };
+
+        const data = Array.from(allMetrics).map(metricKey => {
+            const displayName = metricDisplayNames[metricKey] || metricKey.replace(/([A-Z])/g, ' $1').trim();
             return {
-                metric: metrics[metricKey],
+                metric: displayName,
                 values: reports.map((r: any) => {
                   const value = r[metricKey];
                   return value === 'None' || value === undefined ? '-' : parseFloat(value) / 1_000_000; // Convert to millions
@@ -125,7 +140,7 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
         .map(([date, data]: [string, any]) => ({
             date: date,
             dividend: parseFloat(data['7. dividend amount'])
-        })).slice(0, 4), // Last 4 dividends
+        })).slice(0, 4), // Last 4 dividends for a year approx.
     };
 
     return stock;
@@ -152,28 +167,28 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
             console.error("API limit reached for Alpha Vantage search.");
             return [];
         }
+        
+        if (!data.bestMatches || data.bestMatches.length === 0) {
+            return [];
+        }
 
         const searchResults: StockSearchResult[] = data.bestMatches.map((match: any) => ({
             ticker: match['1. symbol'],
             companyName: match['2. name'],
         }));
         
-        // This is inefficient as it fetches full data for every search.
-        // In a real app, this might be a background job or triggered differently.
-        if (searchResults.length > 0) {
-            const fetchPromises = searchResults.map(result => 
-                db.collection('stocks').doc(result.ticker).get().then(doc => {
-                    if (!doc.exists) {
-                        return fetchStockData(result.ticker).then(stockData => {
-                            if (stockData) {
-                                return db.collection('stocks').doc(result.ticker).set(stockData);
-                            }
-                        });
-                    }
-                })
-            );
-            await Promise.all(fetchPromises);
-        }
+        const fetchPromises = searchResults.map(result => 
+            db.collection('stocks').doc(result.ticker).get().then(doc => {
+                if (!doc.exists) {
+                    return fetchStockData(result.ticker).then(stockData => {
+                        if (stockData) {
+                            return db.collection('stocks').doc(result.ticker).set(stockData);
+                        }
+                    });
+                }
+            })
+        );
+        await Promise.all(fetchPromises);
         
         return searchResults;
 

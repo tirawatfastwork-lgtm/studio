@@ -52,7 +52,11 @@ export function AiAnalysis({ stock }: AiAnalysisProps) {
   };
 
   useEffect(() => {
-    handleAnalysis();
+    // Automatically start analysis when component mounts for a new stock
+    if (stock.ticker) {
+        handleAnalysis();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stock.ticker]);
 
   return (

@@ -39,7 +39,10 @@ export function ExecutiveAnalysis({ stock }: ExecutiveAnalysisProps) {
   };
 
   useEffect(() => {
-    handleAnalysis();
+    if(stock.ticker) {
+        handleAnalysis();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stock.ticker]);
 
   return (

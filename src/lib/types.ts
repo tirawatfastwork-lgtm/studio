@@ -23,14 +23,7 @@ export type Stock = {
 
 export type WatchlistItem = {
   ticker: string;
-  companyName: string;
-  price: number;
-  changePercent: number;
-  peRatio: number | null;
-  pegRatio: number | null;
-  psRatio: number | null;
-  revenueGrowthYoY: number;
-  netIncomeGrowthYoY: number;
+  addedAt: any;
 };
 
 export type FinancialStatement = {

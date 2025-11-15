@@ -8,8 +8,10 @@ import { th } from 'date-fns/locale';
 import { Alert, AlertTitle } from '../ui/alert';
 
 function parseDate(dateString: string) {
+    // Format: "20240722T043000"
+    if (dateString.length < 12) return new Date(); // Invalid format
     const year = parseInt(dateString.substring(0, 4));
-    const month = parseInt(dateString.substring(4, 6)) - 1;
+    const month = parseInt(dateString.substring(4, 6)) - 1; // Month is 0-indexed
     const day = parseInt(dateString.substring(6, 8));
     const hour = parseInt(dateString.substring(9, 11));
     const minute = parseInt(dateString.substring(11, 13));
@@ -45,7 +47,7 @@ export function LatestNews({ news, error }: { news: NewsArticle[], error?: strin
                 <span>{article.title}</span>
               </CardTitle>
             </a>
-             <CardDescription className="text-xs">
+             <CardDescription className="text-xs pt-1">
               {article.source} &bull;{' '}
               {formatDistanceToNow(parseDate(article.time_published), { addSuffix: true, locale: th })}
             </CardDescription>
