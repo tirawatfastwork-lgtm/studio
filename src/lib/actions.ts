@@ -42,9 +42,12 @@ async function fetchStockData(ticker: string): Promise<Stock | null> {
       cashflowRes.json() as any,
     ]);
 
-    if (overview['Note'] || timeSeries['Note'] || incomeData['Note'] || balanceData['Note'] || cashflowData['Note']) {
-       console.error("API limit reached for Alpha Vantage.");
-       return null;
+    const apiNote = overview['Note'] || timeSeries['Note'] || incomeData['Note'] || balanceData['Note'] || cashflowData['Note'];
+    const apiInfo = overview['Information'] || timeSeries['Information'] || incomeData['Information'] || balanceData['Information'] || cashflowData['Information'];
+
+    if (apiNote || apiInfo) {
+      console.error("Alpha Vantage API Error:", apiNote || apiInfo);
+      return null;
     }
     
     if (!overview.Symbol) {
@@ -153,8 +156,8 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
         const response = await fetch(`https://www.alphavantage.co/query?function=SYMBOL_SEARCH&keywords=${query}&apikey=${apiKey}`);
         const data = await response.json() as any;
         
-        if (data.Note) {
-            console.error("API limit reached for Alpha Vantage search.");
+        if (data.Note || data.Information) {
+            console.error("Alpha Vantage API Error (Search):", data.Note || data.Information);
             return [];
         }
         
