@@ -22,14 +22,13 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
 
 
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
 async function fetchStockData(ticker: string): Promise<Stock | null> {
   const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
   if (!apiKey) {
     console.error("ALPHA_VANTAGE_API_KEY is not set.");
     return null;
   }
+    const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   try {
     console.log(`Fetching OVERVIEW for ${ticker}`);
@@ -203,16 +202,6 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
     } catch (error) {
         console.error('Error searching stocks from Firestore:', error);
         return [];
-    }
-}
-
-export async function getAndCacheStockData(ticker: string): Promise<Stock | null> {
-    try {
-        const stockData = await fetchStockData(ticker);
-        return stockData;
-    } catch (error) {
-        console.error(`Error in getAndCacheStockData for ${ticker}:`, error);
-        return null;
     }
 }
 

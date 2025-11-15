@@ -3,7 +3,7 @@
 
 import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
 import { useEffect, useState, useMemo } from 'react';
 
