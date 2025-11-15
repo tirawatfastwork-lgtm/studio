@@ -49,7 +49,6 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         const overview = await fetchFromAlphaVantage(overviewParams) as any;
         if (overview.apiNote) throw new Error(`API limit reached or error fetching OVERVIEW for ${ticker}: ${overview.apiNote}`);
         if (!overview.Symbol) {
-             console.error(`Error fetching OVERVIEW for ${ticker}: Data is empty or invalid.`);
              return null;
         }
 
@@ -81,7 +80,6 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         // Process Time Series Data
         const dailyData = timeSeries['Time Series (Daily)'];
         if (!dailyData) {
-            console.error('Time Series (Daily) data is missing for', ticker);
             return null;
         }
         const dates = Object.keys(dailyData).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
@@ -89,7 +87,6 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         const previousDate = dates[1];
 
         if (!latestDate || !previousDate) {
-            console.error('Not enough historical data to calculate price change for', ticker);
             return null;
         }
 
@@ -195,7 +192,6 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         return stockData;
 
     } catch (error) {
-        console.error(`Failed to fetch and process stock data for ${ticker}:`, error);
         return null;
     }
 }
@@ -229,7 +225,6 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
         return results;
 
     } catch (error) {
-        console.error('Error searching stocks from Firestore:', error);
         return [];
     }
 }
@@ -243,7 +238,6 @@ export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyI
     const result = await analyzeCompanyQualitatively(input);
     return { success: true, analysis: result };
   } catch (error) {
-    console.error('Error getting qualitative analysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ด้วย AI' };
   }
 }
@@ -256,7 +250,6 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
     const result = await getExecutiveAnalysisFlow(input);
     return { success: true, analysis: result };
   } catch (error) {
-    console.error('Error getting executive analysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ผู้บริหารด้วย AI' };
   }
 }
@@ -273,7 +266,6 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
 
         let apiNote = data['Note'] || data['Information'];
         if (apiNote) {
-            console.error('Alpha Vantage News API Error:', apiNote);
             return { success: false, error: 'ไม่สามารถดึงข้อมูลข่าวได้เนื่องจากข้อจำกัดของ API' };
         }
 
@@ -282,7 +274,6 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
         }
         return { success: true, articles: [] };
     } catch (error) {
-        console.error('Error fetching news:', error);
         return { success: false, error: 'Failed to fetch news.' };
     }
 }
@@ -296,15 +287,12 @@ export async function seedStockData(tickers: string[]): Promise<{ success: boole
       if (stockData) {
         const stockDocRef = doc(db, 'stocks', ticker.toUpperCase());
         await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
-      } else {
-        console.warn(`[SEED] No data returned for ${ticker}, skipping Firestore write.`);
       }
 
       // Add a delay between processing each ticker to be safe with API limits
       await delay(15000); 
 
     } catch (error: any) {
-      console.error(`[SEED] An error occurred while seeding ${ticker}:`, error);
       // Stop the process and return the error to the client
       return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
     }
