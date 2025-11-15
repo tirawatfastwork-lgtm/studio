@@ -35,7 +35,6 @@ async function fetchFromAlphaVantage(params: URLSearchParams) {
 
     const apiNote = (data as any)['Note'] || (data as any)['Information'];
     if (apiNote) {
-        console.warn(`Alpha Vantage API Note for params ${params.toString()}: ${apiNote}`);
         // Return the note so the caller can decide how to handle it (e.g., throw an error)
         return { apiNote };
     }
@@ -46,8 +45,6 @@ async function fetchFromAlphaVantage(params: URLSearchParams) {
 
 async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | null> {
     try {
-        console.log(`Fetching data for ${ticker}...`);
-
         const overviewParams = new URLSearchParams({ function: 'OVERVIEW', symbol: ticker });
         const overview = await fetchFromAlphaVantage(overviewParams) as any;
         if (overview.apiNote) throw new Error(`API limit reached or error fetching OVERVIEW for ${ticker}: ${overview.apiNote}`);
@@ -195,7 +192,6 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
             dividends: getDividendsHistory(dailyData)
         };
         
-        console.log(`Successfully fetched data for ${ticker}`);
         return stockData;
 
     } catch (error) {
@@ -213,7 +209,6 @@ export async function searchStocks(query: string): Promise<StockSearchResult[]> 
         const querySnapshot = await getDocs(stocksRef);
         
         if (querySnapshot.empty) {
-            console.log("No stocks found in Firestore. Search is not possible yet.");
             return [];
         }
 
@@ -296,26 +291,22 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
 export async function seedStockData(tickers: string[]): Promise<{ success: boolean, error?: string }> {
   for (const ticker of tickers) {
     try {
-      console.log(`[SEED] Starting to fetch data for ${ticker}`);
       const stockData = await fetchStockData(ticker);
 
       if (stockData) {
         const stockDocRef = doc(db, 'stocks', ticker.toUpperCase());
         await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
-        console.log(`[SEED] Successfully seeded data for ${ticker}`);
       } else {
         console.warn(`[SEED] No data returned for ${ticker}, skipping Firestore write.`);
       }
 
       // Add a delay between processing each ticker to be safe with API limits
-      console.log('[SEED] Waiting before fetching next stock...');
       await delay(15000); 
 
     } catch (error: any) {
       console.error(`[SEED] An error occurred while seeding ${ticker}:`, error);
-      // Decide if you want to stop the whole process or continue with the next ticker
-      // For now, we'll just log and continue.
-      // return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
+      // Stop the process and return the error to the client
+      return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
     }
   }
 
