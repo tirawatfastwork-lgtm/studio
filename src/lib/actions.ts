@@ -52,17 +52,25 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
              return null;
         }
 
+        await delay(15000); // Delay between API calls
+
         const timeSeriesParams = new URLSearchParams({ function: 'TIME_SERIES_DAILY_ADJUSTED', symbol: ticker, outputsize: 'full' });
         const timeSeries = await fetchFromAlphaVantage(timeSeriesParams) as any;
         if (timeSeries.apiNote) throw new Error(`API limit reached or error fetching TIME_SERIES for ${ticker}: ${timeSeries.apiNote}`);
         
+        await delay(15000); // Delay between API calls
+
         const incomeParams = new URLSearchParams({ function: 'INCOME_STATEMENT', symbol: ticker });
         const incomeStatement = await fetchFromAlphaVantage(incomeParams) as any;
          if (incomeStatement.apiNote) throw new Error(`API limit reached or error fetching INCOME_STATEMENT for ${ticker}: ${incomeStatement.apiNote}`);
 
+        await delay(15000); // Delay between API calls
+
         const balanceParams = new URLSearchParams({ function: 'BALANCE_SHEET', symbol: ticker });
         const balanceSheet = await fetchFromAlphaVantage(balanceParams) as any;
         if (balanceSheet.apiNote) throw new Error(`API limit reached or error fetching BALANCE_SHEET for ${ticker}: ${balanceSheet.apiNote}`);
+
+        await delay(15000); // Delay between API calls
 
         const cashFlowParams = new URLSearchParams({ function: 'CASH_FLOW', symbol: ticker });
         const cashFlow = await fetchFromAlphaVantage(cashFlowParams) as any;
@@ -183,41 +191,38 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         return stockData;
 
     } catch (error) {
+        console.error(`Failed to fetch full stock data for ${ticker}:`, error);
         return null;
     }
 }
 
 
 export async function searchStocks(query: string): Promise<StockSearchResult[]> {
-    if (!query) return [];
+  if (!query) return [];
 
-    try {
-        const stocksRef = collection(db, "stocks");
-        const querySnapshot = await getDocs(stocksRef);
-        
-        if (querySnapshot.empty) {
-            return [];
-        }
+  try {
+      const stocksRef = collection(db, 'stocks');
+      const querySnapshot = await getDocs(stocksRef);
 
-        const allStocks = querySnapshot.docs.map(doc => doc.data() as Stock);
+      const allStocks = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+              ticker: data.ticker,
+              companyName: data.companyName,
+          } as StockSearchResult;
+      });
 
-        const upperCaseQuery = query.toUpperCase();
+      const upperCaseQuery = query.toUpperCase();
+      const results = allStocks.filter(stock =>
+          stock.ticker.toUpperCase().includes(upperCaseQuery) ||
+          stock.companyName.toUpperCase().includes(upperCaseQuery)
+      );
 
-        const results = allStocks
-            .filter(stock => 
-                stock.ticker.toUpperCase().includes(upperCaseQuery) || 
-                stock.companyName.toUpperCase().includes(upperCaseQuery)
-            )
-            .map(stock => ({
-                ticker: stock.ticker,
-                companyName: stock.companyName
-            }));
-            
-        return results;
-
-    } catch (error) {
-        return [];
-    }
+      return results;
+  } catch (error) {
+      console.error('Error searching stocks from Firestore:', error);
+      return [];
+  }
 }
 
 
@@ -229,6 +234,7 @@ export async function getQualitativeAnalysis(input: AnalyzeCompanyQualitativelyI
     const result = await analyzeCompanyQualitatively(input);
     return { success: true, analysis: result };
   } catch (error) {
+    console.error('Error in getQualitativeAnalysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ด้วย AI' };
   }
 }
@@ -241,6 +247,7 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
     const result = await getExecutiveAnalysisFlow(input);
     return { success: true, analysis: result };
   } catch (error) {
+    console.error('Error in getExecutiveAnalysis:', error);
     return { success: false, error: 'เกิดข้อผิดพลาดในการวิเคราะห์ผู้บริหารด้วย AI' };
   }
 }
@@ -265,6 +272,7 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
         }
         return { success: true, articles: [] };
     } catch (error) {
+        console.error('Failed to fetch news:', error);
         return { success: false, error: 'Failed to fetch news.' };
     }
 }
@@ -279,16 +287,12 @@ export async function seedStockData(tickers: string[]): Promise<{ success: boole
         const stockDocRef = doc(db, 'stocks', ticker.toUpperCase());
         await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
       }
-
-      // Add a delay between processing each ticker to be safe with API limits
-      await delay(15000); 
-
     } catch (error: any) {
       // Stop the process and return the error to the client
+      console.error(`Failed to seed ${ticker}:`, error);
       return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
     }
   }
 
   return { success: true };
 }
-
