@@ -278,21 +278,19 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
 }
 
 
-export async function seedStockData(tickers: string[]): Promise<{ success: boolean, error?: string }> {
-  for (const ticker of tickers) {
-    try {
-      const stockData = await fetchStockData(ticker);
+export async function seedStockData(ticker: string): Promise<{ success: boolean, error?: string }> {
+  try {
+    const stockData = await fetchStockData(ticker);
 
-      if (stockData) {
-        const stockDocRef = doc(db, 'stocks', ticker.toUpperCase());
-        await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
-      }
-    } catch (error: any) {
-      // Stop the process and return the error to the client
-      console.error(`Failed to seed ${ticker}:`, error);
-      return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
+    if (stockData) {
+      const stockDocRef = doc(db, 'stocks', ticker.toUpperCase());
+      await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
+      return { success: true };
+    } else {
+      throw new Error(`No data returned from fetchStockData for ${ticker}`);
     }
+  } catch (error: any) {
+    console.error(`Failed to seed ${ticker}:`, error);
+    return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
   }
-
-  return { success: true };
 }
