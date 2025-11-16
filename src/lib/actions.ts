@@ -12,7 +12,6 @@ import {
   type ExecutiveAnalysisOutput
 } from '@/ai/flows/executive-analysis';
 import type { NewsArticle, Stock, StockSearchResult } from '@/lib/types';
-import fetch from 'node-fetch';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, collection, getDocs, doc, setDoc } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
@@ -21,176 +20,6 @@ import { firebaseConfig } from '@/firebase/config';
 // Initialize Firebase
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
-
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-async function fetchFromAlphaVantage(params: URLSearchParams) {
-    const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
-    if (!apiKey) {
-      throw new Error('Alpha Vantage API key is not configured.');
-    }
-    params.append('apikey', apiKey);
-    const response = await fetch(`https://www.alphavantage.co/query?${params.toString()}`);
-    const data = await response.json() as any;
-
-    const apiNote = data['Note'] || data['Information'];
-    if (apiNote) {
-        // This handles both "premium endpoint" and API limit messages.
-        throw new Error(`API call limit reached or credential error: ${apiNote}`);
-    }
-    
-    // This is the error message for premium endpoints (sometimes comes in this format)
-    if (data['Error Message'] && data['Error Message'].includes('premium endpoint')) {
-        throw new Error(`API Error: ${data['Error Message']}`);
-    }
-    
-    return data;
-}
-
-
-async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | null> {
-    try {
-        const overviewParams = new URLSearchParams({ function: 'OVERVIEW', symbol: ticker });
-        const overview = await fetchFromAlphaVantage(overviewParams);
-        
-        if (!overview || Object.keys(overview).length === 0 || !overview.Symbol) {
-             console.error(`Invalid or no data returned from OVERVIEW for ${ticker}`);
-             return null;
-        }
-
-        // It is critical to wait between API calls to not hit the rate limit.
-        await delay(15000); 
-
-        const timeSeriesParams = new URLSearchParams({ function: 'TIME_SERIES_DAILY_ADJUSTED', symbol: ticker, outputsize: 'full' });
-        const timeSeries = await fetchFromAlphaVantage(timeSeriesParams);
-        
-        // NOTE: Income Statement, Balance Sheet, and Cash Flow are premium endpoints.
-        // We will skip them for the free plan by providing mock empty data.
-        const incomeStatement = { annualReports: [] };
-        const balanceSheet = { annualReports: [] };
-        const cashFlow = { annualReports: [] };
-
-        // Process Time Series Data
-        const dailyData = timeSeries['Time Series (Daily)'];
-        if (!dailyData) {
-            console.error(`No 'Time Series (Daily)' data for ${ticker}`);
-            return null;
-        }
-        const dates = Object.keys(dailyData).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
-        const latestDate = dates[0];
-        const previousDate = dates[1];
-
-        if (!latestDate || !previousDate) {
-             console.error(`Not enough daily data to calculate change for ${ticker}`);
-            return null;
-        }
-
-        const latestPrice = parseFloat(dailyData[latestDate]['4. close']);
-        const previousPrice = parseFloat(dailyData[previousDate]['4. close']);
-        const changePercent = ((latestPrice - previousPrice) / previousPrice) * 100;
-
-        const priceHistory = dates.map(date => ({
-            date: date,
-            price: parseFloat(dailyData[date]['4. close']),
-        }));
-
-        const transformFinancials = (data: any, type: string) => {
-            if (!data || !data.annualReports || data.annualReports.length === 0) return { labels: [], data: [] };
-            const labels = data.annualReports.map((r: any) => r.fiscalDateEnding.substring(0, 4)).slice(0, 5).reverse();
-            const reportData = data.annualReports[0]; 
-            const metrics = Object.keys(reportData).filter(key => key !== 'fiscalDateEnding' && reportData[key] !== 'None');
-            
-            const financialData = metrics.map(metric => {
-                const values = data.annualReports.map((r: any) => {
-                    const val = parseFloat(r[metric]);
-                    return isNaN(val) ? '-' : val / 1_000_000;
-                }).slice(0, 5).reverse();
-                return { metric, values };
-            });
-
-            return { labels, data: financialData };
-        };
-        
-        const getRatios = (overviewData: any) => {
-            const valuation = {
-                category: "Valuation Ratios",
-                ratios: [
-                    { metric: 'P/E Ratio', value: overviewData.PERatio !== 'None' ? parseFloat(overviewData.PERatio).toFixed(2) : 'N/A' },
-                    { metric: 'PEG Ratio', value: overviewData.PEGRatio !== 'None' ? parseFloat(overviewData.PEGRatio).toFixed(2) : 'N/A' },
-                    { metric: 'P/B Ratio', value: overviewData.PriceToBookRatio !== 'None' ? parseFloat(overviewData.PriceToBookRatio).toFixed(2) : 'N/A' },
-                    { metric: 'P/S Ratio', value: overviewData.PriceToSalesRatioTTM !== 'None' ? parseFloat(overviewData.PriceToSalesRatioTTM).toFixed(2) : 'N/A' },
-                    { metric: 'EV/Revenue', value: overviewData.EVToRevenue !== 'None' ? parseFloat(overviewData.EVToRevenue).toFixed(2) : 'N/A' },
-                    { metric: 'EV/EBITDA', value: overviewData.EVToEBITDA !== 'None' ? parseFloat(overviewData.EVToEBITDA).toFixed(2) : 'N/A' },
-                ]
-            };
-            const profitability = {
-                category: "Profitability Ratios",
-                ratios: [
-                     { metric: 'Profit Margin', value: overviewData.ProfitMargin !== 'None' ? (parseFloat(overviewData.ProfitMargin) * 100).toFixed(2) + '%' : 'N/A' },
-                     { metric: 'Operating Margin', value: overviewData.OperatingMarginTTM !== 'None' ? (parseFloat(overviewData.OperatingMarginTTM) * 100).toFixed(2) + '%' : 'N/A' },
-                     { metric: 'ROA', value: overviewData.ReturnOnAssetsTTM !== 'None' ? (parseFloat(overviewData.ReturnOnAssetsTTM) * 100).toFixed(2) + '%' : 'N/A' },
-                     { metric: 'ROE', value: overviewData.ReturnOnEquityTTM !== 'None' ? (parseFloat(overviewData.ReturnOnEquityTTM) * 100).toFixed(2) + '%' : 'N/A' },
-                ]
-            };
-             const dividends = {
-                category: "Dividend Information",
-                ratios: [
-                     { metric: 'Dividend Yield', value: overviewData.DividendYield !== 'None' ? (parseFloat(overviewData.DividendYield) * 100).toFixed(2) + '%' : 'N/A' },
-                     { metric: 'Dividend Per Share', value: overviewData.DividendPerShare !== 'None' ? '$' + parseFloat(overviewData.DividendPerShare).toFixed(2) : 'N/A' },
-                     { metric: 'Payout Ratio', value: overviewData.PayoutRatio !== 'None' ? (parseFloat(overviewData.PayoutRatio) * 100).toFixed(2) + '%' : 'N/A' },
-                     { metric: 'Ex-Dividend Date', value: overviewData.ExDividendDate !== 'None' ? overviewData.ExDividendDate : 'N/A' },
-                ]
-            };
-
-            return [valuation, profitability, dividends].filter(cat => cat.ratios.some(r => r.value !== 'N/A'));
-        };
-        
-        const getDividendsHistory = (timeSeriesData: any) => {
-            const dividends: { date: string, dividend: number }[] = [];
-            if (!timeSeriesData) return [];
-            for (const date in timeSeriesData) {
-                if (timeSeriesData[date]['7. dividend amount'] && parseFloat(timeSeriesData[date]['7. dividend amount']) > 0) {
-                    dividends.push({
-                        date: date,
-                        dividend: parseFloat(timeSeriesData[date]['7. dividend amount'])
-                    });
-                }
-            }
-            const oneYearAgo = new Date();
-            oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-            return dividends.filter(d => new Date(d.date) > oneYearAgo);
-        };
-
-        const stockData: Omit<Stock, 'ticker'> = {
-            companyName: overview.Name,
-            price: latestPrice,
-            changePercent: changePercent,
-            marketCap: parseFloat(overview.MarketCapitalization),
-            peRatio: overview.PERatio !== 'None' ? parseFloat(overview.PERatio) : null,
-            pegRatio: overview.PEGRatio !== 'None' ? parseFloat(overview.PEGRatio) : null,
-            psRatio: overview.PriceToSalesRatioTTM !== 'None' ? parseFloat(overview.PriceToSalesRatioTTM) : null,
-            eps: overview.EPS !== 'None' ? parseFloat(overview.EPS) : null,
-            dividendYield: overview.DividendYield !== 'None' ? parseFloat(overview.DividendYield) : 0,
-            payoutRatio: overview.PayoutRatio !== 'None' ? parseFloat(overview.PayoutRatio) : null,
-            businessSummary: overview.Description,
-            priceHistory,
-            financials: {
-                incomeStatement: transformFinancials(incomeStatement, 'Income Statement'),
-                balanceSheet: transformFinancials(balanceSheet, 'Balance Sheet'),
-                cashFlow: transformFinancials(cashFlow, 'Cash Flow'),
-            },
-            ratios: getRatios(overview),
-            dividends: getDividendsHistory(dailyData)
-        };
-        
-        return stockData;
-
-    } catch (error) {
-        console.error(`Failed to fetch full stock data for ${ticker}:`, error);
-        throw error;
-    }
-}
-
 
 export async function searchStocks(query: string): Promise<StockSearchResult[]> {
   if (!query) return [];
@@ -273,21 +102,24 @@ export async function getStockNews(query: string, ticker: string): Promise<{ suc
 }
 
 
-export async function seedStockData(ticker: string): Promise<{ success: boolean, error?: string }> {
+export async function seedStockData(ticker: string, stockDataJson: string): Promise<{ success: boolean, error?: string }> {
+  if (!ticker || !stockDataJson) {
+    return { success: false, error: "Ticker and JSON data are required." };
+  }
+  
+  let stockData: Omit<Stock, 'ticker'>;
   try {
-    const stockData = await fetchStockData(ticker);
+    stockData = JSON.parse(stockDataJson);
+  } catch (e) {
+    return { success: false, error: "Invalid JSON format." };
+  }
 
-    if (stockData) {
-      const stockDocRef = doc(db, 'stocks', ticker.toUpperCase());
-      await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
-      return { success: true };
-    } else {
-      throw new Error(`No data returned from fetchStockData for ${ticker}. The ticker might be invalid or delisted.`);
-    }
+  try {
+    const stockDocRef = doc(db, 'stocks', ticker.toUpperCase());
+    await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
+    return { success: true };
   } catch (error: any) {
     console.error(`Failed to seed ${ticker}:`, error);
-    return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
+    return { success: false, error: `Failed to save data to Firestore: ${error.message}` };
   }
 }
-
-    

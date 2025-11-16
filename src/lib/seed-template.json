@@ -1,0 +1,36 @@
+
+{
+  "companyName": "N/A",
+  "price": 0,
+  "changePercent": 0,
+  "marketCap": 0,
+  "peRatio": null,
+  "pegRatio": null,
+  "psRatio": null,
+  "eps": null,
+  "dividendYield": 0,
+  "payoutRatio": null,
+  "businessSummary": "N/A",
+  "priceHistory": [
+    {
+      "date": "2024-01-01",
+      "price": 0
+    }
+  ],
+  "financials": {
+    "incomeStatement": {
+      "labels": [],
+      "data": []
+    },
+    "balanceSheet": {
+      "labels": [],
+      "data": []
+    },
+    "cashFlow": {
+      "labels": [],
+      "data": []
+    }
+  },
+  "ratios": [],
+  "dividends": []
+}
