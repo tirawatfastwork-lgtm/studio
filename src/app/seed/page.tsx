@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { seedStockData } from '@/lib/actions';
 import { Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 // Define the lists of stocks for each day
 const stockLists: Record<string, string[]> = {

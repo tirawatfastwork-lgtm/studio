@@ -33,15 +33,15 @@ async function fetchFromAlphaVantage(params: URLSearchParams) {
     const response = await fetch(`https://www.alphavantage.co/query?${params.toString()}`);
     const data = await response.json() as any;
 
-    // This is the error message for premium endpoints
-    if (data['Error Message'] && data['Error Message'].includes('premium endpoint')) {
-        throw new Error(`API Error: ${data['Error Message']}`);
-    }
-
     const apiNote = data['Note'] || data['Information'];
     if (apiNote) {
-        // Throw an error with the specific API message for better debugging.
+        // This handles both "premium endpoint" and API limit messages.
         throw new Error(`API call limit reached or credential error: ${apiNote}`);
+    }
+    
+    // This is the error message for premium endpoints (sometimes comes in this format)
+    if (data['Error Message'] && data['Error Message'].includes('premium endpoint')) {
+        throw new Error(`API Error: ${data['Error Message']}`);
     }
     
     return data;
@@ -58,13 +58,14 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
              return null;
         }
 
+        // It is critical to wait between API calls to not hit the rate limit.
         await delay(15000); 
 
         const timeSeriesParams = new URLSearchParams({ function: 'TIME_SERIES_DAILY_ADJUSTED', symbol: ticker, outputsize: 'full' });
         const timeSeries = await fetchFromAlphaVantage(timeSeriesParams);
         
         // NOTE: Income Statement, Balance Sheet, and Cash Flow are premium endpoints.
-        // We will skip them for the free plan.
+        // We will skip them for the free plan by providing mock empty data.
         const incomeStatement = { annualReports: [] };
         const balanceSheet = { annualReports: [] };
         const cashFlow = { annualReports: [] };
