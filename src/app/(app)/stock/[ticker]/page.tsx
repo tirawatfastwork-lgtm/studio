@@ -116,6 +116,7 @@ export default function StockDetailPage() {
     if (stock) {
       setNewsLoading(true);
       const fetchNews = async () => {
+        // Still fetch news as it might be from a different, more reliable API
         const newsResult = await getStockNews(stock.companyName, stock.ticker);
         if (newsResult.success) {
           setNews(newsResult.articles || []);
