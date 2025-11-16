@@ -31,12 +31,12 @@ async function fetchFromAlphaVantage(params: URLSearchParams) {
     }
     params.append('apikey', apiKey);
     const response = await fetch(`https://www.alphavantage.co/query?${params.toString()}`);
-    const data = await response.json();
+    const data = await response.json() as any;
 
-    const apiNote = (data as any)['Note'] || (data as any)['Information'];
+    const apiNote = data['Note'] || data['Information'];
     if (apiNote) {
-        // Return the note so the caller can decide how to handle it (e.g., throw an error)
-        return { apiNote };
+        // Throw an error with the specific API message for better debugging.
+        throw new Error(`API call limit reached or credential error: ${apiNote}`);
     }
     
     return data;
@@ -46,39 +46,39 @@ async function fetchFromAlphaVantage(params: URLSearchParams) {
 async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | null> {
     try {
         const overviewParams = new URLSearchParams({ function: 'OVERVIEW', symbol: ticker });
-        const overview = await fetchFromAlphaVantage(overviewParams) as any;
-        if (overview.apiNote) throw new Error(`API limit reached or error fetching OVERVIEW for ${ticker}: ${overview.apiNote}`);
-        if (!overview.Symbol) {
+        const overview = await fetchFromAlphaVantage(overviewParams);
+        
+        // After the API call, check if the response is empty or lacks the essential 'Symbol' key.
+        // An empty object {} is a common response for an invalid ticker.
+        if (!overview || Object.keys(overview).length === 0 || !overview.Symbol) {
+             console.error(`Invalid or no data returned from OVERVIEW for ${ticker}`);
              return null;
         }
 
         await delay(15000); // Delay between API calls
 
         const timeSeriesParams = new URLSearchParams({ function: 'TIME_SERIES_DAILY_ADJUSTED', symbol: ticker, outputsize: 'full' });
-        const timeSeries = await fetchFromAlphaVantage(timeSeriesParams) as any;
-        if (timeSeries.apiNote) throw new Error(`API limit reached or error fetching TIME_SERIES for ${ticker}: ${timeSeries.apiNote}`);
+        const timeSeries = await fetchFromAlphaVantage(timeSeriesParams);
         
         await delay(15000); // Delay between API calls
 
         const incomeParams = new URLSearchParams({ function: 'INCOME_STATEMENT', symbol: ticker });
-        const incomeStatement = await fetchFromAlphaVantage(incomeParams) as any;
-         if (incomeStatement.apiNote) throw new Error(`API limit reached or error fetching INCOME_STATEMENT for ${ticker}: ${incomeStatement.apiNote}`);
+        const incomeStatement = await fetchFromAlphaVantage(incomeParams);
 
         await delay(15000); // Delay between API calls
 
         const balanceParams = new URLSearchParams({ function: 'BALANCE_SHEET', symbol: ticker });
-        const balanceSheet = await fetchFromAlphaVantage(balanceParams) as any;
-        if (balanceSheet.apiNote) throw new Error(`API limit reached or error fetching BALANCE_SHEET for ${ticker}: ${balanceSheet.apiNote}`);
+        const balanceSheet = await fetchFromAlphaVantage(balanceParams);
 
         await delay(15000); // Delay between API calls
 
         const cashFlowParams = new URLSearchParams({ function: 'CASH_FLOW', symbol: ticker });
-        const cashFlow = await fetchFromAlphaVantage(cashFlowParams) as any;
-        if (cashFlow.apiNote) throw new Error(`API limit reached or error fetching CASH_FLOW for ${ticker}: ${cashFlow.apiNote}`);
+        const cashFlow = await fetchFromAlphaVantage(cashFlowParams);
 
         // Process Time Series Data
         const dailyData = timeSeries['Time Series (Daily)'];
         if (!dailyData) {
+            console.error(`No 'Time Series (Daily)' data for ${ticker}`);
             return null;
         }
         const dates = Object.keys(dailyData).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
@@ -86,6 +86,7 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         const previousDate = dates[1];
 
         if (!latestDate || !previousDate) {
+             console.error(`Not enough daily data to calculate change for ${ticker}`);
             return null;
         }
 
@@ -192,7 +193,8 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
 
     } catch (error) {
         console.error(`Failed to fetch full stock data for ${ticker}:`, error);
-        return null;
+        // Re-throw the error so it can be caught by seedStockData and displayed to the user.
+        throw error;
     }
 }
 
@@ -287,10 +289,12 @@ export async function seedStockData(ticker: string): Promise<{ success: boolean,
       await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
       return { success: true };
     } else {
-      throw new Error(`No data returned from fetchStockData for ${ticker}`);
+      // This is now more likely to be a genuine "not found" case.
+      throw new Error(`No data returned from fetchStockData for ${ticker}. The ticker might be invalid or delisted.`);
     }
   } catch (error: any) {
     console.error(`Failed to seed ${ticker}:`, error);
+    // Return the specific error message from the caught error.
     return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
   }
 }
