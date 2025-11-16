@@ -33,6 +33,11 @@ async function fetchFromAlphaVantage(params: URLSearchParams) {
     const response = await fetch(`https://www.alphavantage.co/query?${params.toString()}`);
     const data = await response.json() as any;
 
+    // This is the error message for premium endpoints
+    if (data['Error Message'] && data['Error Message'].includes('premium endpoint')) {
+        throw new Error(`API Error: ${data['Error Message']}`);
+    }
+
     const apiNote = data['Note'] || data['Information'];
     if (apiNote) {
         // Throw an error with the specific API message for better debugging.
@@ -48,32 +53,21 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         const overviewParams = new URLSearchParams({ function: 'OVERVIEW', symbol: ticker });
         const overview = await fetchFromAlphaVantage(overviewParams);
         
-        // After the API call, check if the response is empty or lacks the essential 'Symbol' key.
-        // An empty object {} is a common response for an invalid ticker.
         if (!overview || Object.keys(overview).length === 0 || !overview.Symbol) {
              console.error(`Invalid or no data returned from OVERVIEW for ${ticker}`);
              return null;
         }
 
-        await delay(15000); // Delay between API calls
+        await delay(15000); 
 
         const timeSeriesParams = new URLSearchParams({ function: 'TIME_SERIES_DAILY_ADJUSTED', symbol: ticker, outputsize: 'full' });
         const timeSeries = await fetchFromAlphaVantage(timeSeriesParams);
         
-        await delay(15000); // Delay between API calls
-
-        const incomeParams = new URLSearchParams({ function: 'INCOME_STATEMENT', symbol: ticker });
-        const incomeStatement = await fetchFromAlphaVantage(incomeParams);
-
-        await delay(15000); // Delay between API calls
-
-        const balanceParams = new URLSearchParams({ function: 'BALANCE_SHEET', symbol: ticker });
-        const balanceSheet = await fetchFromAlphaVantage(balanceParams);
-
-        await delay(15000); // Delay between API calls
-
-        const cashFlowParams = new URLSearchParams({ function: 'CASH_FLOW', symbol: ticker });
-        const cashFlow = await fetchFromAlphaVantage(cashFlowParams);
+        // NOTE: Income Statement, Balance Sheet, and Cash Flow are premium endpoints.
+        // We will skip them for the free plan.
+        const incomeStatement = { annualReports: [] };
+        const balanceSheet = { annualReports: [] };
+        const cashFlow = { annualReports: [] };
 
         // Process Time Series Data
         const dailyData = timeSeries['Time Series (Daily)'];
@@ -102,7 +96,7 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         const transformFinancials = (data: any, type: string) => {
             if (!data || !data.annualReports || data.annualReports.length === 0) return { labels: [], data: [] };
             const labels = data.annualReports.map((r: any) => r.fiscalDateEnding.substring(0, 4)).slice(0, 5).reverse();
-            const reportData = data.annualReports[0]; // Use the latest report for metric names
+            const reportData = data.annualReports[0]; 
             const metrics = Object.keys(reportData).filter(key => key !== 'fiscalDateEnding' && reportData[key] !== 'None');
             
             const financialData = metrics.map(metric => {
@@ -152,6 +146,7 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
         
         const getDividendsHistory = (timeSeriesData: any) => {
             const dividends: { date: string, dividend: number }[] = [];
+            if (!timeSeriesData) return [];
             for (const date in timeSeriesData) {
                 if (timeSeriesData[date]['7. dividend amount'] && parseFloat(timeSeriesData[date]['7. dividend amount']) > 0) {
                     dividends.push({
@@ -160,12 +155,10 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
                     });
                 }
             }
-            // get last 1 year
             const oneYearAgo = new Date();
             oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
             return dividends.filter(d => new Date(d.date) > oneYearAgo);
         };
-
 
         const stockData: Omit<Stock, 'ticker'> = {
             companyName: overview.Name,
@@ -193,7 +186,6 @@ async function fetchStockData(ticker: string): Promise<Omit<Stock, 'ticker'> | n
 
     } catch (error) {
         console.error(`Failed to fetch full stock data for ${ticker}:`, error);
-        // Re-throw the error so it can be caught by seedStockData and displayed to the user.
         throw error;
     }
 }
@@ -289,12 +281,12 @@ export async function seedStockData(ticker: string): Promise<{ success: boolean,
       await setDoc(stockDocRef, { ticker: ticker.toUpperCase(), ...stockData });
       return { success: true };
     } else {
-      // This is now more likely to be a genuine "not found" case.
       throw new Error(`No data returned from fetchStockData for ${ticker}. The ticker might be invalid or delisted.`);
     }
   } catch (error: any) {
     console.error(`Failed to seed ${ticker}:`, error);
-    // Return the specific error message from the caught error.
     return { success: false, error: `Failed to seed ${ticker}: ${error.message}` };
   }
 }
+
+    

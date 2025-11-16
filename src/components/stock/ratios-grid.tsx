@@ -5,13 +5,13 @@ import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/comp
 
 const formatNumber = (num: number | null | undefined): string => {
   if (num === null || num === undefined) return 'N/A';
-  if (num >= 1e12) {
+  if (Math.abs(num) >= 1e12) {
     return `${(num / 1e12).toFixed(2)}T`;
   }
-  if (num >= 1e9) {
+  if (Math.abs(num) >= 1e9) {
     return `${(num / 1e9).toFixed(2)}B`;
   }
-  if (num >= 1e6) {
+  if (Math.abs(num) >= 1e6) {
     return `${(num / 1e6).toFixed(2)}M`;
   }
   return num.toString();
@@ -60,29 +60,22 @@ type RatiosGridProps = {
 
 export function RatiosGrid({ stock }: RatiosGridProps) {
   
-  const getLatestFinancial = (financials: { metric: string; values: (string | number)[] }[], metricName: string) => {
-    const metric = financials.find(d => d.metric === metricName);
-    return metric && typeof metric.values[0] === 'number' ? metric.values[0] : null;
-  };
-  
-  const revenue = getLatestFinancial(stock.financials.incomeStatement.data, 'Total Revenue');
-  const netIncome = getLatestFinancial(stock.financials.incomeStatement.data, 'Net Income');
-  
   const ratios = [
-    { label: 'Revenue', value: formatNumber(revenue), tooltip: 'รายได้รวมของบริษัทในรอบบัญชีล่าสุด (หน่วย: USD)', unit: '$' },
-    { label: 'Net Income', value: formatNumber(netIncome), tooltip: 'กำไรสุทธิหลังหักค่าใช้จ่ายทั้งหมด (หน่วย: USD)', unit: '$' },
+    { label: 'Market Cap', value: formatNumber(stock.marketCap), tooltip: 'มูลค่าหลักทรัพย์ตามราคาตลาด (Market Capitalization)', unit: '$' },
     { label: 'P/E Ratio', value: stock.peRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อกำไร: บอกว่านักลงทุนยินดีจ่ายเงินซื้อหุ้นกี่เท่าของกำไรสุทธิต่อหุ้นของบริษัท' },
     { label: 'PEG Ratio', value: stock.pegRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อการเติบโตของกำไร: วัดความถูกแพงของหุ้นโดยเทียบ P/E กับการเติบโตของกำไร (ค่าต่ำกว่า 1 อาจดี)' },
     { label: 'P/S Ratio', value: stock.psRatio?.toFixed(2) ?? 'N/A', tooltip: 'อัตราส่วนราคาต่อยอดขาย: บอกว่านักลงทุนยินดีจ่ายเงินกี่เท่าของยอดขายต่อหุ้น' },
     { label: 'EPS', value: stock.eps?.toFixed(2) ?? 'N/A', tooltip: 'กำไรต่อหุ้น (Earnings Per Share)', unit: '$' },
-    { label: 'Dividend Yield', value: stock.dividendYield?.toFixed(2) ?? 'N/A', tooltip: 'อัตราผลตอบแทนจากเงินปันผล: บอกว่านักลงทุนจะได้รับเงินปันผลคิดเป็นกี่เปอร์เซ็นต์ของราคาหุ้น', unit: '%' },
+    { label: 'Div. Yield', value: stock.dividendYield?.toFixed(2) ?? 'N/A', tooltip: 'อัตราผลตอบแทนจากเงินปันผล: บอกว่านักลงทุนจะได้รับเงินปันผลคิดเป็นกี่เปอร์เซ็นต์ของราคาหุ้น', unit: '%' },
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+    <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6">
       {ratios.map((ratio) => (
         <RatioTile key={ratio.label} {...ratio} value={`${ratio.value}`} />
       ))}
     </div>
   );
 }
+
+    
