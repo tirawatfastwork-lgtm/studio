@@ -173,7 +173,7 @@ export function StockDataTabs({ stock, news, newsError, newsLoading }: { stock: 
         <Card>
             <CardHeader>
                 <CardTitle>ประวัติการจ่ายเงินปันผล (1 ปีล่าสุด)</CardTitle>
-            </CardHeader>
+            </Header>
             <CardContent>
                 <DividendsTable data={stock.dividends} />
             </CardContent>

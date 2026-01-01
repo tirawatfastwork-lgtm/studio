@@ -11,7 +11,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export function AddToWatchlistButton({ ticker }: { ticker: string }) {
-  const { user, isLoggedIn } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
 
@@ -24,11 +24,20 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
   }, [firestore, user?.uid, ticker]);
 
   useEffect(() => {
+    if (isUserLoading) return; // Wait until user auth state is resolved
+
+    if (!user) {
+      setIsLoading(false);
+      setIsAdded(false);
+      return;
+    }
+    
     if (!watchlistRef) {
       setIsLoading(false);
       return;
     }
     
+    setIsLoading(true);
     // Listen for real-time changes to the watchlist item
     const unsubscribe = onSnapshot(watchlistRef, (doc) => {
       setIsAdded(doc.exists());
@@ -44,11 +53,11 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
     });
 
     return () => unsubscribe();
-  }, [watchlistRef, toast]);
+  }, [watchlistRef, toast, user, isUserLoading]);
 
 
   const handleClick = async () => {
-    if (!isLoggedIn || !watchlistRef) {
+    if (!user || !watchlistRef) {
       toast({
         variant: 'destructive',
         title: 'จำเป็นต้องเข้าสู่ระบบ',
@@ -62,31 +71,17 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
     try {
       if (isAdded) {
         // Remove from watchlist
-        deleteDoc(watchlistRef).catch(async (serverError) => {
-          const permissionError = new FirestorePermissionError({
-            path: watchlistRef.path,
-            operation: 'delete',
-          });
-          errorEmitter.emit('permission-error', permissionError);
-        });
-
+        await deleteDoc(watchlistRef)
         toast({
           title: 'นำออกจากรายการโปรดแล้ว',
           description: `${ticker} ได้ถูกนำออกจากรายการที่คุณติดตาม`,
         });
       } else {
         // Add to watchlist
-        setDoc(watchlistRef, {
+        await setDoc(watchlistRef, {
             ticker: ticker.toUpperCase(),
             addedAt: serverTimestamp()
-        }).catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: watchlistRef.path,
-                operation: 'create',
-                requestResourceData: { ticker: ticker.toUpperCase() }
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        });
+        })
         
         toast({
           title: 'เพิ่มในรายการโปรดแล้ว',
@@ -94,12 +89,20 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
         });
       }
       // State will be updated by the onSnapshot listener, no need to setIsAdded here
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error updating watchlist:", error);
+      
+      const permissionError = new FirestorePermissionError({
+        path: watchlistRef.path,
+        operation: isAdded ? 'delete' : 'create',
+        requestResourceData: isAdded ? undefined : { ticker: ticker.toUpperCase() }
+      });
+      errorEmitter.emit('permission-error', permissionError);
+
       toast({
         variant: 'destructive',
         title: 'เกิดข้อผิดพลาด',
-        description: 'ไม่สามารถอัปเดตรายการติดตามได้',
+        description: error.message || 'ไม่สามารถอัปเดตรายการติดตามได้',
       });
     } finally {
         // isLoading will be set to false by the onSnapshot listener
@@ -108,10 +111,25 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
 
   const Icon = isLoading ? Loader2 : isAdded ? Check : Star;
 
+  if (!user && !isUserLoading) {
+    // Optionally render a login prompt or a disabled button
+    return (
+       <Button 
+          disabled
+          variant="outline" 
+          size="sm"
+          className="w-full"
+        >
+          <Star className="mr-2 h-4 w-4" />
+          เข้าสู่ระบบเพื่อติดตาม
+      </Button>
+    );
+  }
+
   return (
     <Button 
       onClick={handleClick} 
-      disabled={isLoading || !isLoggedIn}
+      disabled={isLoading || isUserLoading}
       variant={isAdded ? "secondary" : "outline"} 
       size="sm"
       className="w-full transition-all"

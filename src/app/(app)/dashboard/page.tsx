@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { collection, query, doc, deleteDoc } from 'firebase/firestore';
-import { useCollection, useDoc, useFirestore, useUser } from '@/firebase';
+import { useCollection, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -13,31 +13,15 @@ import { cn } from '@/lib/utils';
 import { Pencil, Info, Trash2 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Stock } from '@/lib/types';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
-
+import type { Stock, WatchlistItem } from '@/lib/types';
 
 // A component to fetch and display data for a single watchlist item
 const WatchlistItemRow = ({ ticker, isEditing, onRemove }: { ticker: string; isEditing: boolean, onRemove: (ticker: string) => void; }) => {
   const firestore = useFirestore();
-  const stockRef = useMemo(() => firestore ? doc(firestore, 'stocks', ticker) : null, [firestore, ticker]);
-  const { data: stock, loading } = useDoc<Stock>(stockRef, { deps: [stockRef] });
+  const stockRef = useMemoFirebase(() => firestore ? doc(firestore, 'stocks', ticker) : null, [firestore, ticker]);
+  const { data: stock, isLoading } = useDoc<Stock>(stockRef);
 
-  const GrowthBadge = ({ value }: { value: number | undefined }) => {
-    if (value === undefined || value === null) return <span>N/A</span>;
-    const isPositive = value >= 0;
-    return (
-      <span className={cn(
-        'font-medium',
-        isPositive ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'
-      )}>
-        {isPositive ? '+' : ''}{value.toFixed(1)}%
-      </span>
-    );
-  };
-
-  if (loading || !stock) {
+  if (isLoading || !stock) {
     return (
       <TableRow>
         <TableCell><Skeleton className="h-5 w-[80px]" /></TableCell>
@@ -61,7 +45,7 @@ const WatchlistItemRow = ({ ticker, isEditing, onRemove }: { ticker: string; isE
       <TableCell className="text-right">${stock.price.toFixed(2)}</TableCell>
       <TableCell className="text-right">
         <span className={cn(stock.changePercent >= 0 ? 'text-green-600' : 'text-red-600', 'dark:text-green-500 dark:text-red-500')}>
-          {stock.changePercent.toFixed(2)}%
+          {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
         </span>
       </TableCell>
       <TableCell className="text-right">{stock.peRatio?.toFixed(2) ?? 'N/A'}</TableCell>
@@ -100,26 +84,24 @@ export default function DashboardPage() {
   const firestore = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
 
-  const watchlistQuery = useMemo(() => {
+  const watchlistQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
-    return query(collection(firestore, 'users', user.uid, 'watchlist'));
+    return collection(firestore, 'users', user.uid, 'watchlist');
   }, [user, firestore]);
 
-  const { data: watchlist, loading: watchlistLoading } = useCollection<{ticker: string}>(watchlistQuery, { deps: [watchlistQuery] });
+  const { data: watchlist, isLoading: watchlistLoading } = useCollection<WatchlistItem>(watchlistQuery);
   
-  const handleRemove = (ticker: string) => {
+  const handleRemove = async (ticker: string) => {
      if (!user || !firestore) return;
      const docRef = doc(firestore, 'users', user.uid, 'watchlist', ticker);
-     deleteDoc(docRef).catch(async (serverError) => {
-        const permissionError = new FirestorePermissionError({
-            path: docRef.path,
-            operation: 'delete'
-        });
-        errorEmitter.emit('permission-error', permissionError);
-     });
+     try {
+        await deleteDoc(docRef);
+     } catch(e) {
+        console.error("Error removing document: ", e);
+     }
   };
 
-  const loading = watchlistLoading;
+  const isLoading = watchlistLoading;
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -139,7 +121,7 @@ export default function DashboardPage() {
             )}
           </CardHeader>
           <CardContent>
-            {loading ? (
+            {isLoading ? (
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -183,7 +165,7 @@ export default function DashboardPage() {
                 <TableBody>
                     {watchlist.map((item) => (
                       <WatchlistItemRow 
-                        key={item.ticker} 
+                        key={item.id} 
                         ticker={item.ticker} 
                         isEditing={isEditing}
                         onRemove={handleRemove}

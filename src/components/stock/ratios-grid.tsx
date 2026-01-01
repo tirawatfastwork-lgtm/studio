@@ -77,5 +77,3 @@ export function RatiosGrid({ stock }: RatiosGridProps) {
     </div>
   );
 }
-
-    
