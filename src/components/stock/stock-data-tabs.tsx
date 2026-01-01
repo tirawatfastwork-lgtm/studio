@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from '../ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const FinancialsTable = ({ data, title }: { data: Stock['financials']['incomeStatement'], title: string }) => (
     <Card>
