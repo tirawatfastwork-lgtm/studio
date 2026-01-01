@@ -1,3 +1,4 @@
+
 export type Stock = {
   ticker: string;
   companyName: string;
@@ -22,6 +23,7 @@ export type Stock = {
 };
 
 export type WatchlistItem = {
+  id: string;
   ticker: string;
   addedAt: any;
 };

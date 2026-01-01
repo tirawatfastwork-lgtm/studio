@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -84,15 +85,18 @@ export default function DashboardPage() {
   const firestore = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
 
-  const watchlistQuery = useMemoFirebase(() => {
+  const watchlistCollectionRef = useMemoFirebase(() => {
     if (!user || !firestore) return null;
+    // This now correctly points to the 'watchlist' subcollection for the logged-in user.
     return collection(firestore, 'users', user.uid, 'watchlist');
   }, [user, firestore]);
 
-  const { data: watchlist, isLoading: watchlistLoading } = useCollection<WatchlistItem>(watchlistQuery);
+  // The 'data' from useCollection will now be an array of WatchlistItem objects.
+  const { data: watchlist, isLoading: watchlistLoading } = useCollection<WatchlistItem>(watchlistCollectionRef);
   
   const handleRemove = async (ticker: string) => {
      if (!user || !firestore) return;
+     // The document to delete is identified by its ticker inside the user's watchlist subcollection.
      const docRef = doc(firestore, 'users', user.uid, 'watchlist', ticker);
      try {
         await deleteDoc(docRef);
