@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -12,9 +13,14 @@ export function ValuationTool() {
   };
 
   return (
-    <Button size="lg" className="w-full font-semibold" onClick={handleUpgrade}>
-      <Calculator className="mr-2 h-4 w-4" />
+    <Button 
+        size="lg" 
+        className="w-full font-semibold h-12 text-lg bg-primary/80 text-primary-foreground hover:bg-primary" 
+        onClick={handleUpgrade}>
+      <Calculator className="mr-2 h-5 w-5" />
       ประเมินราคาหุ้นที่เหมาะสม
     </Button>
   );
 }
+
+    

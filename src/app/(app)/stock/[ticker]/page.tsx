@@ -6,181 +6,124 @@ import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useMemo } from 'react';
 import type { Stock } from '@/lib/types';
-
 import { AppHeader } from '@/components/app-header';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle, Gauge, Scale, TrendingUp, Users } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AlertTriangle, HeartPulse, Scale, TrendingUp, Droplets, LineChart, Banknote } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
-import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { AddToWatchlistButton } from '@/components/stock/add-to-watchlist-button';
 import { ValuationTool } from '@/components/valuation-tool';
-import { AiAnalysis } from '@/components/stock/ai-analysis';
-import { ExecutiveAnalysis } from '@/components/stock/executive-analysis';
-import { LatestNews } from '@/components/stock/latest-news';
+import { StockDetailPageSkeleton } from '@/components/stock/stock-detail-skeleton';
 
-const formatMarketCap = (value?: number) => {
+// Helper to format large numbers (Market Cap)
+const formatMarketCap = (value: number): string => {
   if (!value) return 'N/A';
-  if (value >= 1e12) {
-    return `$${(value / 1e12).toFixed(2)}T`;
-  }
-  if (value >= 1e9) {
-    return `$${(value / 1e9).toFixed(2)}B`;
-  }
-  return `$${(value / 1e6).toFixed(2)}M`;
+  if (value >= 1e12) return `$${(value / 1e12).toFixed(2)}T`;
+  if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+  if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
+  return `$${value}`;
 };
 
-const HealthCheckCard = ({ title, value, status, icon, tooltip }: { title: string; value: string; status: 'good' | 'warning' | 'neutral', icon: React.ReactNode, tooltip: string }) => {
+// Health Dashboard Card Component
+const HealthDashboardCard = ({ title, value, status, icon: Icon }: { title: string; value: string; status: 'good' | 'warning' | 'neutral'; icon: React.ElementType }) => {
   const statusClasses = {
-    good: 'bg-green-500/10 text-green-700 border-green-500/20 dark:text-green-400',
-    warning: 'bg-red-500/10 text-red-700 border-red-500/20 dark:text-red-400',
-    neutral: 'bg-muted text-muted-foreground border-border',
+    good: 'border-emerald-500/30 text-emerald-400',
+    warning: 'border-rose-500/30 text-rose-400',
+    neutral: 'border-slate-700 text-slate-400',
   };
 
   return (
-    <Card className={statusClasses[status]}>
+    <Card className={`rounded-xl border-2 bg-slate-900/50 ${statusClasses[status]}`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        {icon}
+        <CardTitle className="text-base font-medium text-slate-300">{title}</CardTitle>
+        <Icon className="h-6 w-6" />
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        <p className="text-xs text-muted-foreground">{tooltip}</p>
+        <div className="text-4xl font-bold text-slate-50">{value}</div>
       </CardContent>
     </Card>
   );
 };
 
-const chartConfig = {
-  revenue: {
-    label: "Revenue",
-    color: "hsl(var(--chart-1))",
-  },
-} satisfies ChartConfig;
 
+// Revenue Growth Chart Component
 const RevenueGrowthChart = ({ data }: { data: { [key: string]: number } | undefined }) => {
   const chartData = useMemo(() => {
     if (!data) return [];
     
-    // Handles "Jan '21", "LTM", etc.
-    const sortedKeys = Object.keys(data).sort((a, b) => {
-        const aIsLtm = a.toLowerCase() === 'ltm';
-        const bIsLtm = b.toLowerCase() === 'ltm';
-        if (aIsLtm) return 1;
-        if (bIsLtm) return -1;
-        
-        const yearA = parseInt(a.split("'")[1] || a, 10);
-        const yearB = parseInt(b.split("'")[1] || b, 10);
-        
-        // Add century for correct sorting
-        const fullYearA = yearA > 50 ? 1900 + yearA : 2000 + yearA;
-        const fullYearB = yearB > 50 ? 1900 + yearB : 2000 + yearA;
-        
-        return fullYearA - fullYearB;
-    });
-
-    return sortedKeys.map(key => ({
-      name: key,
-      revenue: data[key] / 1000, // Convert millions to billions
-    }));
+    return Object.entries(data)
+      .filter(([, value]) => typeof value === 'number') // Filter out "—" or non-numeric values
+      .map(([key, value]) => ({
+        name: key,
+        revenue: value / 1000, // Convert millions to billions
+      }))
+      .sort((a, b) => {
+        // Simple sort for 'Jan 21' format, assuming same month. LTM comes last.
+        if (a.name === 'LTM') return 1;
+        if (b.name === 'LTM') return -1;
+        const yearA = parseInt(a.name.split("'")[1] || '0', 10);
+        const yearB = parseInt(b.name.split("'")[1] || '0', 10);
+        return yearA - yearB;
+      });
   }, [data]);
-  
+
   if (chartData.length === 0) {
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>แนวโน้มรายได้ (พันล้าน USD)</CardTitle>
-                <CardDescription>การเติบโตของรายได้รวมย้อนหลัง</CardDescription>
-            </CardHeader>
-            <CardContent className="h-[300px] w-full flex items-center justify-center">
-                <p className="text-muted-foreground">ไม่มีข้อมูลรายได้</p>
-            </CardContent>
+        <Card className="rounded-xl border-slate-800 bg-slate-900/50 p-6 text-center h-[400px] flex items-center justify-center">
+            <p className="text-slate-400">ไม่มีข้อมูลรายได้</p>
         </Card>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>แนวโน้มรายได้ (พันล้าน USD)</CardTitle>
-        <CardDescription>การเติบโตของรายได้รวมย้อนหลัง</CardDescription>
-      </CardHeader>
-      <CardContent>
-         <ChartContainer config={chartConfig} className="h-[300px] w-full">
-            <RechartsBarChart
-                accessibilityLayer
-                data={chartData}
-                margin={{
-                    left: 12,
-                    right: 12,
-                }}
-                >
-                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}B`} />
-                <Tooltip
+     <ChartContainer config={{}} className="h-[400px] w-full">
+        <RechartsBarChart accessibilityLayer data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.2)" />
+            <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+            <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}B`} />
+            <Tooltip
+                cursor={{ fill: 'hsla(var(--primary) / 0.1)' }}
                 content={<ChartTooltipContent 
-                    formatter={(value, name) => [`$${(value as number).toFixed(2)}B`, 'รายได้']}
-                    cursorClassName="fill-muted"
+                    formatter={(value) => [`$${(value as number).toFixed(2)}B`, 'รายได้']}
+                    className="bg-slate-900 border-slate-700 text-slate-200 rounded-lg"
                 />}
-                />
-                <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-            </RechartsBarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
+            />
+            <Bar dataKey="revenue" fill="var(--color-emerald-400)" radius={[4, 4, 0, 0]} style={{ '--color-emerald-400': '#34d399' } as React.CSSProperties} />
+        </RechartsBarChart>
+    </ChartContainer>
   );
 };
 
-
+// Valuation Grid Component
 const ValuationGrid = ({ data }: { data: Stock['data'] | undefined }) => {
-  const valuationMetrics = [
-    { label: "P/E Ratio (LTM)", value: data?.valuation?.['P/E']?.LTM?.toFixed(2) ?? 'N/A' },
-    { label: "Forward P/E (NTM)", value: data?.forward_valuation?.['Forward P/E']?.NTM?.toFixed(2) ?? 'N/A' },
-    { label: "P/S Ratio (LTM)", value: data?.valuation?.['P/S']?.LTM?.toFixed(2) ?? 'N/A' },
-    { label: "EV/Sales (LTM)", value: data?.valuation?.['EV/Sales']?.LTM?.toFixed(2) ?? 'N/A' },
-    { label: "EV/EBITDA (LTM)", value: data?.valuation?.['EV/EBITDA']?.LTM?.toFixed(2) ?? 'N/A' },
-    { label: "Price/Book (LTM)", value: data?.valuation?.['Price/Book']?.LTM?.toFixed(2) ?? 'N/A' },
-  ];
-
-  return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-      {valuationMetrics.map(metric => (
-        <Card key={metric.label}>
-          <CardHeader className="pb-2">
-            <CardDescription>{metric.label}</CardDescription>
-            <CardTitle className="text-3xl">{metric.value}</CardTitle>
-          </CardHeader>
-        </Card>
-      ))}
-    </div>
-  )
-}
-
-const StockDetailPageSkeleton = () => (
-  <div className="flex min-h-screen w-full flex-col">
-    <AppHeader title="กำลังโหลดข้อมูล..." />
-    <main className="flex-1 p-4 md:p-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
-      <div className="lg:col-span-3 space-y-6">
-        <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <Skeleton className="h-10 w-48" />
-          <div className="flex items-baseline gap-4 text-right">
-              <Skeleton className="h-10 w-24" />
-              <Skeleton className="h-10 w-32" />
-          </div>
-        </header>
-        <Skeleton className="h-12 w-full max-w-sm border-b-0" />
-        <Skeleton className="h-[400px] w-full" />
+    const metrics = [
+      { label: 'P/E Ratio', value: data?.valuation?.['P/E']?.['LTM'], icon: TrendingUp },
+      { label: 'P/S Ratio', value: data?.valuation?.['P/S']?.['LTM'], icon: Banknote },
+      { label: 'EV/EBITDA', value: data?.valuation?.['EV/EBITDA']?.['LTM'], icon: Scale },
+    ];
+  
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {metrics.map(({ label, value, icon: Icon }) => (
+          <Card key={label} className="rounded-xl border-slate-800 bg-slate-900/50 p-6">
+            <CardHeader className="p-0 flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-base font-medium text-slate-300">{label}</CardTitle>
+              <Icon className="h-5 w-5 text-slate-400" />
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="text-4xl font-bold text-slate-50">
+                {typeof value === 'number' ? value.toFixed(2) : 'N/A'}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
-      <aside className="lg:col-span-1 space-y-6">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
-      </aside>
-    </main>
-  </div>
-);
+    );
+};
+
 
 export default function StockDetailPage() {
   const params = useParams();
@@ -194,196 +137,120 @@ export default function StockDetailPage() {
 
   const { data: stock, isLoading, error } = useDoc<Stock>(stockRef);
 
-  // Health Check Logic
-  const currentRatio = stock?.data?.financial_health?.['Current Ratio']?.LTM as number | undefined;
-  const debtToEquity = stock?.data?.financial_health?.['Debt / Equity']?.LTM as number | undefined;
-  const netMargin = stock?.data?.margins?.['Net Profit Margin']?.LTM as number | undefined;
+  // Safely access nested data using optional chaining and nullish coalescing
+  const stockPrice = stock?.data?.valuation?.['Stock Price']?.['LTM'] as number ?? 0;
+  const marketCap = stock?.data?.valuation?.['Market Cap']?.['LTM'] as number ?? 0;
+  const priceChange = stock?.data?.valuation?.['% Change']?.['LTM'] as number ?? 0;
   
-  const liquidityStatus = currentRatio ? (currentRatio > 1.5 ? 'good' : currentRatio < 1.0 ? 'warning' : 'neutral') : 'neutral';
-  const solvencyStatus = debtToEquity ? (debtToEquity < 0.5 ? 'good' : debtToEquity > 1.0 ? 'warning' : 'neutral') : 'neutral';
-  const profitabilityStatus = netMargin ? (netMargin > 0.15 ? 'good' : netMargin < 0.05 ? 'warning' : 'neutral') : 'neutral';
+  const currentRatio = stock?.data?.financial_health?.['Current Ratio']?.['LTM'] as number ?? 0;
+  const debtToEquity = stock?.data?.financial_health?.['Debt / Equity']?.['LTM'] as number ?? 0;
+  // Assuming a placeholder for Net Margin as it's not in the provided JSON
+  const netMargin = stock?.data?.margins?.['Net Profit Margin']?.['LTM'] as number ?? 0;
+
+  // Color logic
+  const liquidityStatus = currentRatio > 1.5 ? 'good' : currentRatio < 1.0 ? 'warning' : 'neutral';
+  const solvencyStatus = debtToEquity < 0.5 ? 'good' : debtToEquity > 1.0 ? 'warning' : 'neutral';
+  const profitabilityStatus = netMargin > 0.15 ? 'good' : netMargin < 0.05 ? 'warning' : 'neutral';
 
   if (isLoading) {
     return <StockDetailPageSkeleton />;
   }
 
-  if (error) {
+  if (error || !stock) {
     return (
-       <div className="flex min-h-screen w-full flex-col">
-         <AppHeader title="เกิดข้อผิดพลาด" />
+       <div className="flex min-h-screen w-full flex-col bg-slate-950 text-slate-100">
          <main className="flex flex-1 items-center justify-center p-4">
-            <Alert variant="destructive" className="max-w-lg">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>เกิดข้อผิดพลาดในการดึงข้อมูล</AlertTitle>
-                <AlertDescription>{error.message}</AlertDescription>
+            <Alert variant="destructive" className="max-w-lg bg-rose-900/50 border-rose-500/50 text-rose-300">
+                <AlertTriangle className="h-4 w-4 text-rose-400" />
+                <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
+                <AlertDescription>
+                  {error ? error.message : `ไม่พบข้อมูลสำหรับหุ้น "${ticker.toUpperCase()}"`}
+                </AlertDescription>
             </Alert>
          </main>
       </div>
     );
   }
 
-  if (!stock || !stock.data) {
-    return (
-       <div className="flex min-h-screen w-full flex-col">
-         <AppHeader title="ไม่พบข้อมูล" />
-         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
-            <Alert variant="destructive" className="max-w-lg">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>ไม่พบข้อมูล</AlertTitle>
-                <AlertDescription>ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น &quot;{ticker.toUpperCase()}&quot;.</AlertDescription>
-            </Alert>
-         </main>
-      </div>
-    );
-  }
-
-  const { data, companyName } = stock;
-  
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <AppHeader title="Stock Analysis" />
-      <main className="flex-1 p-4 md:p-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <div className="min-h-screen w-full bg-slate-950 text-slate-100 font-body">
+      <AppHeader title="Stock Details" />
+      <main className="p-4 md:p-8 space-y-8">
         
-        {/* Main Content */}
-        <div className="lg:col-span-3 space-y-6">
-            <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        {/* Header Section */}
+        <Card className="rounded-xl border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-6">
+          <div className="grid grid-cols-2 gap-4">
+            {/* Top Left */}
             <div>
-                <h1 className="text-3xl font-bold font-headline flex items-center gap-3">
-                {stock.ticker}
-                <Badge variant="outline">{companyName}</Badge>
-                </h1>
+              <h1 className="text-4xl md:text-5xl font-bold font-headline">{stock.ticker}</h1>
+              <p className="text-lg text-slate-400">{stock.companyName}</p>
             </div>
-            <div className="flex items-baseline gap-4">
-                <div>
-                <p className="text-sm text-muted-foreground">ราคาปัจจุบัน</p>
-                <p className="text-3xl font-bold">${(data.valuation?.['Stock Price']?.LTM as number)?.toFixed(2) ?? 'N/A'}</p>
-                </div>
-                <div>
-                <p className="text-sm text-muted-foreground">Market Cap</p>
-                <p className="text-3xl font-bold">{formatMarketCap(data.valuation?.['Market Cap']?.LTM as number)}</p>
-                </div>
+            {/* Top Right */}
+            <div className="text-right">
+              <p className="text-4xl md:text-6xl font-black">${stockPrice.toFixed(2)}</p>
+              <Badge className={`mt-2 text-base font-bold px-3 py-1 rounded-md ${priceChange >= 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
+                {priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%
+              </Badge>
             </div>
-            </header>
+          </div>
+          <div className="mt-6 border-t border-slate-800 pt-4 flex items-center justify-between text-slate-300">
+            <div className="text-sm">
+                <span className="text-slate-500">Market Cap: </span>
+                <span className="font-semibold">{formatMarketCap(marketCap)}</span>
+            </div>
+            <div className="text-sm">
+                 <span className="text-slate-500">P/E Ratio: </span>
+                 <span className="font-semibold">{(stock?.data?.valuation?.['P/E']?.['LTM'] as number ?? 0).toFixed(2)}</span>
+            </div>
+          </div>
+        </Card>
 
-            <Tabs defaultValue="overview" className="w-full">
-                <TabsList className="grid w-full grid-cols-5">
-                    <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
-                    <TabsTrigger value="analysis">บทวิเคราะห์ AI</TabsTrigger>
-                    <TabsTrigger value="valuation">การประเมินมูลค่า</TabsTrigger>
-                    <TabsTrigger value="news">ข่าวล่าสุด</TabsTrigger>
-                    <TabsTrigger value="financials">งบการเงิน</TabsTrigger>
-                </TabsList>
+        {/* Main Content Tabs */}
+        <Tabs defaultValue="health" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 bg-slate-900 p-2 h-14 rounded-xl">
+                <TabsTrigger value="health" className="text-base h-10 rounded-lg data-[state=active]:bg-slate-800 data-[state=active]:text-slate-50">ภาพรวมสุขภาพ</TabsTrigger>
+                <TabsTrigger value="growth" className="text-base h-10 rounded-lg data-[state=active]:bg-slate-800 data-[state=active]:text-slate-50">การเติบโต</TabsTrigger>
+                <TabsTrigger value="valuation" className="text-base h-10 rounded-lg data-[state=active]:bg-slate-800 data-[state=active]:text-slate-50">การประเมินมูลค่า</TabsTrigger>
+            </TabsList>
 
-            <TabsContent value="overview" className="mt-6 space-y-6">
-                <Card>
-                <CardHeader>
-                    <CardTitle>Health Check</CardTitle>
-                    <CardDescription>ตรวจสอบสุขภาพทางการเงินของบริษัทใน 3 ด้านหลัก</CardDescription>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <HealthCheckCard 
-                        title="สภาพคล่อง" 
-                        value={currentRatio?.toFixed(2) ?? 'N/A'}
-                        status={liquidityStatus}
-                        icon={<Gauge className="h-4 w-4 text-muted-foreground" />}
-                        tooltip="Current Ratio > 1.5 คือดี"
-                    />
-                    <HealthCheckCard 
-                        title="ความมั่นคง" 
-                        value={debtToEquity?.toFixed(2) ?? 'N/A'}
-                        status={solvencyStatus}
-                        icon={<Scale className="h-4 w-4 text-muted-foreground" />}
-                        tooltip="D/E Ratio < 0.5 คือดี"
-                    />
-                    <HealthCheckCard 
-                        title="ความสามารถทำกำไร" 
-                        value={netMargin ? `${(netMargin * 100).toFixed(1)}%` : 'N/A'}
-                        status={profitabilityStatus}
-                        icon={<TrendingUp className="h-4 w-4 text-muted-foreground" />}
-                        tooltip="Net Margin > 15% คือดี"
-                    />
-                </CardContent>
-                </Card>
-                <RevenueGrowthChart data={data.incomestatement_annual?.['Total Revenues']} />
+            <TabsContent value="health" className="mt-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <HealthDashboardCard title="สภาพคล่อง" value={currentRatio.toFixed(2)} status={liquidityStatus} icon={Droplets} />
+                    <HealthDashboardCard title="ความมั่นคง" value={debtToEquity.toFixed(2)} status={solvencyStatus} icon={Scale} />
+                    <HealthDashboardCard title="ความสามารถทำกำไร" value={`${netMargin.toFixed(2)}%`} status={profitabilityStatus} icon={HeartPulse} />
+                </div>
             </TabsContent>
 
-            <TabsContent value="analysis" className="mt-6 space-y-6">
-                <Card>
+            <TabsContent value="growth" className="mt-6">
+                 <Card className="rounded-xl border-slate-800 bg-slate-900/50">
                     <CardHeader>
-                        <CardTitle>บทวิเคราะห์ธุรกิจด้วย AI</CardTitle>
-                        <CardDescription>
-                            AI จะช่วยสรุปและวิเคราะห์ปัจจัยสำคัญต่างๆ ของธุรกิจ
-                        </CardDescription>
+                        <CardTitle className="text-xl text-slate-200 flex items-center gap-2">
+                            <LineChart className="h-5 w-5"/>
+                            แนวโน้มรายได้ (หน่วย: พันล้าน USD)
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <AiAnalysis stock={stock} />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Users /> บทวิเคราะห์ผู้บริหารโดย AI</CardTitle>
-                        <CardDescription>
-                            AI จะช่วยวิเคราะห์ประสบการณ์, ผลงาน, และภาวะผู้นำของผู้บริหาร
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ExecutiveAnalysis stock={stock} />
+                       <RevenueGrowthChart data={stock.data?.incomestatement_annual?.['Total Revenues']} />
                     </CardContent>
                 </Card>
             </TabsContent>
 
             <TabsContent value="valuation" className="mt-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>อัตราส่วนการประเมินมูลค่า</CardTitle>
-                        <CardDescription>
-                            อัตราส่วนทางการเงินที่สำคัญเพื่อประเมินมูลค่าหุ้น
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ValuationGrid data={data} />
-                    </CardContent>
-                </Card>
+                <ValuationGrid data={stock.data} />
             </TabsContent>
+        </Tabs>
 
-            <TabsContent value="news" className="mt-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>ข่าวล่าสุด</CardTitle>
-                        <CardDescription>ข่าวสารล่าสุดที่เกี่ยวข้องกับ {stock.companyName}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <LatestNews ticker={ticker} />
-                    </CardContent>
-                </Card>
-            </TabsContent>
+        {/* Sidebar-like Actions */}
+         <Card className="rounded-xl border-slate-800 bg-slate-900/50">
+            <CardHeader>
+                <CardTitle className="text-xl text-slate-200">เครื่องมือและเครื่องมือช่วย</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <AddToWatchlistButton ticker={stock.ticker} />
+                <ValuationTool />
+            </CardContent>
+        </Card>
 
-            <TabsContent value="financials" className="mt-6">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>งบการเงิน</CardTitle>
-                        <CardDescription>เร็วๆ นี้</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                         <p className="text-sm text-muted-foreground">ส่วนนี้กำลังอยู่ในระหว่างการพัฒนา</p>
-                    </CardContent>
-                </Card>
-            </TabsContent>
-            </Tabs>
-        </div>
-
-        {/* Sidebar */}
-        <aside className="lg:col-span-1 space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>เครื่องมือ</CardTitle>
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                    <AddToWatchlistButton ticker={stock.ticker} />
-                    <ValuationTool />
-                </CardContent>
-            </Card>
-        </aside>
       </main>
     </div>
   );

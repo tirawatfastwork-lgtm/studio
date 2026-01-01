@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -16,7 +17,7 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
   const { toast } = useToast();
 
   const [isAdded, setIsAdded] = useState(false);
-  const [isLoading, setIsLoading] = useState(true); // Start with loading true to check initial state
+  const [isLoading, setIsLoading] = useState(true);
 
   const watchlistRef = useMemo(() => {
     if (!firestore || !user?.uid || !ticker) return null;
@@ -24,21 +25,13 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
   }, [firestore, user?.uid, ticker]);
 
   useEffect(() => {
-    if (isUserLoading) return; // Wait until user auth state is resolved
+    if (isUserLoading) return;
 
-    if (!user) {
-      setIsLoading(false);
-      setIsAdded(false);
-      return;
-    }
-    
-    if (!watchlistRef) {
+    if (!user || !watchlistRef) {
       setIsLoading(false);
       return;
     }
     
-    setIsLoading(true);
-    // Listen for real-time changes to the watchlist item
     const unsubscribe = onSnapshot(watchlistRef, (doc) => {
       setIsAdded(doc.exists());
       setIsLoading(false);
@@ -70,25 +63,21 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
 
     try {
       if (isAdded) {
-        // Remove from watchlist
-        await deleteDoc(watchlistRef)
+        await deleteDoc(watchlistRef);
         toast({
           title: 'นำออกจากรายการโปรดแล้ว',
           description: `${ticker} ได้ถูกนำออกจากรายการที่คุณติดตาม`,
         });
       } else {
-        // Add to watchlist
         await setDoc(watchlistRef, {
             ticker: ticker.toUpperCase(),
             addedAt: serverTimestamp()
-        })
-        
+        });
         toast({
           title: 'เพิ่มในรายการโปรดแล้ว',
           description: `${ticker} ได้ถูกเพิ่มในรายการที่คุณติดตาม`,
         });
       }
-      // State will be updated by the onSnapshot listener, no need to setIsAdded here
     } catch (error: any) {
       console.error("Error updating watchlist:", error);
       
@@ -104,23 +93,19 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
         title: 'เกิดข้อผิดพลาด',
         description: error.message || 'ไม่สามารถอัปเดตรายการติดตามได้',
       });
-    } finally {
-        // isLoading will be set to false by the onSnapshot listener
     }
   };
 
   const Icon = isLoading ? Loader2 : isAdded ? Check : Star;
 
   if (!user && !isUserLoading) {
-    // Optionally render a login prompt or a disabled button
     return (
        <Button 
           disabled
           variant="outline" 
-          size="sm"
-          className="w-full"
+          className="h-12 text-lg w-full bg-slate-800 border-slate-700 hover:bg-slate-700 hover:text-slate-50"
         >
-          <Star className="mr-2 h-4 w-4" />
+          <Star className="mr-2 h-5 w-5" />
           เข้าสู่ระบบเพื่อติดตาม
       </Button>
     );
@@ -131,15 +116,16 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
       onClick={handleClick} 
       disabled={isLoading || isUserLoading}
       variant={isAdded ? "secondary" : "outline"} 
-      size="sm"
-      className="w-full transition-all"
+      className="h-12 text-lg w-full bg-slate-800 border-slate-700 hover:bg-slate-700 hover:text-slate-50 data-[state=secondary]:bg-sky-500/10 data-[state=secondary]:text-sky-400"
     >
       <Icon className={cn(
-          "mr-2 h-4 w-4", 
+          "mr-2 h-5 w-5", 
           isLoading && "animate-spin",
-          isAdded && !isLoading && "text-yellow-400 fill-yellow-400"
+          isAdded && !isLoading && "text-sky-400"
       )} />
       {isLoading ? 'กำลังโหลด...' : isAdded ? 'อยู่ในรายการติดตาม' : 'เพิ่มในรายการติดตาม'}
     </Button>
   );
 }
+
+    
