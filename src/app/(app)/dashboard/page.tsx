@@ -24,7 +24,7 @@ const WatchlistItemRow = ({ ticker, isEditing, onRemove }: { ticker: string; isE
 
   if (isLoading || !stock) {
     return (
-      <TableRow>
+      <TableRow className="border-slate-800">
         <TableCell><Skeleton className="h-5 w-[80px]" /></TableCell>
         <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
         <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
@@ -35,25 +35,30 @@ const WatchlistItemRow = ({ ticker, isEditing, onRemove }: { ticker: string; isE
     );
   }
 
+  const price = stock.data?.valuation?.['Stock Price']?.['LTM'] as number ?? 0;
+  const changePercent = stock.data?.valuation?.['% Change']?.['LTM'] as number ?? 0;
+  const peRatio = stock.data?.valuation?.['P/E']?.['LTM'];
+
+
   return (
-    <TableRow key={stock.ticker}>
+    <TableRow key={stock.ticker} className="border-slate-800 hover:bg-slate-900">
       <TableCell className="font-medium">
         <Link href={`/stock/${stock.ticker}`} className="hover:underline">
           {stock.ticker}
         </Link>
       </TableCell>
       <TableCell>{stock.companyName}</TableCell>
-      <TableCell className="text-right">${stock.price.toFixed(2)}</TableCell>
+      <TableCell className="text-right">${price.toFixed(2)}</TableCell>
       <TableCell className="text-right">
-        <span className={cn(stock.changePercent >= 0 ? 'text-green-600' : 'text-red-600', 'dark:text-green-500 dark:text-red-500')}>
-          {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+        <span className={cn(changePercent >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+          {changePercent >= 0 ? '+' : ''}{changePercent.toFixed(2)}%
         </span>
       </TableCell>
-      <TableCell className="text-right">{stock.peRatio?.toFixed(2) ?? 'N/A'}</TableCell>
+      <TableCell className="text-right">{typeof peRatio === 'number' ? peRatio.toFixed(2) : 'N/A'}</TableCell>
       {isEditing && (
         <TableCell className="text-right">
           <Button variant="ghost" size="icon" onClick={() => onRemove(stock.ticker)}>
-            <Trash2 className="h-4 w-4 text-red-500" />
+            <Trash2 className="h-4 w-4 text-rose-500" />
             <span className="sr-only">Remove {stock.ticker}</span>
           </Button>
         </TableCell>
@@ -87,16 +92,13 @@ export default function DashboardPage() {
 
   const watchlistCollectionRef = useMemoFirebase(() => {
     if (!user || !firestore) return null;
-    // This now correctly points to the 'watchlist' subcollection for the logged-in user.
     return collection(firestore, 'users', user.uid, 'watchlist');
   }, [user, firestore]);
 
-  // The 'data' from useCollection will now be an array of WatchlistItem objects.
   const { data: watchlist, isLoading: watchlistLoading } = useCollection<WatchlistItem>(watchlistCollectionRef);
   
   const handleRemove = async (ticker: string) => {
      if (!user || !firestore) return;
-     // The document to delete is identified by its ticker inside the user's watchlist subcollection.
      const docRef = doc(firestore, 'users', user.uid, 'watchlist', ticker);
      try {
         await deleteDoc(docRef);
@@ -108,10 +110,10 @@ export default function DashboardPage() {
   const isLoading = watchlistLoading;
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
+    <div className="flex min-h-screen w-full flex-col bg-slate-950 text-slate-100">
       <AppHeader title="แดชบอร์ด / รายการหุ้นที่ติดตาม" />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <Card>
+        <Card className="rounded-xl border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>หุ้นที่ติดตาม</CardTitle>
@@ -128,7 +130,7 @@ export default function DashboardPage() {
             {isLoading ? (
                 <Table>
                     <TableHeader>
-                        <TableRow>
+                        <TableRow className="border-slate-800">
                             <TableHead className="w-[100px]">สัญลักษณ์</TableHead>
                             <TableHead>บริษัท</TableHead>
                             <TableHead className="text-right">ราคาล่าสุด</TableHead>
@@ -141,7 +143,7 @@ export default function DashboardPage() {
                     </TableHeader>
                     <TableBody>
                         {Array.from({ length: 3 }).map((_, i) => (
-                           <TableRow key={i}>
+                           <TableRow key={i} className="border-slate-800">
                                 <TableCell><Skeleton className="h-5 w-[80px]" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
                                 <TableCell className="text-right"><Skeleton className="h-5 w-[60px] ml-auto" /></TableCell>
@@ -155,7 +157,7 @@ export default function DashboardPage() {
             ) : watchlist && watchlist.length > 0 ? (
                 <Table>
                 <TableHeader>
-                    <TableRow>
+                    <TableRow className="border-slate-800 hover:bg-slate-900">
                     <TableHead className="w-[100px]">สัญลักษณ์</TableHead>
                     <TableHead>บริษัท</TableHead>
                     <TableHead className="text-right">ราคาล่าสุด</TableHead>
@@ -180,7 +182,7 @@ export default function DashboardPage() {
             ) : (
                 <div className="text-center py-10">
                     <p className="text-muted-foreground">คุณยังไม่ได้เพิ่มหุ้นในรายการติดตาม</p>
-                    <Button variant="link" asChild><Link href="/stock/AAPL">ลองค้นหาหุ้นเพื่อเริ่มต้น</Link></Button>
+                    <Button variant="link" asChild><Link href="/stock/NVDA">ลองค้นหาหุ้นเพื่อเริ่มต้น</Link></Button>
                 </div>
             )}
           </CardContent>

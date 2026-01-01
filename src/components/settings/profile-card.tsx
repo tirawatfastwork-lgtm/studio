@@ -28,7 +28,7 @@ export function ProfileCard() {
 
   if (loading) {
     return (
-        <Card>
+        <Card className="rounded-xl border-slate-800 bg-slate-900/50">
             <CardHeader>
                 <Skeleton className="h-6 w-32" />
                 <Skeleton className="h-4 w-48" />
@@ -44,7 +44,7 @@ export function ProfileCard() {
   }
 
   return (
-    <Card>
+    <Card className="rounded-xl border-slate-800 bg-slate-900/50">
       <CardHeader>
         <CardTitle>โปรไฟล์</CardTitle>
         <CardDescription>
