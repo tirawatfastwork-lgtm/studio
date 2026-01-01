@@ -6,7 +6,7 @@ import { getQualitativeAnalysis } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Stock } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toaster';
 import { type AnalyzeCompanyQualitativelyOutput } from '@/ai/flows/ai-powered-qualitative-analysis';
 
 type AiAnalysisProps = {

@@ -6,7 +6,7 @@ import { getExecutiveAnalysis as getExecutiveAnalysisAction } from '@/lib/action
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Stock } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toaster';
 import type { ExecutiveAnalysisOutput } from '@/ai/flows/executive-analysis';
 
 

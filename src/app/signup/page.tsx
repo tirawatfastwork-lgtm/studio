@@ -15,7 +15,7 @@ import { Logo } from '@/components/logo';
 import { useState, useEffect } from 'react';
 import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toaster';
 import { useAuth } from '@/firebase';
 import { GoogleIcon } from '@/components/google-icon';
 
