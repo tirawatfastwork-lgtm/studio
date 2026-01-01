@@ -1,8 +1,11 @@
 
 // This represents the Firestore document structure for a stock.
 export type Stock = {
+  id?: string; // Firestore document ID, which is the ticker
   ticker: string;
-  data?: StockData; // The nested data object
+  companyName: string;
+  businessSummary: string;
+  data: StockData; // The nested data object
 };
 
 // This represents the nested data structure within the Firestore document.
@@ -24,9 +27,9 @@ export type StockData = {
   };
   margins?: {
     [key: string]: {
-      [period: string]: number | string;
-    };
-  };
+      [period:string]: number | string;
+    }
+  }
   incomestatement_annual?: {
     [key: string]: {
       [period: string]: number;
