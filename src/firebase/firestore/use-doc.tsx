@@ -1,66 +1,93 @@
-// src/firebase/firestore/use-doc.tsx
 'use client';
-
-import type {
-  DocumentData,
+    
+import { useState, useEffect } from 'react';
+import {
   DocumentReference,
-  DocumentSnapshot,
+  onSnapshot,
+  DocumentData,
   FirestoreError,
+  DocumentSnapshot,
 } from 'firebase/firestore';
-import { onSnapshot } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
-import { useFirestore } from '@/firebase/provider';
-import { errorEmitter } from '../error-emitter';
-import { FirestorePermissionError } from '../errors';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
-export type UseDocOptions = {
-  deps?: any[];
-};
+/** Utility type to add an 'id' field to a given type T. */
+type WithId<T> = T & { id: string };
 
-export function useDoc<T = DocumentData>(
-  ref: DocumentReference<T> | null,
-  options?: UseDocOptions,
-) {
-  const firestore = useFirestore();
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<FirestoreError | null>(null);
+/**
+ * Interface for the return value of the useDoc hook.
+ * @template T Type of the document data.
+ */
+export interface UseDocResult<T> {
+  data: WithId<T> | null; // Document data with ID, or null.
+  isLoading: boolean;       // True if loading.
+  error: FirestoreError | Error | null; // Error object, or null.
+}
 
-  const deps = options?.deps || [];
+/**
+ * React hook to subscribe to a single Firestore document in real-time.
+ * Handles nullable references.
+ * 
+ * IMPORTANT! YOU MUST MEMOIZE the inputted memoizedTargetRefOrQuery or BAD THINGS WILL HAPPEN
+ * use useMemo to memoize it per React guidence.  Also make sure that it's dependencies are stable
+ * references
+ *
+ *
+ * @template T Optional type for document data. Defaults to any.
+ * @param {DocumentReference<DocumentData> | null | undefined} docRef -
+ * The Firestore DocumentReference. Waits if null/undefined.
+ * @returns {UseDocResult<T>} Object with data, isLoading, error.
+ */
+export function useDoc<T = any>(
+  memoizedDocRef: DocumentReference<DocumentData> | null | undefined,
+): UseDocResult<T> {
+  type StateDataType = WithId<T> | null;
+
+  const [data, setData] = useState<StateDataType>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
-    if (!firestore || !ref) {
-      if (ref === null) {
-        setLoading(false);
-      }
+    if (!memoizedDocRef) {
+      setData(null);
+      setIsLoading(false);
+      setError(null);
       return;
     }
 
-    setLoading(true);
+    setIsLoading(true);
+    setError(null);
+    // Optional: setData(null); // Clear previous data instantly
 
-    const handleSuccess = (snapshot: DocumentSnapshot<T>) => {
-      const data = snapshot.exists() ? { ...snapshot.data(), id: snapshot.id } : null;
-      setData(data as T | null);
-      setLoading(false);
-      setError(null);
-    };
+    const unsubscribe = onSnapshot(
+      memoizedDocRef,
+      (snapshot: DocumentSnapshot<DocumentData>) => {
+        if (snapshot.exists()) {
+          setData({ ...(snapshot.data() as T), id: snapshot.id });
+        } else {
+          // Document does not exist
+          setData(null);
+        }
+        setError(null); // Clear any previous error on successful snapshot (even if doc doesn't exist)
+        setIsLoading(false);
+      },
+      (error: FirestoreError) => {
+        const contextualError = new FirestorePermissionError({
+          operation: 'get',
+          path: memoizedDocRef.path,
+        })
 
-    const handleError = async (err: FirestoreError) => {
-      setError(err);
-      setLoading(false);
+        setError(contextualError)
+        setData(null)
+        setIsLoading(false)
 
-      const permissionError = new FirestorePermissionError({
-        path: ref.path,
-        operation: 'get',
-      });
-      errorEmitter.emit('permission-error', permissionError);
-    };
-
-    const unsubscribe = onSnapshot(ref, handleSuccess, handleError);
+        // trigger global error propagation
+        errorEmitter.emit('permission-error', contextualError);
+      }
+    );
 
     return () => unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firestore, ...deps]);
+  }, [memoizedDocRef]); // Re-run if the memoizedDocRef changes.
 
-  return { data, loading, error };
+  return { data, isLoading, error };
 }

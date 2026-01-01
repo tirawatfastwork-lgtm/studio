@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Core Philosophy: This ruleset enforces a strict user-ownership model for all
+     * user-generated content, while providing public read access to global data like
+     * stock information. The primary goal is to ensure user data is private and to
+     * fix permission errors for publicly accessible data.
+     *
+     * Data Structure:
+     * - /users/{userId}: Private user profile data.
+     * - /users/{userId}/watchlists/{watchlistId}: Private user watchlists.
+     * - /stocks/{ticker}: Publicly readable stock information.
+     *
+     * Key Security Decisions:
+     * - The `/stocks` collection is publicly readable by anyone, including unauthenticated
+     *   users, to resolve the reported permission error. All client-side writes to
+     *   this collection are disabled to protect data integrity.
+     * - All data within a user's document tree (`/users/{userId}`) is strictly
+     *   accessible only to the authenticated owner of that data.
+     * - Listing the root `/users` collection is disallowed to prevent user enumeration.
+     *
+     * Denormalization for Authorization:
+     * - The `Watchlist` documents contain a `userId` field. This is validated on
+     *   creation to ensure that a watchlist is always correctly associated with its
+     *   owner's path, creating a robust and performant security rule.
+     *
+     * Structural Segregation:
+     * - Private user data (`/users`) is structurally separated from public data
+     *   (`/stocks`). This is a secure and performant pattern that simplifies rules
+     *   for list operations and prevents accidental data exposure.
+     */
+
+    // --------------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the primary function for enforcing data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if a document already exists and if the requester is the owner.
+     * CRITICAL: Used for all update and delete operations to prevent modifying
+     * or deleting non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --------------------------------------------------------------------------
+    // Collection Rules
+    // --------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents. Only the user who owns the
+     *              document can read or write to it. Users can create their own
+     *              profile document upon sign-up. Listing of subcollections is
+     *              denied by default unless explicitly overridden.
+     * @path        /users/{userId}
+     * @allow       A signed-in user (uid: 'user_abc') can (get) their own document at /users/user_abc.
+     * @deny        A signed-in user (uid: 'user_xyz') cannot (get) another user's document at /users/user_abc.
+     * @principle   Restricts access to a user's own data tree and validates relational integrity.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Deny listing subcollections by default
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Manages a user's stock watchlists. Access is inherited from the parent
+       *              user document, meaning only the owner can manage their watchlists.
+       * @path        /users/{userId}/watchlists/{watchlistId}
+       * @allow       A user (uid: 'user_abc') can (create) a new watchlist in their own subcollection.
+       * @deny        A user (uid: 'user_xyz') cannot (list) watchlists from /users/user_abc/watchlists.
+       * @principle   Enforces document ownership for all operations within a user-owned subcollection.
+       */
+      match /watchlists/{watchlistId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Stores public information about stocks. This data is intended to be
+     *              readable by all clients, including unauthenticated users, to populate
+     *              UI elements. To maintain data integrity, all write operations from
+     *              clients are disabled. Data is expected to be populated by a trusted
+     *              backend service.
+     * @path        /stocks/{ticker}
+     * @allow       Any user (authenticated or not) can (get) or (list) stock data.
+     * @deny        Any user cannot (create), (update), or (delete) a stock document.
+     * @principle   Provides public read access while preventing all client-side writes.
+     */
+    match /stocks/{ticker} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

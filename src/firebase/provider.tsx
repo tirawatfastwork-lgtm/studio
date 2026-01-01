@@ -1,181 +1,176 @@
-// src/firebase/provider.tsx
 'use client';
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  type ReactNode,
-} from 'react';
-import type { FirebaseApp } from 'firebase/app';
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import type { Auth, User } from 'firebase/auth';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
-import type { Firestore } from 'firebase/firestore';
-import { getFirestore } from 'firebase/firestore';
-import { firebaseConfig, publicPaths } from './config';
-import { usePathname, useRouter } from 'next/navigation';
-import { errorEmitter } from './error-emitter';
-import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
-type FirebaseContextType = {
-  firebaseApp: FirebaseApp | null;
-  auth: Auth | null;
-  firestore: Firestore | null;
-  user: User | null;
-  loading: boolean;
-  isPublicPath: boolean;
-  isUserLoading: boolean;
-  isAuthInitialized: boolean;
-  isLoggedIn: boolean;
-  authInitialized: () => void;
-};
+import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
+import { FirebaseApp } from 'firebase/app';
+import { Firestore } from 'firebase/firestore';
+import { Auth, User, onAuthStateChanged } from 'firebase/auth';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 
-const FirebaseContext = createContext<FirebaseContextType | undefined>(
-  undefined,
-);
-
-export function initializeFirebase() {
-  if (firebaseConfig.apiKey === undefined) {
-    throw new Error(
-      'Firebase API key is not defined. Please check your environment variables.',
-    );
-  }
-  const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-  const auth = getAuth(app);
-  const firestore = getFirestore(app);
-  return { firebaseApp: app, auth, firestore };
+interface FirebaseProviderProps {
+  children: ReactNode;
+  firebaseApp: FirebaseApp;
+  firestore: Firestore;
+  auth: Auth;
 }
 
-export function FirebaseProvider({
+// Internal state for user authentication
+interface UserAuthState {
+  user: User | null;
+  isUserLoading: boolean;
+  userError: Error | null;
+}
+
+// Combined state for the Firebase context
+export interface FirebaseContextState {
+  areServicesAvailable: boolean; // True if core services (app, firestore, auth instance) are provided
+  firebaseApp: FirebaseApp | null;
+  firestore: Firestore | null;
+  auth: Auth | null; // The Auth service instance
+  // User authentication state
+  user: User | null;
+  isUserLoading: boolean; // True during initial auth check
+  userError: Error | null; // Error from auth listener
+}
+
+// Return type for useFirebase()
+export interface FirebaseServicesAndUser {
+  firebaseApp: FirebaseApp;
+  firestore: Firestore;
+  auth: Auth;
+  user: User | null;
+  isUserLoading: boolean;
+  userError: Error | null;
+}
+
+// Return type for useUser() - specific to user auth state
+export interface UserHookResult { // Renamed from UserAuthHookResult for consistency if desired, or keep as UserAuthHookResult
+  user: User | null;
+  isUserLoading: boolean;
+  userError: Error | null;
+}
+
+// React Context
+export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
+
+/**
+ * FirebaseProvider manages and provides Firebase services and user authentication state.
+ */
+export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   children,
   firebaseApp,
-  auth,
   firestore,
-  user: initialUser,
-  loading: initialLoading,
-  isPublicPath: initialIsPublicPath,
-  isUserLoading: initialIsUserLoading,
-  isAuthInitialized: initialIsAuthInitialized,
-  isLoggedIn: initialIsLoggedIn,
-  authInitialized: initialAuthInitialized,
-}: {
-  children: ReactNode;
-  firebaseApp: FirebaseApp | null;
-  auth: Auth | null;
-  firestore: Firestore | null;
-  user: User | null;
-  loading: boolean;
-  isPublicPath: boolean;
-  isUserLoading: boolean;
-  isAuthInitialized: boolean;
-  isLoggedIn: boolean;
-  authInitialized: () => void;
-}) {
-  const contextValue: FirebaseContextType = {
-    firebaseApp,
-    auth,
-    firestore,
-    user: initialUser,
-    loading: initialLoading,
-    isPublicPath: initialIsPublicPath,
-    isUserLoading: initialIsUserLoading,
-    isAuthInitialized: initialIsAuthInitialized,
-    isLoggedIn: initialIsLoggedIn,
-    authInitialized: initialAuthInitialized,
-  };
+  auth,
+}) => {
+  const [userAuthState, setUserAuthState] = useState<UserAuthState>({
+    user: null,
+    isUserLoading: true, // Start loading until first auth event
+    userError: null,
+  });
+
+  // Effect to subscribe to Firebase auth state changes
+  useEffect(() => {
+    if (!auth) { // If no Auth service instance, cannot determine user state
+      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth service not provided.") });
+      return;
+    }
+
+    setUserAuthState({ user: null, isUserLoading: true, userError: null }); // Reset on auth instance change
+
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (firebaseUser) => { // Auth state determined
+        setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+      },
+      (error) => { // Auth listener error
+        console.error("FirebaseProvider: onAuthStateChanged error:", error);
+        setUserAuthState({ user: null, isUserLoading: false, userError: error });
+      }
+    );
+    return () => unsubscribe(); // Cleanup
+  }, [auth]); // Depends on the auth instance
+
+  // Memoize the context value
+  const contextValue = useMemo((): FirebaseContextState => {
+    const servicesAvailable = !!(firebaseApp && firestore && auth);
+    return {
+      areServicesAvailable: servicesAvailable,
+      firebaseApp: servicesAvailable ? firebaseApp : null,
+      firestore: servicesAvailable ? firestore : null,
+      auth: servicesAvailable ? auth : null,
+      user: userAuthState.user,
+      isUserLoading: userAuthState.isUserLoading,
+      userError: userAuthState.userError,
+    };
+  }, [firebaseApp, firestore, auth, userAuthState]);
 
   return (
     <FirebaseContext.Provider value={contextValue}>
-      <FirebaseErrorListener errorEmitter={errorEmitter} />
+      <FirebaseErrorListener />
       {children}
     </FirebaseContext.Provider>
   );
-}
+};
 
-export function getFirebase() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const isPublic = publicPaths.includes(pathname);
-  const [isAuthInitialized, setIsAuthInitialized] = useState(false);
+/**
+ * Hook to access core Firebase services and user authentication state.
+ * Throws error if core services are not available or used outside provider.
+ */
+export const useFirebase = (): FirebaseServicesAndUser => {
+  const context = useContext(FirebaseContext);
 
-  useEffect(() => {
-    const auth = getAuth();
-    const unsubscribe = onAuthStateChanged(auth, user => {
-      setUser(user);
-      if (!isAuthInitialized) {
-        setIsAuthInitialized(true);
-      }
-      setLoading(false);
-    });
+  if (context === undefined) {
+    throw new Error('useFirebase must be used within a FirebaseProvider.');
+  }
 
-    return () => unsubscribe();
-  }, [isAuthInitialized]);
-
-  useEffect(() => {
-    if (isAuthInitialized && !loading && !user && !isPublic) {
-      router.push('/login');
-    }
-  }, [isAuthInitialized, loading, user, isPublic, router]);
-
-  const authInitialized = () => {
-    if (!isAuthInitialized) {
-      setIsAuthInitialized(true);
-    }
-  };
+  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth) {
+    throw new Error('Firebase core services not available. Check FirebaseProvider props.');
+  }
 
   return {
-    user,
-    loading,
-    isPublicPath: isPublic,
-    isUserLoading: loading,
-    isAuthInitialized: isAuthInitialized,
-    isLoggedIn: !!user,
-    authInitialized,
+    firebaseApp: context.firebaseApp,
+    firestore: context.firestore,
+    auth: context.auth,
+    user: context.user,
+    isUserLoading: context.isUserLoading,
+    userError: context.userError,
   };
-}
-
-export const useFirebase = (): FirebaseContextType => {
-  const context = useContext(FirebaseContext);
-  if (context === undefined) {
-    throw new Error('useFirebase must be used within a FirebaseProvider');
-  }
-  return context;
 };
 
-export const useFirebaseApp = (): FirebaseApp => {
-  const { firebaseApp } = useFirebase();
-  if (!firebaseApp) {
-    throw new Error(
-      'Firebase app is not initialized. Make sure you are using FirebaseProvider.',
-    );
-  }
-  return firebaseApp;
-};
-
+/** Hook to access Firebase Auth instance. */
 export const useAuth = (): Auth => {
   const { auth } = useFirebase();
-  if (!auth) {
-    throw new Error(
-      'Firebase Auth is not initialized. Make sure you are using FirebaseProvider.',
-    );
-  }
   return auth;
 };
 
+/** Hook to access Firestore instance. */
 export const useFirestore = (): Firestore => {
   const { firestore } = useFirebase();
-  if (!firestore) {
-    throw new Error(
-      'Firestore is not initialized. Make sure you are using FirebaseProvider.',
-    );
-  }
   return firestore;
 };
 
-export const useUser = () => {
-  const { user, loading, isLoggedIn } = useFirebase();
-  return { user, loading, isLoggedIn };
+/** Hook to access Firebase App instance. */
+export const useFirebaseApp = (): FirebaseApp => {
+  const { firebaseApp } = useFirebase();
+  return firebaseApp;
+};
+
+type MemoFirebase <T> = T & {__memo?: boolean};
+
+export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T | (MemoFirebase<T>) {
+  const memoized = useMemo(factory, deps);
+  
+  if(typeof memoized !== 'object' || memoized === null) return memoized;
+  (memoized as MemoFirebase<T>).__memo = true;
+  
+  return memoized;
+}
+
+/**
+ * Hook specifically for accessing the authenticated user's state.
+ * This provides the User object, loading status, and any auth errors.
+ * @returns {UserHookResult} Object with user, isUserLoading, userError.
+ */
+export const useUser = (): UserHookResult => { // Renamed from useAuthUser
+  const { user, isUserLoading, userError } = useFirebase(); // Leverages the main hook
+  return { user, isUserLoading, userError };
 };
