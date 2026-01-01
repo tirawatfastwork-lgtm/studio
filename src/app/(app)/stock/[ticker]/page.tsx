@@ -10,15 +10,17 @@ import type { Stock } from '@/lib/types';
 import { AppHeader } from '@/components/app-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle, Gauge, Scale, TrendingUp } from 'lucide-react';
+import { AlertTriangle, Gauge, Scale, TrendingUp, Users } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { AddToWatchlistButton } from '@/components/stock/add-to-watchlist-button';
 import { ValuationTool } from '@/components/valuation-tool';
 import { AiAnalysis } from '@/components/stock/ai-analysis';
+import { ExecutiveAnalysis } from '@/components/stock/executive-analysis';
+import { LatestNews } from '@/components/stock/latest-news';
 
 const formatMarketCap = (value?: number) => {
   if (!value) return 'N/A';
@@ -52,21 +54,37 @@ const HealthCheckCard = ({ title, value, status, icon, tooltip }: { title: strin
   );
 };
 
+const chartConfig = {
+  revenue: {
+    label: "Revenue",
+    color: "hsl(var(--chart-1))",
+  },
+} satisfies ChartConfig;
+
 const RevenueGrowthChart = ({ data }: { data: { [key: string]: number } | undefined }) => {
   const chartData = useMemo(() => {
     if (!data) return [];
     
+    // Handles "Jan '21", "LTM", etc.
     const sortedKeys = Object.keys(data).sort((a, b) => {
-      if (a.toLowerCase() === 'ltm') return 1;
-      if (b.toLowerCase() === 'ltm') return -1;
-      const yearA = parseInt(a.split("'")[1], 10);
-      const yearB = parseInt(b.split("'")[1], 10);
-      return yearA - yearB;
+        const aIsLtm = a.toLowerCase() === 'ltm';
+        const bIsLtm = b.toLowerCase() === 'ltm';
+        if (aIsLtm) return 1;
+        if (bIsLtm) return -1;
+        
+        const yearA = parseInt(a.split("'")[1] || a, 10);
+        const yearB = parseInt(b.split("'")[1] || b, 10);
+        
+        // Add century for correct sorting
+        const fullYearA = yearA > 50 ? 1900 + yearA : 2000 + yearA;
+        const fullYearB = yearB > 50 ? 1900 + yearB : 2000 + yearA;
+        
+        return fullYearA - fullYearB;
     });
 
     return sortedKeys.map(key => ({
       name: key,
-      revenue: data[key] / 1000, // Convert to billions
+      revenue: data[key] / 1000, // Convert millions to billions
     }));
   }, [data]);
   
@@ -90,27 +108,34 @@ const RevenueGrowthChart = ({ data }: { data: { [key: string]: number } | undefi
         <CardTitle>แนวโน้มรายได้ (พันล้าน USD)</CardTitle>
         <CardDescription>การเติบโตของรายได้รวมย้อนหลัง</CardDescription>
       </CardHeader>
-      <CardContent className="h-[300px] w-full">
-        <ResponsiveContainer>
-          <RechartsBarChart data={chartData}>
-            <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-            <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}B`} />
-            <Tooltip
-              content={<ChartTooltipContent 
-                formatter={(value) => [`$${(value as number).toFixed(2)}B`, 'Revenue']}
-              />}
-              cursor={{ fill: "hsl(var(--muted))" }}
-            />
-            <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-          </RechartsBarChart>
-        </ResponsiveContainer>
+      <CardContent>
+         <ChartContainer config={chartConfig} className="h-[300px] w-full">
+            <RechartsBarChart
+                accessibilityLayer
+                data={chartData}
+                margin={{
+                    left: 12,
+                    right: 12,
+                }}
+                >
+                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}B`} />
+                <Tooltip
+                content={<ChartTooltipContent 
+                    formatter={(value, name) => [`$${(value as number).toFixed(2)}B`, 'รายได้']}
+                    cursorClassName="fill-muted"
+                />}
+                />
+                <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+            </RechartsBarChart>
+        </ChartContainer>
       </CardContent>
     </Card>
   );
 };
 
 
-const ValuationGrid = ({ data }: { data: StockData | undefined }) => {
+const ValuationGrid = ({ data }: { data: Stock['data'] | undefined }) => {
   const valuationMetrics = [
     { label: "P/E Ratio (LTM)", value: data?.valuation?.['P/E']?.LTM?.toFixed(2) ?? 'N/A' },
     { label: "Forward P/E (NTM)", value: data?.forward_valuation?.['Forward P/E']?.NTM?.toFixed(2) ?? 'N/A' },
@@ -241,11 +266,13 @@ export default function StockDetailPage() {
             </header>
 
             <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
-                <TabsTrigger value="analysis">บทวิเคราะห์ AI</TabsTrigger>
-                <TabsTrigger value="valuation">การประเมินมูลค่า</TabsTrigger>
-            </TabsList>
+                <TabsList className="grid w-full grid-cols-5">
+                    <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
+                    <TabsTrigger value="analysis">บทวิเคราะห์ AI</TabsTrigger>
+                    <TabsTrigger value="valuation">การประเมินมูลค่า</TabsTrigger>
+                    <TabsTrigger value="news">ข่าวล่าสุด</TabsTrigger>
+                    <TabsTrigger value="financials">งบการเงิน</TabsTrigger>
+                </TabsList>
 
             <TabsContent value="overview" className="mt-6 space-y-6">
                 <Card>
@@ -280,7 +307,7 @@ export default function StockDetailPage() {
                 <RevenueGrowthChart data={data.incomestatement_annual?.['Total Revenues']} />
             </TabsContent>
 
-            <TabsContent value="analysis" className="mt-6">
+            <TabsContent value="analysis" className="mt-6 space-y-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>บทวิเคราะห์ธุรกิจด้วย AI</CardTitle>
@@ -290,6 +317,17 @@ export default function StockDetailPage() {
                     </CardHeader>
                     <CardContent>
                         <AiAnalysis stock={stock} />
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Users /> บทวิเคราะห์ผู้บริหารโดย AI</CardTitle>
+                        <CardDescription>
+                            AI จะช่วยวิเคราะห์ประสบการณ์, ผลงาน, และภาวะผู้นำของผู้บริหาร
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ExecutiveAnalysis stock={stock} />
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -307,6 +345,30 @@ export default function StockDetailPage() {
                     </CardContent>
                 </Card>
             </TabsContent>
+
+            <TabsContent value="news" className="mt-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>ข่าวล่าสุด</CardTitle>
+                        <CardDescription>ข่าวสารล่าสุดที่เกี่ยวข้องกับ {stock.companyName}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <LatestNews ticker={ticker} />
+                    </CardContent>
+                </Card>
+            </TabsContent>
+
+            <TabsContent value="financials" className="mt-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>งบการเงิน</CardTitle>
+                        <CardDescription>เร็วๆ นี้</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                         <p className="text-sm text-muted-foreground">ส่วนนี้กำลังอยู่ในระหว่างการพัฒนา</p>
+                    </CardContent>
+                </Card>
+            </TabsContent>
             </Tabs>
         </div>
 
@@ -321,16 +383,10 @@ export default function StockDetailPage() {
                     <ValuationTool />
                 </CardContent>
             </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle>บทสรุปผู้บริหาร</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-muted-foreground">เร็วๆ นี้</p>
-                </CardContent>
-            </Card>
         </aside>
       </main>
     </div>
   );
 }
+
+    
