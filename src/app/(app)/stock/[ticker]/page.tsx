@@ -1,186 +1,140 @@
-
-
 'use client';
 
 import { useParams } from 'next/navigation';
 import { useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
-import { useEffect, useState, useMemo } from 'react';
-
+import { useMemo } from 'react';
+import type { Stock } from '@/lib/types';
 import { AppHeader } from '@/components/app-header';
-import { StockHeaderSummary } from '@/components/stock/stock-header-summary';
-import { RatiosGrid } from '@/components/stock/ratios-grid';
-import { StockPriceChart } from '@/components/stock/stock-price-chart';
-import { StockDataTabs } from '@/components/stock/stock-data-tabs';
-import { ActionsSidebar } from '@/components/stock/actions-sidebar';
-import type { NewsArticle, Stock } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle, ChevronLeft } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getStockNews } from '@/lib/actions';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const StockDetailPageSkeleton = () => (
   <div className="flex min-h-screen w-full flex-col">
-    <AppHeader title="กำลังโหลด..." />
+    <AppHeader title="กำลังโหลดข้อมูล..." />
     <main className="flex-1 p-4 md:p-8">
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
-          {/* StockHeaderSummary Skeleton */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col gap-1">
-                <div className="flex items-baseline gap-2">
-                  <Skeleton className="h-9 w-24" />
-                  <Skeleton className="h-6 w-40" />
-                </div>
-                <div className="flex items-baseline gap-4">
-                  <Skeleton className="h-10 w-32" />
-                  <Skeleton className="h-8 w-20" />
-                </div>
-              </div>
-              <div className="w-48">
-                <Skeleton className="h-9 w-full" />
-              </div>
-            </div>
-          </div>
-          {/* RatiosGrid Skeleton */}
-          <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <Card key={i}>
-                <CardHeader className="pb-2">
-                  <Skeleton className="h-4 w-2/3" />
-                </CardHeader>
-                <CardContent>
-                  <Skeleton className="h-6 w-1/2" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-           {/* Tabs Skeleton */}
-          <Card>
-            <CardHeader>
-                <Skeleton className="h-10 w-full" />
-            </CardHeader>
-            <CardContent>
-                <Skeleton className="h-96 w-full" />
-            </CardContent>
-          </Card>
-        </div>
-        <div className="lg:col-span-1 space-y-6">
-          <Card>
-            <CardHeader>
-              <Skeleton className="h-6 w-1/3" />
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-11 w-full" />
-            </CardContent>
-          </Card>
-           <Card>
-            <CardHeader>
-               <Skeleton className="h-5 w-1/4" />
-            </CardHeader>
-            <CardContent className="space-y-2">
-               <Skeleton className="h-4 w-full" />
-               <Skeleton className="h-4 w-full" />
-               <Skeleton className="h-4 w-full" />
-            </CardContent>
-          </Card>
-        </div>
+      <div className="mx-auto w-full max-w-4xl space-y-6">
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-40 w-full" />
+          </CardContent>
+        </Card>
       </div>
     </main>
   </div>
 );
 
-
 export default function StockDetailPage() {
   const params = useParams();
   const ticker = params.ticker as string;
   const firestore = useFirestore();
-  
+
   const stockRef = useMemo(() => {
     if (!firestore || !ticker) return null;
     return doc(firestore, 'stocks', ticker.toUpperCase());
   }, [firestore, ticker]);
 
-  const { data: stock, loading: stockLoading, error: stockError } = useDoc<Stock>(stockRef, { deps: [stockRef] });
+  const { data: stock, loading, error } = useDoc<Stock>(stockRef, { deps: [stockRef] });
 
-  const [news, setNews] = useState<NewsArticle[]>([]);
-  const [newsError, setNewsError] = useState<string | undefined>(undefined);
-  const [newsLoading, setNewsLoading] = useState(true);
+  const getRevenueData = () => {
+    if (!stock?.financials?.incomeStatement?.data) return null;
+    const revenueRow = stock.financials.incomeStatement.data.find(
+      (item) => item.metric === 'Total Revenue'
+    );
+    if (!revenueRow) return null;
+    const latestYear = stock.financials.incomeStatement.labels[stock.financials.incomeStatement.labels.length - 1];
+    const latestRevenue = revenueRow.values[revenueRow.values.length - 1];
+    return { year: latestYear, revenue: latestRevenue };
+  };
 
-  useEffect(() => {
-    if (stock) {
-      setNewsLoading(true);
-      const fetchNews = async () => {
-        // Still fetch news as it might be from a different, more reliable API
-        const newsResult = await getStockNews(stock.companyName, stock.ticker);
-        if (newsResult.success) {
-          setNews(newsResult.articles || []);
-        } else {
-          setNewsError(newsResult.error);
-        }
-        setNewsLoading(false);
-      };
-      fetchNews();
-    } else if (!stockLoading) {
-      // If stock loading is finished and there's no stock, no need to fetch news.
-      setNewsLoading(false);
-    }
-  }, [stock, stockLoading]);
+  const revenueData = getRevenueData();
 
-  if (stockLoading) {
+  if (loading) {
     return <StockDetailPageSkeleton />;
   }
 
-  if (stockError || !stock) {
+  if (error) {
     return (
       <div className="flex min-h-screen w-full flex-col">
-        <AppHeader title="ไม่พบข้อมูล" />
-        <main className="flex flex-1 flex-col items-center justify-center p-4 text-center md:p-8">
+         <AppHeader title="เกิดข้อผิดพลาด" />
+         <main className="flex flex-1 items-center justify-center p-4">
             <Alert variant="destructive" className="max-w-lg">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
-              <AlertDescription>
-                {stockError ? `เกิดข้อผิดพลาดในการดึงข้อมูล: ${stockError.message}` : `ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น "${ticker.toUpperCase()}" ในฐานข้อมูลของเรา อาจเป็นเพราะข้อมูลยังไม่ถูกเพิ่มเข้ามาในระบบ`}
-              </AlertDescription>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>เกิดข้อผิดพลาดในการดึงข้อมูล</AlertTitle>
+                <AlertDescription>
+                    {error.message}
+                </AlertDescription>
             </Alert>
-             <Button variant="outline" asChild className="mt-4">
-                <Link href="/dashboard">
-                    <ChevronLeft className="mr-2 h-4 w-4" />
-                    กลับไปที่แดชบอร์ด
-                </Link>
-            </Button>
-        </main>
+         </main>
       </div>
-    )
+    );
+  }
+
+  if (!stock) {
+    return (
+       <div className="flex min-h-screen w-full flex-col">
+         <AppHeader title="ไม่พบข้อมูล" />
+         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+            <Alert variant="destructive" className="max-w-lg">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>ไม่พบข้อมูล</AlertTitle>
+                <AlertDescription>
+                    ไม่พบข้อมูลสำหรับสัญลักษณ์หุ้น &quot;{ticker.toUpperCase()}&quot;.
+                </AlertDescription>
+            </Alert>
+            <Button asChild variant="outline">
+                <Link href="/seed">ไปหน้าเพิ่มข้อมูล</Link>
+            </Button>
+         </main>
+      </div>
+    );
   }
 
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <AppHeader title={`${stock.ticker} Analysis`} />
+      <AppHeader title={`ข้อมูลหุ้น: ${stock.ticker}`} />
       <main className="flex-1 p-4 md:p-8">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="space-y-8 lg:col-span-2">
-            <StockHeaderSummary stock={stock} />
-            <Card>
-              <CardHeader>
-                <CardTitle>สรุปบริษัท</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">{stock.businessSummary}</p>
-              </CardContent>
-            </Card>
-            <RatiosGrid stock={stock} />
-            <StockDataTabs stock={stock} news={news} newsError={newsError} newsLoading={newsLoading} />
-            <StockPriceChart stock={stock} />
-          </div>
-          <div className="lg:col-span-1">
-            <ActionsSidebar stock={stock} />
-          </div>
+        <div className="mx-auto w-full max-w-4xl space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Financial Health (ตัวอย่าง)</CardTitle>
+              <CardDescription>แสดงข้อมูลรายได้ล่าสุดเพื่อทดสอบการเข้าถึงข้อมูล</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {revenueData ? (
+                <div>
+                  <p className="text-sm text-muted-foreground">รายได้รวม ({revenueData.year})</p>
+                  <p className="text-2xl font-bold">
+                    ${Number(revenueData.revenue).toLocaleString()} M
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">ไม่พบข้อมูลรายได้</p>
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Raw JSON Data</CardTitle>
+              <CardDescription>
+                ข้อมูลดิบจาก Firestore สำหรับ &quot;{stock.ticker}&quot;
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <pre className="w-full overflow-x-auto rounded-md bg-muted p-4 text-xs font-code">
+                {JSON.stringify(stock, null, 2)}
+              </pre>
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>
