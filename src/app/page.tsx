@@ -50,11 +50,11 @@ export default function HomePage() {
               </div>
               <div className="flex items-center justify-center">
                  <Image
-                    src="https://picsum.photos/seed/fintech-hero/600/400"
+                    src="https://picsum.photos/seed/growth-tree/600/400"
                     width="600"
                     height="400"
-                    alt="Financial Literacy Illustration"
-                    data-ai-hint="financial growth plant"
+                    alt="A beautiful tree symbolizing financial growth"
+                    data-ai-hint="growth tree"
                     className="rounded-2xl object-cover shadow-lg"
                   />
               </div>
