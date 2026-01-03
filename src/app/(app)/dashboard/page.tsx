@@ -46,33 +46,33 @@ export default function DashboardPage() {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-xl text-center">
+      <div className="w-full max-w-lg text-center">
          <div className="mb-8 flex flex-col items-center justify-center gap-4">
-            <h1 className="text-3xl font-bold text-slate-800 tracking-tight">
+            <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
               {welcomeMessage}
             </h1>
              <div className="flex items-center gap-3 text-slate-800">
-                <Logo className="h-10"/>
-                <span className="text-2xl font-bold">เพาะหุ้น</span>
+                <Logo className="h-9"/>
+                <span className="text-xl font-bold">เพาะหุ้น</span>
              </div>
             <p className="text-slate-500">
               เริ่มต้นเส้นทางการลงทุนของคุณโดยการค้นหาหุ้นที่น่าสนใจ
             </p>
         </div>
 
-        <Command className="overflow-visible rounded-full border shadow-lg">
+        <Command className="overflow-visible rounded-full border shadow-md">
           <div className="relative">
             <CommandInput
-              className="h-14 rounded-full border-0 pl-14 text-lg focus:ring-0"
+              className="h-12 rounded-full border-0 pl-12 text-base focus:ring-0"
               placeholder="ค้นหาหุ้นด้วยชื่อหรือสัญลักษณ์..."
               value={query}
               onValueChange={setQuery}
             />
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-5">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
               {loading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+                <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
               ) : (
-                <Search className="h-6 w-6 text-slate-400" />
+                <Search className="h-5 w-5 text-slate-400" />
               )}
             </div>
           </div>
