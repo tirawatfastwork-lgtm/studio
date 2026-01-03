@@ -96,8 +96,8 @@ export default function PortfolioPage() {
                   return (
                     <TableRow key={stock.id}>
                       <TableCell className="font-medium">{stock.ticker}</TableCell>
-                      <TableCell>{cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-                      <TableCell>{marketValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                      <TableCell>{cost.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</TableCell>
+                      <TableCell>{marketValue.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</TableCell>
                       <TableCell className={profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
                         {profitPercent.toFixed(2)}%
                       </TableCell>
