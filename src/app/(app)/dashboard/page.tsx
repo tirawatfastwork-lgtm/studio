@@ -60,7 +60,7 @@ export default function DashboardPage() {
             </p>
         </div>
 
-        <Command className="overflow-visible rounded-full border shadow-md">
+        <Command className="overflow-visible rounded-full border shadow-md bg-white">
           <div className="relative">
             <CommandInput
               className="h-12 rounded-full border-0 pl-12 text-base focus:ring-0"
@@ -76,9 +76,9 @@ export default function DashboardPage() {
               )}
             </div>
           </div>
-          {debouncedQuery && results.length > 0 && (
+          {query.length > 0 && (
             <CommandList className="absolute top-full z-10 mt-2 w-full rounded-xl border bg-white shadow-lg">
-              <CommandEmpty>ไม่พบผลลัพธ์</CommandEmpty>
+              {results.length === 0 && !loading && <CommandEmpty>ไม่พบผลลัพธ์</CommandEmpty>}
               <CommandGroup heading="ผลการค้นหา">
                 {results.map((stock) => (
                   <CommandItem
