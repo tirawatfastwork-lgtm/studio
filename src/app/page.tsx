@@ -51,10 +51,10 @@ export default function HomePage() {
               </div>
               <div className="flex items-center justify-center">
                  <Image
-                    src="https://picsum.photos/seed/hands-planting/600/400"
+                    src="https://images.unsplash.com/photo-1454942901704-3c44c11b2ad1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxoYW5kcyUyMHBsYW50aW5nfGVufDB8fHx8MTc2MjYxNTUzM3ww&ixlib=rb-4.1.0&q=80&w=1080"
                     width="600"
                     height="400"
-                    alt="A person's hands gently planting a small green sapling in rich, dark soil during golden hour, symbolizing long-term growth and care."
+                    alt="A cinematic, high-detail photo of a person's hands gently planting a small green sapling in rich, dark soil. Warm golden hour sunlight filtering through the leaves, creating a hopeful and peaceful atmosphere, symbolizing long-term growth and care."
                     data-ai-hint="hands planting"
                     className="rounded-2xl object-cover shadow-lg"
                   />
