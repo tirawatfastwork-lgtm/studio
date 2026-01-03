@@ -84,7 +84,7 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
   const [period, setPeriod] = useState<Period>('annual');
 
   const financialData = useMemo(() => {
-    let rawData: StockData['incomestatement_annual'];
+    let rawData: any;
     let metricOrder: { key: string, label: string, isKeyRow?: boolean }[];
 
     // 1. Select Data Source and Metric Order
@@ -187,7 +187,7 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
                     {row.metric}
                   </TableCell>
                   {row.values.map((value, index) => (
-                    <TableCell key={index} className="text-right font-mono">
+                    <TableCell key={index} className="text-right">
                       {formatNumber(value)}
                     </TableCell>
                   ))}
