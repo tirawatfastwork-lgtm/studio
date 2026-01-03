@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -146,7 +147,7 @@ export default function HomePage() {
 
       <footer className="border-t py-6">
         <div className="container text-center text-slate-500">
-          &copy; 2024 เพาะหุ้น. All Rights Reserved.
+          Copyright ©2026 PohHoon. All rights reserved.
         </div>
       </footer>
     </div>
