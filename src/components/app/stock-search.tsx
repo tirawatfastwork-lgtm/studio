@@ -12,6 +12,7 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command';
+import { DialogTitle } from '@/components/ui/dialog';
 import { searchStocks } from '@/lib/actions';
 import type { StockSearchResult } from '@/lib/types';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -68,6 +69,7 @@ export function StockSearch() {
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
+        <DialogTitle className="sr-only">ค้นหาหุ้น</DialogTitle>
         <CommandInput
           placeholder="พิมพ์ชื่อบริษัทหรือสัญลักษณ์หุ้น..."
           value={query}
