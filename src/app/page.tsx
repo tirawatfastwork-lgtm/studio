@@ -89,7 +89,7 @@ export default function HomePage() {
               <Card className="rounded-2xl shadow-sm">
                 <CardHeader>
                   <CardTitle>การประเมินมูลค่า</CardTitle>
-                  <CardDescription>ปรับสมมติฐานเพื่อคำนวณมูลค่าที่แท้จริงในมุมมองของคุณ</CardDescription>
+                  <CardDescription>เครื่องมือช่วยตัดสินใจ ที่บอกได้ทันทีว่าหุ้นถูกหรือแพงโดยไม่ต้องคำนวณเอง</CardDescription>
                 </CardHeader>
               </Card>
             </div>
