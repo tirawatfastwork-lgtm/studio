@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -33,9 +34,9 @@ export default function HomePage() {
     <div className="flex min-h-screen w-full flex-col bg-background font-body">
       {/* Header */}
       <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-        <Link href="/" className="flex items-center gap-2 font-headline text-lg font-semibold">
+        <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
           <Logo className="size-6 shrink-0 text-primary" />
-          <h1>ปันผล</h1>
+          <h1 className="font-body">ปันผล</h1>
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="ghost" asChild>

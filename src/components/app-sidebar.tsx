@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -34,14 +35,14 @@ export function AppSidebar() {
       <SidebarHeader>
         <Link
           href="/dashboard"
-          className="flex items-center justify-center gap-2 rounded-lg p-2 font-headline text-lg font-semibold text-sidebar-primary group-data-[collapsible=icon]:hidden"
+          className="flex items-center justify-center gap-2 rounded-lg p-2 text-lg font-semibold text-sidebar-primary group-data-[collapsible=icon]:hidden"
         >
           <Logo className="size-6 shrink-0" />
-          <h1>ปันผล</h1>
+          <h1 className="font-body">ปันผล</h1>
         </Link>
          <Link
           href="/dashboard"
-          className="hidden items-center justify-center gap-2 rounded-lg bg-sidebar-primary p-2 font-headline text-lg font-semibold text-sidebar-primary-foreground group-data-[collapsible=icon]:flex"
+          className="hidden items-center justify-center gap-2 rounded-lg bg-sidebar-primary p-2 text-lg font-semibold text-sidebar-primary-foreground group-data-[collapsible=icon]:flex"
         >
           <Logo className="size-6 shrink-0" />
         </Link>
