@@ -40,10 +40,10 @@ export default function HomePage() {
             <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
               <div className="space-y-6">
                 <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
-                  เข้าใจธุรกิจ, เห็นอนาคต, ลงทุนอย่างสบายใจ
+                  หยุดเดา... แล้วเริ่ม 'เพาะ' อย่างถูกวิธี เปลี่ยนข้อมูลมหาศาล เป็นโอกาสที่จับต้องได้
                 </h1>
                 <p className="max-w-2xl text-lg text-slate-600">
-                  Financial Literacy ไม่ใช่เรื่องของการดูกราฟ แต่คือการเข้าใจ 'คุณค่า' ที่แท้จริงของกิจการ "เพาะหุ้น" คือเพื่อนคู่คิดที่ช่วยคุณวิเคราะห์ปัจจัยพื้นฐาน...ง่ายกว่าที่เคย
+                  ราคาหุ้นอาจมีขึ้นมีลง แต่ 'คุณภาพกิจการ' คือเข็มทิศที่แท้จริง เราออกแบบ "เพาะหุ้น" มาเพื่อนักลงทุนรายย่อยที่ต้องการข้ามผ่านความซับซ้อนของงบการเงิน ด้วยระบบ Decision Support ที่ช่วยสรุปความแข็งแกร่งของธุรกิจให้คุณเห็นในทันที ลงทุนอย่างมีหลักการ สบายใจในทุกสภาวะตลาด
                 </p>
                 <Button size="lg" className="h-14 rounded-xl px-8 text-lg bg-emerald-700 hover:bg-emerald-800" asChild>
                   <Link href="/dashboard">สำรวจหุ้นและเริ่มวิเคราะห์</Link>
