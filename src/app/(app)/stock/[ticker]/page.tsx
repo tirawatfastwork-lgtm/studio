@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -15,6 +16,7 @@ import { ValuationTab } from '@/components/app/stock/valuation-tab';
 import { NewsFeed } from '@/components/app/stock/news-feed';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
+import { AddToWatchlistButton } from '@/components/stock/add-to-watchlist-button';
 
 export default function StockDetailPage() {
   const params = useParams();
@@ -59,6 +61,10 @@ export default function StockDetailPage() {
       />
       <main className="p-4 md:p-6 lg:p-8">
         <div className="mx-auto max-w-7xl">
+          <div className='mb-6'>
+             <AddToWatchlistButton ticker={stock.ticker} />
+          </div>
+
           <PohHoonScore score={score as number} />
 
           <Tabs defaultValue="overview" className="mt-6">

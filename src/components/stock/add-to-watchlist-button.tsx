@@ -6,10 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Star, Check, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toaster';
 import { cn } from '@/lib/utils';
-import { useAuth, useFirestore, useUser } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 export function AddToWatchlistButton({ ticker }: { ticker: string }) {
   const { user, isUserLoading } = useUser();
@@ -21,17 +19,17 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
 
   const watchlistRef = useMemo(() => {
     if (!firestore || !user?.uid || !ticker) return null;
-    return doc(firestore, 'users', user.uid, 'watchlist', ticker.toUpperCase());
+    // Use the ticker as the document ID for easy lookup
+    return doc(firestore, 'users', user.uid, 'watchlists', ticker.toUpperCase());
   }, [firestore, user?.uid, ticker]);
 
   useEffect(() => {
-    if (isUserLoading) return;
-
-    if (!user || !watchlistRef) {
+    if (isUserLoading || !user || !watchlistRef) {
       setIsLoading(false);
       return;
     }
     
+    setIsLoading(true);
     const unsubscribe = onSnapshot(watchlistRef, (doc) => {
       setIsAdded(doc.exists());
       setIsLoading(false);
@@ -70,7 +68,9 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
         });
       } else {
         await setDoc(watchlistRef, {
-            ticker: ticker.toUpperCase(),
+            userId: user.uid,
+            stockTickers: [ticker.toUpperCase()], // The schema expects an array
+            name: ticker.toUpperCase(), // Use ticker as the name for this simple implementation
             addedAt: serverTimestamp()
         });
         toast({
@@ -80,19 +80,13 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
       }
     } catch (error: any) {
       console.error("Error updating watchlist:", error);
-      
-      const permissionError = new FirestorePermissionError({
-        path: watchlistRef.path,
-        operation: isAdded ? 'delete' : 'create',
-        requestResourceData: isAdded ? undefined : { ticker: ticker.toUpperCase() }
-      });
-      errorEmitter.emit('permission-error', permissionError);
-
       toast({
         variant: 'destructive',
         title: 'เกิดข้อผิดพลาด',
         description: error.message || 'ไม่สามารถอัปเดตรายการติดตามได้',
       });
+    } finally {
+        // Let the onSnapshot listener handle the final loading state
     }
   };
 
@@ -103,7 +97,7 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
        <Button 
           disabled
           variant="outline" 
-          className="h-12 text-lg w-full bg-slate-800 border-slate-700 hover:bg-slate-700 hover:text-slate-50"
+          className="h-12 text-lg w-full rounded-xl"
         >
           <Star className="mr-2 h-5 w-5" />
           เข้าสู่ระบบเพื่อติดตาม
@@ -115,17 +109,16 @@ export function AddToWatchlistButton({ ticker }: { ticker: string }) {
     <Button 
       onClick={handleClick} 
       disabled={isLoading || isUserLoading}
-      variant={isAdded ? "secondary" : "outline"} 
-      className="h-12 text-lg w-full bg-slate-800 border-slate-700 hover:bg-slate-700 hover:text-slate-50 data-[state=secondary]:bg-sky-500/10 data-[state=secondary]:text-sky-400"
+      variant={isAdded ? "secondary" : "default"} 
+      className={cn("h-12 text-lg w-full rounded-xl",
+         isAdded ? "bg-sky-100 text-sky-800 hover:bg-sky-200" : "bg-emerald-600 hover:bg-emerald-700"
+      )}
     >
       <Icon className={cn(
           "mr-2 h-5 w-5", 
-          isLoading && "animate-spin",
-          isAdded && !isLoading && "text-sky-400"
+          isLoading && "animate-spin"
       )} />
       {isLoading ? 'กำลังโหลด...' : isAdded ? 'อยู่ในรายการติดตาม' : 'เพิ่มในรายการติดตาม'}
     </Button>
   );
 }
-
-    

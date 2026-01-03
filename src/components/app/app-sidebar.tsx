@@ -11,7 +11,6 @@ import { UserNav } from '@/components/app/user-nav';
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'แดชบอร์ด' },
   { href: '/portfolio', icon: Wallet, label: 'พอร์ตโฟลิโอ' },
-  { href: '/market', icon: Store, label: 'ภาพรวมตลาด' },
   { href: '/watchlist', icon: List, label: 'หุ้นที่ติดตาม' },
 ];
 

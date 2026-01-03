@@ -1,3 +1,4 @@
+
 export type Stock = {
   id?: string;
   ticker: string;
@@ -26,6 +27,31 @@ export type StockData = {
       [period: string]: number;
     };
   };
+  incomestatement_quarterly?: {
+    [key: string]: {
+      [period: string]: number;
+    };
+  };
+  balancesheet_annual?: {
+    [key: string]: {
+      [period: string]: number;
+    };
+  };
+  balancesheet_quarterly?: {
+    [key: string]: {
+      [period: string]: number;
+    };
+  };
+  cashflow_annual?: {
+    [key: string]: {
+      [period: string]: number;
+    };
+  };
+  cashflow_quarterly?: {
+    [key: string]: {
+      [period: string]: number;
+    };
+  };
   dividends?: {
     [key: string]: {
       [period: string]: number | string;
@@ -39,8 +65,10 @@ export type StockData = {
 };
 
 export type WatchlistItem = {
-  id: string;
-  ticker: string;
+  id: string; // Ticker symbol
+  name: string;
+  userId: string;
+  stockTickers: string[];
   addedAt: any;
 };
 
