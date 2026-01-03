@@ -4,24 +4,20 @@ import type { StockData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
-type FinancialsTabProps = {
-  stockData: StockData;
-};
 
-const parseAndSortQuarterlyData = (quarterlyRevenue: { [key: string]: string | number } | undefined) => {
-    if (!quarterlyRevenue) return [];
+const parseAndSortData = (data: { [key: string]: string | number } | undefined) => {
+    if (!data) return [];
 
-    const dataPoints = Object.entries(quarterlyRevenue).map(([key, value]) => {
-        // Step A: Clean value
+    const dataPoints = Object.entries(data).map(([key, value]) => {
         const numericValue = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
-
-        // Step B: Parse key to Date
-        const [monthStr, yearStr] = key.split(" '");
-        const year = parseInt(`20${yearStr}`, 10);
-        const date = new Date(`${monthStr} 1, ${year}`);
+        
+        // Assume key format is "MMM 'YY" or similar year format
+        const yearPart = key.split("'")[1];
+        const date = new Date(`Jan 1, 20${yearPart || new Date().getFullYear()}`); // Simple date for sorting
 
         return {
             date,
@@ -33,7 +29,6 @@ const parseAndSortQuarterlyData = (quarterlyRevenue: { [key: string]: string | n
     // Sort chronologically (oldest to newest)
     dataPoints.sort((a, b) => a.date.getTime() - b.date.getTime());
 
-    // Step C: Format for chart (just select the needed properties)
     return dataPoints.map(dp => ({
         label: dp.label,
         revenue: dp.value,
@@ -42,10 +37,14 @@ const parseAndSortQuarterlyData = (quarterlyRevenue: { [key: string]: string | n
 
 
 export function FinancialsTab({ stockData }: FinancialsTabProps) {
+  const [period, setPeriod] = useState<'quarterly' | 'annual'>('quarterly');
+
   const chartData = useMemo(() => {
-    const quarterlyRevenueData = stockData.incomestatement_quarterly?.['Total Revenues'];
-    return parseAndSortQuarterlyData(quarterlyRevenueData);
-  }, [stockData]);
+    const dataSource = period === 'quarterly'
+      ? stockData.incomestatement_quarterly?.['Total Revenues']
+      : stockData.incomestatement_annual?.['Total Revenues'];
+    return parseAndSortData(dataSource);
+  }, [stockData, period]);
 
   const chartConfig = {
     revenue: {
@@ -54,14 +53,25 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
     },
   };
 
+  const cardTitle = period === 'quarterly' ? 'รายได้รวม (รายไตรมาส)' : 'รายได้รวม (รายปี)';
+  const cardDescription = period === 'quarterly'
+      ? 'แสดงแนวโน้มรายได้ในแต่ละไตรมาสเพื่อดูการเติบโตของบริษัท'
+      : 'แสดงแนวโน้มรายได้ในแต่ละปีเพื่อดูภาพรวมการเติบโตในระยะยาว';
+
   return (
     <Card className="rounded-2xl shadow-sm">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="text-emerald-700"/>
-            รายได้รวม (รายไตรมาส)
-        </CardTitle>
-        <CardDescription>แสดงแนวโน้มรายได้ในแต่ละไตรมาสเพื่อดูการเติบโตของบริษัท</CardDescription>
+      <CardHeader className="flex-row items-start justify-between">
+        <div>
+            <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="text-emerald-700"/>
+                {cardTitle}
+            </CardTitle>
+            <CardDescription>{cardDescription}</CardDescription>
+        </div>
+         <ToggleGroup type="single" value={period} onValueChange={(value) => {if(value) setPeriod(value as 'quarterly' | 'annual')}} className="rounded-lg border p-1">
+            <ToggleGroupItem value="quarterly" aria-label="Toggle quarterly">รายไตรมาส</ToggleGroupItem>
+            <ToggleGroupItem value="annual" aria-label="Toggle annual">รายปี</ToggleGroupItem>
+        </ToggleGroup>
       </CardHeader>
       <CardContent>
         <div className="h-[400px]">
