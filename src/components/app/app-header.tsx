@@ -39,22 +39,20 @@ export function AppHeader({ title, ticker, price }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-40 flex h-20 items-center gap-4 border-b bg-slate-50/80 px-4 backdrop-blur-sm sm:px-6 md:px-8">
       <div className="flex-1">
-        {ticker && title ? (
-             <div className="flex items-baseline gap-3">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{title}</h1>
-                <p className="text-slate-500 truncate">{ticker}</p>
-             </div>
-        ) : (
-             <h1 className="text-xl font-semibold md:text-2xl text-slate-800">{title}</h1>
+        {title && (
+            <h1 className="text-xl font-semibold md:text-2xl text-slate-800">{title}</h1>
         )}
       </div>
 
       <div className="flex items-center gap-4">
         {ticker && (
             <div className="text-right">
-                <p className="text-2xl md:text-3xl font-bold text-slate-800">
-                    {price !== undefined ? `$${price.toFixed(2)}` : <span className="text-slate-400">N/A</span>}
-                </p>
+                <div className="flex items-baseline gap-2 justify-end">
+                    <p className="text-2xl md:text-3xl font-bold text-slate-800">
+                        {price !== undefined ? `$${price.toFixed(2)}` : <span className="text-slate-400">N/A</span>}
+                    </p>
+                    <p className="text-slate-500 font-mono">{ticker}</p>
+                </div>
                  <Badge variant={isPositive ? 'default' : 'destructive'} className={cn(
                      "mt-1",
                      isPositive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
