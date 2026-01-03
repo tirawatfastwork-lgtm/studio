@@ -20,9 +20,9 @@ export function ValuationTab({ stockData }: ValuationTabProps) {
   
   const pe = getNumber(valuation?.['P/E']?.['LTM']);
   const ps = getNumber(valuation?.['P/S']?.['LTM']);
-  const evSales = getNumber(valuation?.['EV / Sales']?.['LTM']);
-  const evEbitda = getNumber(valuation?.['EV / EBITDA']?.['LTM']);
-  const fcfYield = getNumber(valuation?.['Free Cash Flow Yield']?.['LTM']) * 100;
+  const evSales = getNumber(valuation?.['EV/Sales']?.['LTM']);
+  const evEbitda = getNumber(valuation?.['EV/EBITDA']?.['LTM']);
+  const fcfYield = getNumber(valuation?.['FCF Yield']?.['LTM']) * 100;
   
   const valuationMetrics = [
     { label: 'P/E Ratio', value: pe, unit: 'x' },
