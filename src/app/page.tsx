@@ -116,7 +116,7 @@ export default function HomePage() {
             <h2 className="text-center text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">แนะนำหนังสือ</h2>
             <p className="text-center mt-4 text-lg text-slate-600">เพิ่มความรู้การลงทุนด้วยหนังสือคุณภาพ</p>
             <div className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4 lg:gap-8">
-              {affiliateBooks.map(book => (
+              {affiliateBooks.map((book) => (
                 <Card key={book.title} className="group rounded-2xl shadow-sm overflow-hidden">
                   <CardContent className="p-0">
                     <Image src={book.image} alt={book.title} width={300} height={450} className="w-full object-cover transition-transform group-hover:scale-105" />
