@@ -38,7 +38,7 @@ export default function HomePage() {
           <div className="container px-4 md:px-6">
             <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
               <div className="space-y-6">
-                <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl leading-relaxed">
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl leading-loose">
                   หยุดเดา... แล้วเริ่ม 'เพาะ' อย่างถูกวิธี เปลี่ยนข้อมูลมหาศาล เป็นโอกาสที่จับต้องได้
                 </h1>
                 <p className="max-w-2xl text-lg text-slate-600">
