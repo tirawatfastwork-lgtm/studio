@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -50,7 +49,7 @@ const WatchlistItemRow = ({ ticker, isEditing, onRemove }: { ticker: string; isE
       <TableCell>{stock.companyName}</TableCell>
       <TableCell className="text-right">${price.toFixed(2)}</TableCell>
       <TableCell className="text-right">
-        <span className={cn(changePercent >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+        <span className={cn(changePercent >= 0 ? 'text-primary' : 'text-rose-400')}>
           {changePercent >= 0 ? '+' : ''}{changePercent.toFixed(2)}%
         </span>
       </TableCell>

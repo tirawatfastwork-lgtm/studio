@@ -18,7 +18,7 @@ body {
     --popover: 222 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217 91% 60%; /* Bright Blue for accents */
+    --primary: 142 71% 45%; /* Emerald Green for accents */
     --primary-foreground: 210 40% 98%;
 
     --secondary: 217 33% 17%; /* Muted blue for secondary elements */
@@ -35,7 +35,7 @@ body {
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 217 91% 60%;
+    --ring: 142 71% 45%; /* Emerald Green ring */
 
     --radius: 0.75rem; /* rounded-xl */
 
@@ -49,7 +49,7 @@ body {
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-ring: 142 71% 45%;
   }
 
   .dark {
@@ -62,7 +62,7 @@ body {
     --popover: 222 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217 91% 60%;
+    --primary: 142 71% 45%;
     --primary-foreground: 210 40% 98%;
 
     --secondary: 217 33% 17%;
@@ -79,7 +79,7 @@ body {
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 217 91% 60%;
+    --ring: 142 71% 45%;
   }
 }
 
@@ -91,5 +91,3 @@ body {
     @apply bg-background text-foreground;
   }
 }
-
-    

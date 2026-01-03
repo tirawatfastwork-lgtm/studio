@@ -37,8 +37,8 @@ const HeaderSummary = ({ ticker, yieldPct, dpsLTM }: { ticker: string, yieldPct:
                 <h1 className="text-4xl md:text-5xl font-bold font-headline text-slate-50">{ticker}</h1>
             </div>
             <div className="text-right">
-                <p className="text-lg text-emerald-400">Current Yield</p>
-                <p className="text-5xl md:text-6xl font-black text-emerald-300">{yieldPct.toFixed(2)}%</p>
+                <p className="text-lg text-primary">Current Yield</p>
+                <p className="text-5xl md:text-6xl font-black text-primary">{yieldPct.toFixed(2)}%</p>
                 <p className="text-sm text-slate-500 mt-1">LTM Dividend: ${dpsLTM.toFixed(2)}/share</p>
             </div>
         </div>
@@ -62,17 +62,17 @@ const DividendGrowthTracker = ({ dpsData }: { dpsData: { [key: string]: number |
         <Card className="rounded-xl border-slate-800 bg-slate-900/50">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl text-slate-200">
-                    <Activity className="h-5 w-5 text-emerald-400" />
+                    <Activity className="h-5 w-5 text-primary" />
                     Dividend Growth Tracker
                 </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-6 pt-2">
                 <div className="text-center">
-                    <p className="text-4xl font-bold text-emerald-400">{y3_cagr.toFixed(2)}%</p>
+                    <p className="text-4xl font-bold text-primary">{y3_cagr.toFixed(2)}%</p>
                     <p className="text-sm text-slate-400">3-Year Growth (CAGR)</p>
                 </div>
                 <div className="text-center">
-                    <p className="text-4xl font-bold text-emerald-400">{y5_cagr.toFixed(2)}%</p>
+                    <p className="text-4xl font-bold text-primary">{y5_cagr.toFixed(2)}%</p>
                     <p className="text-sm text-slate-400">5-Year Growth (CAGR)</p>
                 </div>
             </CardContent>
@@ -83,7 +83,7 @@ const DividendGrowthTracker = ({ dpsData }: { dpsData: { [key: string]: number |
 const DividendSafetyBar = ({ payoutRatio }: { payoutRatio: number }) => {
     const getStatus = (ratio: number) => {
         if (ratio <= 0) return { color: 'bg-slate-700', label: 'N/A', textColor: 'text-slate-400' };
-        if (ratio < 60) return { color: 'bg-emerald-500', label: 'Healthy', textColor: 'text-emerald-400' };
+        if (ratio < 60) return { color: 'bg-primary', label: 'Healthy', textColor: 'text-primary' };
         if (ratio <= 80) return { color: 'bg-yellow-500', label: 'Watchful', textColor: 'text-yellow-400' };
         return { color: 'bg-red-500', label: 'High Risk', textColor: 'text-red-400' };
     };
@@ -124,7 +124,7 @@ const DividendSafetyBar = ({ payoutRatio }: { payoutRatio: number }) => {
 const YieldTheoryValuation = ({ currentYield, avg5yYield }: { currentYield: number, avg5yYield: number }) => {
     const isUndervalued = currentYield > avg5yYield;
     const valuationText = isUndervalued ? 'Undervalued' : 'Overvalued';
-    const textColor = isUndervalued ? 'text-emerald-400' : 'text-amber-400';
+    const textColor = isUndervalued ? 'text-primary' : 'text-amber-400';
     
     return (
         <Card className="rounded-xl border-slate-800 bg-slate-900/50">
