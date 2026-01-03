@@ -10,9 +10,9 @@ import { AppHeader } from '@/components/app/app-header';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toaster';
-import { useFirestore, useMemoFirebase } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
-import type { Stock as StockType, StockData } from '@/lib/types';
+import type { StockData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -55,21 +55,21 @@ export default function PortfolioPage() {
 
   const fetchStockData = useCallback(async (stock: PortfolioStock): Promise<EnrichedStock> => {
     try {
-      // 1. Fetch live price
+      // 1. Fetch live price from Finnhub API via our route
       const priceRes = await fetch(`/api/stock-price?ticker=${stock.ticker}`);
       const priceData = await priceRes.json();
       if (priceRes.status !== 200) throw new Error(priceData.error || 'Failed to fetch price');
 
-      // 2. Fetch fundamental data from Firestore
+      // 2. Fetch fundamental data (P/E, Yield) from Firestore
       let pe = null;
       let divYield = null;
       if (firestore) {
         const stockRef = doc(firestore, 'stocks', stock.ticker.toUpperCase());
         const stockSnap = await getDoc(stockRef);
         if (stockSnap.exists()) {
-          const stockData = stockSnap.data()?.data as StockData;
-          pe = (stockData.valuation?.['P/E']?.['LTM'] as number) ?? null;
-          divYield = (stockData.dividends?.['Dividend Yield']?.['LTM'] as number) * 100 ?? null;
+          const data = stockSnap.data()?.data as StockData;
+          pe = (data.valuation?.['P/E']?.['LTM'] as number) ?? null;
+          divYield = (data.dividends?.['Dividend Yield']?.['LTM'] as number) * 100 ?? null;
         }
       }
 
@@ -204,9 +204,9 @@ export default function PortfolioPage() {
                             return (
                                 <TableRow key={stock.id}>
                                     <TableCell className="font-medium">{stock.ticker}</TableCell>
-                                    <TableCell>${stock.avgPrice.toFixed(2)}</TableCell>
+                                    <TableCell>{stock.avgPrice.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</TableCell>
                                     <TableCell>
-                                        {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : `$${stock.currentPrice.toFixed(2)}`}
+                                        {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : stock.currentPrice.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
                                     </TableCell>
                                     <TableCell className={cn(profitPercent >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
                                         {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : `${profitPercent.toFixed(2)}%`}
@@ -235,12 +235,12 @@ export default function PortfolioPage() {
                     <CardFooter className="bg-slate-50 rounded-b-2xl p-4 flex justify-around">
                         <div>
                             <p className="text-sm text-slate-500">มูลค่าพอร์ตปัจจุบัน</p>
-                            <p className="text-xl font-bold">${totalMarketValue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                            <p className="text-xl font-bold">{totalMarketValue.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
                         </div>
                          <div>
                             <p className="text-sm text-slate-500">กำไร/ขาดทุนรวม</p>
                             <p className={cn("text-xl font-bold", totalProfitLoss >=0 ? 'text-emerald-600' : 'text-rose-600')}>
-                                {totalProfitLoss.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ({totalProfitLossPercent.toFixed(2)}%)
+                                {totalProfitLoss.toLocaleString('en-US', { style: 'currency', currency: 'USD' })} ({totalProfitLossPercent.toFixed(2)}%)
                             </p>
                         </div>
                     </CardFooter>
