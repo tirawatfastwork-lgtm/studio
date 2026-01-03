@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 // NOTE: Replace this placeholder with your actual Finnhub API key.
 // It's recommended to use environment variables for this in a real application.
-const API_KEY = 'PLACEHOLDER_FOR_MY_KEY';
+const API_KEY = 'd06vm9hr01qg26sahhngd06vm9hr01qg26sahho0';
 const FINNHUB_API_URL = 'https://finnhub.io/api/v1/quote';
 
 export async function GET(request: NextRequest) {

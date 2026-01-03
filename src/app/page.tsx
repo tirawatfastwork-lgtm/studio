@@ -36,7 +36,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
         <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
           <Logo className="size-6 shrink-0 text-primary" />
-          <h1 className="font-body">ปันผล</h1>
+          <h1 className="font-body">เพาะหุ้น</h1>
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="ghost" asChild>
@@ -59,7 +59,7 @@ export default function HomePage() {
                     สร้างกระแสเงินสด ด้วยหุ้นปันผลคุณภาพ
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    "ปันผล" คือเครื่องมือวิเคราะห์หุ้นปันผลที่ออกแบบมาเพื่อนักลงทุนไทย ช่วยให้คุณค้นหาและประเมินหุ้นปันผลแกร่งได้อย่างมั่นใจ
+                    "เพาะหุ้น" คือเครื่องมือวิเคราะห์หุ้นปันผลที่ออกแบบมาเพื่อนักลงทุนไทย ช่วยให้คุณค้นหาและประเมินหุ้นปันผลแกร่งได้อย่างมั่นใจ
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -123,7 +123,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="flex items-center justify-center p-6 md:px-8 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 ปันผล. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 เพาะหุ้น. All rights reserved.</p>
       </footer>
     </div>
   );

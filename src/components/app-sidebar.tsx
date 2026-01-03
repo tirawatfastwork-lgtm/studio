@@ -38,7 +38,7 @@ export function AppSidebar() {
           className="flex items-center justify-center gap-2 rounded-lg p-2 text-lg font-semibold text-sidebar-primary group-data-[collapsible=icon]:hidden"
         >
           <Logo className="size-6 shrink-0" />
-          <h1 className="font-body">ปันผล</h1>
+          <h1 className="font-body">เพาะหุ้น</h1>
         </Link>
          <Link
           href="/dashboard"

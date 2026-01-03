@@ -4,8 +4,8 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'ปันผล - แพลตฟอร์มวิเคราะห์หุ้นปันผล',
-  description: 'แพลตฟอร์มวิเคราะห์หุ้น US สำหรับนักลงทุนสายปันผล',
+  title: 'เพาะหุ้น - แพลตฟอร์มวิเคราะห์หุ้นพื้นฐาน',
+  description: 'แพลตฟอร์มบ่มเพาะนักลงทุนสายปัจจัยพื้นฐาน',
 };
 
 export default function RootLayout({
