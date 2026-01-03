@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -36,6 +37,8 @@ type ColumnVisibility = {
   yield: boolean;
 };
 
+const PORTFOLIO_STORAGE_KEY = 'pohhoon-user-portfolio';
+
 export default function PortfolioPage() {
   const [portfolio, setPortfolio] = useState<PortfolioStock[]>([]);
   const [enrichedPortfolio, setEnrichedPortfolio] = useState<EnrichedStock[]>([]);
@@ -52,6 +55,28 @@ export default function PortfolioPage() {
     pe: true,
     yield: true,
   });
+  
+  // Load portfolio from localStorage on initial render
+  useEffect(() => {
+    try {
+      const savedPortfolio = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+      if (savedPortfolio) {
+        setPortfolio(JSON.parse(savedPortfolio));
+      }
+    } catch (error) {
+      console.error("Failed to load portfolio from localStorage", error);
+    }
+  }, []);
+
+  // Save portfolio to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(portfolio));
+    } catch (error) {
+      console.error("Failed to save portfolio to localStorage", error);
+    }
+  }, [portfolio]);
+
 
   const fetchStockData = useCallback(async (stock: PortfolioStock): Promise<EnrichedStock> => {
     try {
@@ -285,3 +310,5 @@ export default function PortfolioPage() {
     </div>
   );
 }
+
+    
