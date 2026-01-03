@@ -1,4 +1,3 @@
-
 export type Stock = {
   id?: string;
   ticker: string;
@@ -38,6 +37,11 @@ export type StockData = {
       [period: string]: number;
     };
   };
+  dividends?: {
+    [key: string]: {
+      [period: string]: number | string;
+    };
+  };
 };
 
 export type WatchlistItem = {
@@ -62,5 +66,3 @@ export type NewsArticle = {
   overall_sentiment_label: string;
   ticker_sentiment: { ticker: string; sentiment_label: string }[];
 };
-
-    

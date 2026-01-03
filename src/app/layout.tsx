@@ -4,8 +4,8 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'AlphaKit.ai',
-  description: 'แพลตฟอร์มวิเคราะห์หุ้น US สำหรับนักลงทุนสายพื้นฐาน',
+  title: 'ปันผล - แพลตฟอร์มวิเคราะห์หุ้นปันผล',
+  description: 'แพลตฟอร์มวิเคราะห์หุ้น US สำหรับนักลงทุนสายปันผล',
 };
 
 export default function RootLayout({

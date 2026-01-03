@@ -37,7 +37,7 @@ export function AppSidebar() {
           className="flex items-center justify-center gap-2 rounded-lg p-2 font-headline text-lg font-semibold text-sidebar-primary group-data-[collapsible=icon]:hidden"
         >
           <Logo className="size-6 shrink-0" />
-          <h1>AlphaKit.ai</h1>
+          <h1>ปันผล</h1>
         </Link>
          <Link
           href="/dashboard"

@@ -7,12 +7,16 @@ import { Logo } from '@/components/logo';
 
 const keyMetrics = [
   {
-    metric: 'P/E Ratio (Price-to-Earnings)',
-    description: 'บอกว่าเราจ่ายเงินซื้อหุ้นกี่บาทสำหรับทุกๆ 1 บาทของกำไรบริษัท P/E ต่ำอาจหมายถึงหุ้นราคาถูก',
+    metric: 'Dividend Yield (อัตราผลตอบแทนปันผล)',
+    description: 'บอกว่าเงินปันผลที่ได้รับคิดเป็นกี่เปอร์เซ็นต์ของราคาหุ้น เป็นจุดเริ่มต้นที่ดีในการหาหุ้นปันผล',
   },
   {
-    metric: 'P/BV Ratio (Price-to-Book Value)',
-    description: 'เทียบราคาหุ้นกับมูลค่าทางบัญชีของบริษัท เหมาะกับการประเมินหุ้นในกลุ่มอุตสาหกรรมหนักหรือธนาคาร',
+    metric: 'Payout Ratio (อัตราการจ่ายปันผล)',
+    description: 'สัดส่วนเงินปันผลที่จ่ายเทียบกับกำไรของบริษัท ถ้าต่ำแปลว่ามั่นคง ถ้าสูงไปอาจเสี่ยง',
+  },
+  {
+    metric: 'Dividend Growth (การเติบโตของปันผล)',
+    description: 'บริษัทที่เพิ่มเงินปันผลได้อย่างสม่ำเสมอสะท้อนถึงธุรกิจที่แข็งแกร่งและเติบโต',
   },
   {
     metric: 'D/E Ratio (Debt-to-Equity)',
@@ -21,10 +25,6 @@ const keyMetrics = [
   {
     metric: 'ROE (Return on Equity)',
     description: 'ผลตอบแทนต่อส่วนของผู้ถือหุ้น บอกความสามารถในการทำกำไรของบริษัท ROE สูงและสม่ำเสมอหมายถึงบริษัทแข็งแกร่ง',
-  },
-  {
-    metric: 'EPS Growth (Earnings Per Share Growth)',
-    description: 'การเติบโตของกำไรต่อหุ้น เป็นสัญญาณสำคัญที่บอกว่าบริษัทกำลังเติบโตและมีแนวโน้มที่ดีในอนาคต',
   },
 ];
 
@@ -35,7 +35,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
         <Link href="/" className="flex items-center gap-2 font-headline text-lg font-semibold">
           <Logo className="size-6 shrink-0 text-primary" />
-          <h1>AlphaKit.ai</h1>
+          <h1>ปันผล</h1>
         </Link>
         <div className="flex items-center gap-2">
           <Button variant="ghost" asChild>
@@ -55,10 +55,10 @@ export default function HomePage() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="font-body text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                    ปลดล็อกศักยภาพการลงทุน ด้วยข้อมูลเชิงลึก
+                    สร้างกระแสเงินสด ด้วยหุ้นปันผลคุณภาพ
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    AlphaKit.ai คือแพลตฟอร์มวิเคราะห์หุ้น US สำหรับนักลงทุนสายพื้นฐาน ที่จะช่วยให้คุณตัดสินใจลงทุนอย่างมั่นใจ
+                    "ปันผล" คือเครื่องมือวิเคราะห์หุ้นปันผลที่ออกแบบมาเพื่อนักลงทุนไทย ช่วยให้คุณค้นหาและประเมินหุ้นปันผลแกร่งได้อย่างมั่นใจ
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -68,11 +68,11 @@ export default function HomePage() {
                 </div>
               </div>
               <Image
-                src="https://picsum.photos/seed/invest-chart/650/550"
+                src="https://picsum.photos/seed/dividend-growth/650/550"
                 width="650"
                 height="550"
-                alt="Infographic about investing"
-                data-ai-hint="investment infographic"
+                alt="Dividend income chart"
+                data-ai-hint="dividend growth chart"
                 className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
               />
             </div>
@@ -86,21 +86,21 @@ export default function HomePage() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">
-                    สำหรับนักลงทุนมือใหม่
+                    ลงทุนอย่างเข้าใจ
                   </div>
                   <h2 className="font-body text-3xl font-bold tracking-tighter sm:text-4xl">
-                    ทำไมต้องวิเคราะห์พื้นฐานหุ้น?
+                    ทำไมต้องลงทุนในหุ้นปันผล?
                   </h2>
                   <p className="max-w-[600px] text-muted-foreground">
-                    การลงทุนไม่ใช่การเสี่ยงโชค แต่คือการเป็นเจ้าของกิจการ การวิเคราะห์ปัจจัยพื้นฐานเปรียบเสมือนการตรวจสุขภาพของบริษัท ช่วยให้เราเข้าใจธุรกิจ, ความสามารถในการแข่งขัน, และศักยภาพการเติบโต เพื่อลงทุนในบริษัทที่ดีในราคาที่เหมาะสม
+                    การลงทุนในหุ้นปันผลไม่ใช่แค่การรอรับเงิน แต่คือการเป็นเจ้าของกิจการที่แข็งแกร่งและแบ่งปันผลกำไรให้คุณอย่างสม่ำเสมอ เป็นการสร้าง Passive Income และความมั่งคั่งในระยะยาว
                   </p>
                 </div>
               </div>
               <Card>
                 <CardHeader>
-                  <CardTitle>Key Metrics ที่ต้องรู้</CardTitle>
+                  <CardTitle>Key Metrics สำหรับนักลงทุนสายปันผล</CardTitle>
                   <CardDescription>
-                    ตัวชี้วัดสำคัญที่ช่วยให้คุณประเมินสุขภาพทางการเงินของบริษัท
+                    ตัวชี้วัดสำคัญที่ช่วยให้คุณประเมินคุณภาพของหุ้นปันผล
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4">
@@ -122,7 +122,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="flex items-center justify-center p-6 md:px-8 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 AlphaKit.ai. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 ปันผล. All rights reserved.</p>
       </footer>
     </div>
   );
