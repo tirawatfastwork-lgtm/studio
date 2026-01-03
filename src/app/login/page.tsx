@@ -89,11 +89,10 @@ export default function LoginPage() {
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4 font-body">
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
-          <div className="mb-4 flex justify-center">
-            <Link href="/">
-              <Logo className="h-12" />
-            </Link>
-          </div>
+          <Link href="/" className="mb-4 flex items-center justify-center gap-3">
+            <Logo className="h-12" />
+            <span className="text-2xl font-bold text-slate-800">เพาะหุ้น</span>
+          </Link>
           <CardTitle className="text-2xl font-body">เข้าสู่ระบบ</CardTitle>
           <CardDescription>
             กรอกอีเมลและรหัสผ่านของคุณเพื่อเข้าถึงแดชบอร์ด

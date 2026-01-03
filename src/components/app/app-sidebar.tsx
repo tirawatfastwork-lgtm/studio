@@ -27,6 +27,7 @@ export function AppSidebar() {
         <div className="flex h-20 items-center justify-center border-b px-6">
             <Link href="/" className="flex items-center gap-3">
                 <Logo className="h-10" />
+                <span className="text-xl font-bold text-slate-800">เพาะหุ้น</span>
             </Link>
         </div>
 
