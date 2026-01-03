@@ -67,7 +67,7 @@ export default function PortfolioPage() {
         const stockRef = doc(firestore, 'stocks', stock.ticker.toUpperCase());
         const stockSnap = await getDoc(stockRef);
         if (stockSnap.exists()) {
-          const data = stockSnap.data()?.data as StockData;
+          const data = stockSnap.data() as StockData;
           pe = (data.valuation?.['P/E']?.['LTM'] as number) ?? null;
           divYield = (data.dividends?.['Dividend Yield']?.['LTM'] as number) * 100 ?? null;
         }
