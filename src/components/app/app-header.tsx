@@ -41,8 +41,8 @@ export function AppHeader({ title, ticker, price }: AppHeaderProps) {
       <div className="flex-1">
         {ticker && title ? (
              <div className="flex items-baseline gap-3">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{ticker}</h1>
-                <p className="text-slate-500 truncate">{title}</p>
+                <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{title}</h1>
+                <p className="text-slate-500 truncate">{ticker}</p>
              </div>
         ) : (
              <h1 className="text-xl font-semibold md:text-2xl text-slate-800">{title}</h1>
