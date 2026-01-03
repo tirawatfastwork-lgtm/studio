@@ -77,22 +77,21 @@ export async function getExecutiveAnalysis(input: ExecutiveAnalysisInput): Promi
 }
 
 
-export async function getStockNews(query: string, ticker: string): Promise<{ success: boolean, articles?: NewsArticle[], error?: string }> {
-    const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
+export async function getStockNews(ticker: string): Promise<{ success: boolean, articles?: NewsArticle[], error?: string }> {
+    const apiKey = process.env.NEWS_API_KEY;
     if (!apiKey) {
-      return { success: false, error: 'News API key is not configured.' };
+      return { success: false, error: 'News API key is not configured in .env' };
     }
     try {
-        const response = await fetch(`https://www.alphavantage.co/query?function=NEWS_SENTIMENT&tickers=${ticker}&apikey=${apiKey}`);
+        const response = await fetch(`https://newsapi.org/v2/everything?q=${ticker}&apiKey=${apiKey}`);
         const data = await response.json() as any;
 
-        let apiNote = data['Note'] || data['Information'];
-        if (apiNote) {
-            return { success: false, error: 'ไม่สามารถดึงข้อมูลข่าวได้เนื่องจากข้อจำกัดของ API' };
+        if (data.status === 'error') {
+            return { success: false, error: data.message || 'Could not fetch news.' };
         }
 
-        if(data.feed && Array.isArray(data.feed)) {
-            return { success: true, articles: data.feed.slice(0, 10) };
+        if(data.articles && Array.isArray(data.articles)) {
+            return { success: true, articles: data.articles.slice(0, 10) };
         }
         return { success: true, articles: [] };
     } catch (error) {

@@ -9,74 +9,57 @@ body {
 
 @layer base {
   :root {
-    --background: 222 84% 4.9%; /* Deep Dark Blue/Slate */
-    --foreground: 210 40% 98%; /* Off-white */
+    --background: 220 13% 96%; /* bg-slate-50 */
+    --foreground: 224 71.4% 4.1%;
 
-    --card: 222 84% 6.9%; /* Slightly lighter slate for cards */
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71.4% 4.1%;
 
-    --popover: 222 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 142 71% 45%; /* Emerald Green for accents */
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 217 33% 17%; /* Muted blue for secondary elements */
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%; /* Lighter gray for muted text */
-
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 142 71% 45%; /* Emerald Green ring */
-
-    --radius: 0.75rem; /* rounded-xl */
-
-    --chart-1: 142 71% 45%; /* Emerald 500 */
-    --chart-2: 350 71% 55%; /* Rose 500 */
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71.4% 4.1%;
     
-    --sidebar-background: 222 84% 4.9%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 222 84% 4.9%;
-    --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 142 71% 45%;
+    --primary: 142.1 76.2% 36.3%; /* Forest Green */
+    --primary-foreground: 355.7 100% 97.3%;
+
+    --secondary: 220 13% 91%; /* Soft Gray */
+    --secondary-foreground: 220 14.3% 34.3%;
+
+    --muted: 220 13% 91%;
+    --muted-foreground: 220 8.9% 46.1%;
+
+    --accent: 215.4 16.3% 46.9%;
+    --accent-foreground: 355.7 100% 97.3%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 355.7 100% 97.3%;
+
+    --border: 220 13% 89%;
+    --input: 220 13% 89%;
+    --ring: 142.1 76.2% 36.3%;
+
+    --radius: 0.75rem;
+
+    --chart-1: 142.1 76.2% 36.3%; /* Forest Green */
+    --chart-2: 43.2 95.5% 53.1%; /* Gold/Yellow */
   }
 
   .dark {
     --background: 222 84% 4.9%;
     --foreground: 210 40% 98%;
-
     --card: 222 84% 6.9%;
     --card-foreground: 210 40% 98%;
-
     --popover: 222 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-
     --primary: 142 71% 45%;
     --primary-foreground: 210 40% 98%;
-
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
-
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-
     --accent: 217 33% 17%;
     --accent-foreground: 210 40% 98%;
-
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 217 33% 17%;
     --input: 217 33% 17%;
     --ring: 142 71% 45%;

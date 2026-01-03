@@ -1,129 +1,153 @@
-
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle } from 'lucide-react';
-import { Logo } from '@/components/logo';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Logo } from '@/components/app/logo';
+import { ShoppingCart } from 'lucide-react';
 
-const keyMetrics = [
-  {
-    metric: 'Dividend Yield (อัตราผลตอบแทนปันผล)',
-    description: 'บอกว่าเงินปันผลที่ได้รับคิดเป็นกี่เปอร์เซ็นต์ของราคาหุ้น เป็นจุดเริ่มต้นที่ดีในการหาหุ้นปันผล',
-  },
-  {
-    metric: 'Payout Ratio (อัตราการจ่ายปันผล)',
-    description: 'สัดส่วนเงินปันผลที่จ่ายเทียบกับกำไรของบริษัท ถ้าต่ำแปลว่ามั่นคง ถ้าสูงไปอาจเสี่ยง',
-  },
-  {
-    metric: 'Dividend Growth (การเติบโตของปันผล)',
-    description: 'บริษัทที่เพิ่มเงินปันผลได้อย่างสม่ำเสมอสะท้อนถึงธุรกิจที่แข็งแกร่งและเติบโต',
-  },
-  {
-    metric: 'D/E Ratio (Debt-to-Equity)',
-    description: 'อัตราส่วนหนี้สินต่อส่วนของผู้ถือหุ้น บอกความเสี่ยงทางการเงินของบริษัท D/E สูงอาจหมายถึงความเสี่ยงสูง',
-  },
-  {
-    metric: 'ROE (Return on Equity)',
-    description: 'ผลตอบแทนต่อส่วนของผู้ถือหุ้น บอกความสามารถในการทำกำไรของบริษัท ROE สูงและสม่ำเสมอหมายถึงบริษัทแข็งแกร่ง',
-  },
+const affiliateBooks = [
+  { title: 'The Intelligent Investor', author: 'Benjamin Graham', image: 'https://picsum.photos/seed/book1/300/450', link: '#' },
+  { title: 'One Up On Wall Street', author: 'Peter Lynch', image: 'https://picsum.photos/seed/book2/300/450', link: '#' },
+  { title: 'Common Stocks and Uncommon Profits', author: 'Philip Fisher', image: 'https://picsum.photos/seed/book3/300/450', link: '#' },
+  { title: 'ตีแตก', author: 'ดร. นิเวศน์ เหมวชิรวรากร', image: 'https://picsum.photos/seed/book4/300/450', link: '#' },
 ];
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background font-body">
+    <div className="flex min-h-screen w-full flex-col bg-slate-50 font-body text-slate-800">
       {/* Header */}
-      <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-        <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-          <Logo className="size-6 shrink-0 text-primary" />
-          <h1 className="font-body">เพาะหุ้น</h1>
+      <header className="sticky top-0 z-50 flex h-20 items-center justify-between border-b bg-slate-50/80 px-4 backdrop-blur-sm md:px-8">
+        <Link href="/" className="flex items-center gap-3">
+          <Logo className="size-8 text-emerald-800" />
+          <span className="text-2xl font-semibold text-emerald-800">เพาะหุ้น</span>
         </Link>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" asChild>
-            <Link href="/login">เข้าสู่ระบบ</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/pricing">เริ่มต้นใช้งานฟรี</Link>
-          </Button>
-        </div>
+        <nav className="hidden items-center gap-6 md:flex">
+          <Link href="#features" className="text-slate-600 hover:text-emerald-700">Features</Link>
+          <Link href="#articles" className="text-slate-600 hover:text-emerald-700">Articles</Link>
+          <Link href="#books" className="text-slate-600 hover:text-emerald-700">Books</Link>
+          <Link href="#contact" className="text-slate-600 hover:text-emerald-700">Contact</Link>
+        </nav>
+        <Button size="lg" className="rounded-xl bg-emerald-700 hover:bg-emerald-800" asChild>
+          <Link href="/dashboard">เริ่มต้นใช้งานฟรี</Link>
+        </Button>
       </header>
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="w-full py-12 md:py-24 lg:py-32">
+        <section className="w-full py-20 md:py-32 lg:py-40">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_550px] lg:gap-12 xl:grid-cols-[1fr_650px]">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="font-body text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                    สร้างกระแสเงินสด ด้วยหุ้นปันผลคุณภาพ
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    "เพาะหุ้น" คือเครื่องมือวิเคราะห์หุ้นปันผลที่ออกแบบมาเพื่อนักลงทุนไทย ช่วยให้คุณค้นหาและประเมินหุ้นปันผลแกร่งได้อย่างมั่นใจ
-                  </p>
-                </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="/pricing">ทดลองใช้ฟรี 30 วัน</Link>
-                  </Button>
-                </div>
+            <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+              <div className="space-y-6">
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
+                  เข้าใจธุรกิจ, เห็นอนาคต, ลงทุนอย่างสบายใจ
+                </h1>
+                <p className="max-w-2xl text-lg text-slate-600">
+                  Financial Literacy ไม่ใช่เรื่องของการดูกราฟ แต่คือการเข้าใจ 'คุณค่า' ที่แท้จริงของกิจการ "เพาะหุ้น" คือเพื่อนคู่คิดที่ช่วยคุณวิเคราะห์ปัจจัยพื้นฐาน...ง่ายกว่าที่เคย
+                </p>
+                <Button size="lg" className="h-14 rounded-xl px-8 text-lg bg-emerald-700 hover:bg-emerald-800" asChild>
+                  <Link href="/dashboard">สำรวจหุ้นและเริ่มวิเคราะห์</Link>
+                </Button>
               </div>
-              <Image
-                src="https://picsum.photos/seed/dividend-growth/650/550"
-                width="650"
-                height="550"
-                alt="Dividend income chart"
-                data-ai-hint="dividend growth chart"
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
-              />
+              <div className="flex items-center justify-center">
+                 <Image
+                    src="https://picsum.photos/seed/fintech-hero/600/400"
+                    width="600"
+                    height="400"
+                    alt="Financial Literacy Illustration"
+                    data-ai-hint="financial growth plant"
+                    className="rounded-2xl object-cover shadow-lg"
+                  />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Tutorial Section */}
-        <section id="tutorial" className="w-full bg-muted py-12 md:py-24 lg:py-32">
+        {/* Features Section */}
+        <section id="features" className="w-full bg-white py-20 md:py-24">
           <div className="container px-4 md:px-6">
-            <div className="mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-2 lg:gap-12">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">
-                    ลงทุนอย่างเข้าใจ
-                  </div>
-                  <h2 className="font-body text-3xl font-bold tracking-tighter sm:text-4xl">
-                    ทำไมต้องลงทุนในหุ้นปันผล?
-                  </h2>
-                  <p className="max-w-[600px] text-muted-foreground">
-                    การลงทุนในหุ้นปันผลไม่ใช่แค่การรอรับเงิน แต่คือการเป็นเจ้าของกิจการที่แข็งแกร่งและแบ่งปันผลกำไรให้คุณอย่างสม่ำเสมอ เป็นการสร้าง Passive Income และความมั่งคั่งในระยะยาว
-                  </p>
-                </div>
-              </div>
-              <Card>
+            <div className="mx-auto max-w-4xl text-center">
+              <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                แพลตฟอร์มสนับสนุนการตัดสินใจ (DSS)
+              </h2>
+              <p className="mt-4 text-lg text-slate-600">
+                สำหรับนักลงทุนสายปัจจัยพื้นฐาน
+              </p>
+            </div>
+            <div className="mt-12 grid gap-8 md:grid-cols-3">
+              <Card className="rounded-2xl shadow-sm">
                 <CardHeader>
-                  <CardTitle>Key Metrics สำหรับนักลงทุนสายปันผล</CardTitle>
-                  <CardDescription>
-                    ตัวชี้วัดสำคัญที่ช่วยให้คุณประเมินคุณภาพของหุ้นปันผล
-                  </CardDescription>
+                  <CardTitle>ใช้งานง่าย</CardTitle>
+                  <CardDescription>สรุปข้อมูลงบการเงินที่ซับซ้อนให้เข้าใจง่ายในหน้าเดียว</CardDescription>
                 </CardHeader>
-                <CardContent className="grid gap-4">
-                  {keyMetrics.map((item) => (
-                    <div key={item.metric} className="flex items-start gap-3">
-                      <CheckCircle className="mt-1 size-4 shrink-0 text-primary" />
-                      <div>
-                        <p className="font-semibold">{item.metric}</p>
-                        <p className="text-sm text-muted-foreground">{item.description}</p>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
+              </Card>
+              <Card className="rounded-2xl shadow-sm">
+                <CardHeader>
+                  <CardTitle>ไม่ต้องคำนวณเอง</CardTitle>
+                  <CardDescription>ดูอัตราส่วนทางการเงินที่สำคัญพร้อมใช้งานได้ทันที</CardDescription>
+                </CardHeader>
+              </Card>
+              <Card className="rounded-2xl shadow-sm">
+                <CardHeader>
+                  <CardTitle>ประเมินมูลค่าด้วยตัวคุณเอง</CardTitle>
+                  <CardDescription>ปรับสมมติฐานเพื่อคำนวณมูลค่าที่แท้จริงในมุมมองของคุณ</CardDescription>
+                </CardHeader>
               </Card>
             </div>
           </div>
         </section>
+
+        {/* Articles Section */}
+        <section id="articles" className="w-full bg-slate-50 py-20 md:py-24">
+            <div className="container text-center">
+                 <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">บทความการลงทุน</h2>
+                 <p className="mt-4 text-lg text-slate-600">เร็วๆ นี้... เรากำลังเตรียมบทความคุณภาพเพื่อนักลงทุนทุกคน</p>
+                 <Card className="mt-8 max-w-md mx-auto rounded-2xl bg-white/60">
+                    <CardHeader>
+                        <CardTitle className="text-slate-500">อยู่ในระหว่างจัดทำข้อมูล</CardTitle>
+                    </CardHeader>
+                 </Card>
+            </div>
+        </section>
+
+        {/* Books Section */}
+        <section id="books" className="w-full bg-white py-20 md:py-24">
+          <div className="container">
+            <h2 className="text-center text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">แนะนำหนังสือ</h2>
+            <p className="text-center mt-4 text-lg text-slate-600">เพิ่มความรู้การลงทุนด้วยหนังสือคุณภาพ</p>
+            <div className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4 lg:gap-8">
+              {affiliateBooks.map(book => (
+                <Card key={book.title} className="group rounded-2xl shadow-sm overflow-hidden">
+                  <CardContent className="p-0">
+                    <Image src={book.image} alt={book.title} width={300} height={450} className="w-full object-cover transition-transform group-hover:scale-105" />
+                    <div className="p-4">
+                      <h3 className="font-semibold truncate">{book.title}</h3>
+                      <p className="text-sm text-slate-500">{book.author}</p>
+                      <Button variant="outline" size="sm" className="mt-4 w-full rounded-lg" asChild>
+                        <Link href={book.link} target="_blank">
+                          <ShoppingCart className="mr-2 h-4 w-4" /> ดูรายละเอียด
+                        </Link>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Contact Section */}
+        <section id="contact" className="w-full bg-slate-800 text-slate-100 py-20">
+            <div className="container text-center">
+                <h2 className="text-3xl font-bold">ติดต่อเรา</h2>
+                <p className="mt-4 text-slate-300">มีคำถามหรือข้อเสนอแนะ? อีเมลมาที่: contact@pohhoon.dev</p>
+            </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="flex items-center justify-center p-6 md:px-8 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 เพาะหุ้น. All rights reserved.</p>
+      <footer className="border-t py-6">
+        <div className="container text-center text-slate-500">
+          &copy; 2024 เพาะหุ้น. All Rights Reserved.
+        </div>
       </footer>
     </div>
   );

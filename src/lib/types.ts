@@ -2,17 +2,11 @@ export type Stock = {
   id?: string;
   ticker: string;
   companyName: string;
-  businessSummary: string;
   data: StockData; 
 };
 
 export type StockData = {
   valuation?: {
-    [key: string]: {
-      [period: string]: number | string;
-    };
-  };
-  forward_valuation?: {
     [key: string]: {
       [period: string]: number | string;
     };
@@ -32,14 +26,14 @@ export type StockData = {
       [period: string]: number;
     };
   };
-  kpis?: {
-    [key: string]: {
-      [period: string]: number;
-    };
-  };
   dividends?: {
     [key: string]: {
       [period: string]: number | string;
+    };
+  };
+  kpis?: {
+    [key: string]: {
+      [key: string]: number | string;
     };
   };
 };
@@ -58,11 +52,11 @@ export type StockSearchResult = {
 export type NewsArticle = {
   title: string;
   url: string;
-  time_published: string;
-  summary: string;
-  banner_image: string;
-  source: string;
-  authors: string[];
-  overall_sentiment_label: string;
-  ticker_sentiment: { ticker: string; sentiment_label: string }[];
+  publishedAt?: string;
+  description?: string;
+  source: {
+    id: string | null;
+    name: string;
+  };
+  content?: string;
 };
