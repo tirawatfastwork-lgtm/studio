@@ -4,6 +4,7 @@ import type { StockData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 type ValuationTabProps = {
   stockData: StockData;
@@ -14,25 +15,26 @@ const getNumber = (value: any): number | null => {
 }
 
 export function ValuationTab({ stockData }: ValuationTabProps) {
+  const router = useRouter();
   const valuation = stockData.valuation;
+  
   const pe = getNumber(valuation?.['P/E']?.['LTM']);
   const ps = getNumber(valuation?.['P/S']?.['LTM']);
+  const evSales = getNumber(valuation?.['EV / Sales']?.['LTM']);
   const evEbitda = getNumber(valuation?.['EV / EBITDA']?.['LTM']);
-  
-  // Calculate PEG Ratio
-  const growthRate = getNumber(stockData.kpis?.['EPS Growth (5Y)']?.['LTM']) * 100;
-  const peg = (pe && growthRate && growthRate > 0) ? pe / growthRate : null;
-
-
-  const fcfYield = getNumber(stockData.kpis?.['Free Cash Flow Yield']?.['LTM']) * 100;
+  const fcfYield = getNumber(valuation?.['Free Cash Flow Yield']?.['LTM']) * 100;
   
   const valuationMetrics = [
     { label: 'P/E Ratio', value: pe, unit: 'x' },
-    { label: 'PEG Ratio', value: peg, unit: 'x' },
     { label: 'P/S Ratio', value: ps, unit: 'x' },
+    { label: 'EV/Sales', value: evSales, unit: 'x' },
     { label: 'EV/EBITDA', value: evEbitda, unit: 'x' },
     { label: 'FCF Yield', value: fcfYield, unit: '%' },
   ];
+
+  const handleUpgrade = () => {
+    router.push('/pricing?mode=upgrade');
+  };
 
   return (
     <div className="space-y-6">
@@ -60,7 +62,7 @@ export function ValuationTab({ stockData }: ValuationTabProps) {
                  <Lock className="h-10 w-10 text-slate-500 mb-4" />
                  <h3 className="text-xl font-semibold text-slate-700">ปลดล็อคการประเมินมูลค่าขั้นสูง</h3>
                  <p className="text-slate-500 mb-6">เข้าถึง DCF Model และ Damodaran's Model</p>
-                 <Button className="rounded-xl">อัพเกรดเป็น Pro</Button>
+                 <Button className="rounded-xl" onClick={handleUpgrade}>อัพเกรดเป็น Pro</Button>
             </div>
             <CardHeader>
                 <CardTitle>Damodaran's Intrinsic Value</CardTitle>
