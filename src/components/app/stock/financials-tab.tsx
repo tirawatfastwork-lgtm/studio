@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { StockData } from '@/lib/types';
@@ -7,7 +8,10 @@ import { useMemo, useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, LineChart } from 'lucide-react';
+import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip as RechartsTooltip, CartesianGrid } from 'recharts';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+
 
 type FinancialsTabProps = {
   stockData: StockData;
@@ -15,21 +19,25 @@ type FinancialsTabProps = {
 
 type StatementType = 'income' | 'balance' | 'cashflow';
 type Period = 'annual' | 'quarterly';
+type ChartableMetric = {
+    label: string;
+    data: { name: string; value: number }[];
+};
 
 // --- Row Order Definitions ---
-const INCOME_METRIC_ORDER: { key: string, label: string, isKeyRow?: boolean }[] = [
-  { key: 'Total Revenues', label: 'Total Revenues', isKeyRow: true },
-  { key: 'Cost of Sales', label: 'Cost of Sales' },
-  { key: 'Gross Profit', label: 'Gross Profit', isKeyRow: true },
-  { key: 'Selling, General & Administrative Expenses', label: 'Selling, General & Admin Expenses' },
-  { key: 'Research & Development Expenses', label: 'R&D Expenses' },
-  { key: 'Operating Profit', label: 'Operating Profit', isKeyRow: true },
+const INCOME_METRIC_ORDER: { key: string, label: string, isKeyRow?: boolean, chartable?: boolean }[] = [
+  { key: 'Total Revenues', label: 'Total Revenues', isKeyRow: true, chartable: true },
+  { key: 'Cost of Sales', label: 'Cost of Sales', chartable: true },
+  { key: 'Gross Profit', label: 'Gross Profit', isKeyRow: true, chartable: true },
+  { key: 'Selling, General & Administrative Expenses', label: 'Selling, General & Admin Expenses', chartable: true },
+  { key: 'Research & Development Expenses', label: 'R&D Expenses', chartable: true },
+  { key: 'Operating Profit', label: 'Operating Profit', isKeyRow: true, chartable: true },
   { key: 'Net Interest Income', label: 'Net Interest Income' },
   { key: 'Pre-Tax Income', label: 'Pre-Tax Income' },
   { key: 'Provision for Income Taxes', label: 'Income Taxes' },
-  { key: 'Net Income Attributable to Common Shareholders', label: 'Net Income', isKeyRow: true },
-  { key: 'Diluted EPS', label: 'Diluted EPS' },
-  { key: 'EBITDA', label: 'EBITDA', isKeyRow: true },
+  { key: 'Net Income Attributable to Common Shareholders', label: 'Net Income', isKeyRow: true, chartable: true },
+  { key: 'Diluted EPS', label: 'Diluted EPS', chartable: true },
+  { key: 'EBITDA', label: 'EBITDA', isKeyRow: true, chartable: true },
 ];
 
 const BALANCE_METRIC_ORDER: { key: string, label: string, isKeyRow?: boolean }[] = [
@@ -61,10 +69,12 @@ const MONTH_MAP: { [key: string]: number } = {
 };
 
 const parseDateKey = (key: string): Date => {
-  if (key === 'LTM') return new Date(); // LTM is always newest
+  if (key === 'LTM') return new Date(9999, 0, 1); // LTM is always newest
   const parts = key.split(" '");
+  if (parts.length < 2) return new Date(0);
   const month = MONTH_MAP[parts[0]];
   const year = parseInt(parts[1], 10) + 2000;
+  if (isNaN(month) || isNaN(year)) return new Date(0);
   return new Date(year, month - 1, 1);
 };
 
@@ -82,12 +92,13 @@ const formatNumber = (value: number | string | null | undefined): string => {
 export function FinancialsTab({ stockData }: FinancialsTabProps) {
   const [statementType, setStatementType] = useState<StatementType>('income');
   const [period, setPeriod] = useState<Period>('annual');
+  const [selectedChartMetric, setSelectedChartMetric] = useState<ChartableMetric | null>(null);
+
 
   const financialData = useMemo(() => {
     let rawData: any;
-    let metricOrder: { key: string, label: string, isKeyRow?: boolean }[];
+    let metricOrder: { key: string, label: string, isKeyRow?: boolean, chartable?: boolean }[];
 
-    // 1. Select Data Source and Metric Order
     switch(statementType) {
         case 'balance':
             rawData = period === 'annual' ? stockData.balancesheet_annual : stockData.balancesheet_quarterly;
@@ -106,7 +117,6 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
 
     if (!rawData) return { headers: [], rows: [] };
 
-    // 2. Gather and Sort Headers
     const allDateKeys = new Set<string>();
     metricOrder.forEach(({ key }) => {
       if (rawData && rawData[key]) {
@@ -114,24 +124,55 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
       }
     });
 
-    const sortedHeaders = Array.from(allDateKeys).sort((a, b) => {
-        if (a === 'LTM') return -1;
-        if (b === 'LTM') return 1;
-        return parseDateKey(b).getTime() - parseDateKey(a).getTime();
-    });
+    const sortedHeaders = Array.from(allDateKeys).sort((a, b) => parseDateKey(b).getTime() - parseDateKey(a).getTime());
 
-    // 3. Structure Rows
-    const rows = metricOrder.map(({ key, label, isKeyRow }) => {
+    const rows = metricOrder.map(({ key, label, isKeyRow, chartable }) => {
       const rowData = rawData ? rawData[key] : undefined;
       return {
         metric: label,
         isKeyRow: !!isKeyRow,
+        chartable: !!chartable,
         values: sortedHeaders.map(header => rowData?.[header] ?? null),
       };
     });
 
     return { headers: sortedHeaders, rows };
   }, [statementType, period, stockData]);
+
+  const handleRowClick = (row: typeof financialData.rows[0]) => {
+    if (!row.chartable) {
+        setSelectedChartMetric(null);
+        return;
+    }
+
+    // If clicking the same metric, toggle it off
+    if (selectedChartMetric && selectedChartMetric.label === row.metric) {
+        setSelectedChartMetric(null);
+        return;
+    }
+
+    const chartData = financialData.headers
+      .map((header, index) => {
+        const value = row.values[index];
+        const numValue = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
+        return {
+          name: header,
+          value: numValue ?? 0,
+          date: parseDateKey(header)
+        };
+      })
+      .filter(item => item.value !== null && item.name !== 'LTM') // Exclude nulls and LTM
+      .sort((a, b) => a.date.getTime() - b.date.getTime()); // Sort oldest to newest for chart
+
+    setSelectedChartMetric({ label: row.metric, data: chartData });
+  };
+  
+  const chartConfig = {
+    value: {
+      label: selectedChartMetric?.label,
+      color: 'hsl(var(--chart-1))',
+    },
+  };
 
   return (
     <Card className="rounded-2xl shadow-sm">
@@ -144,7 +185,7 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
           <CardDescription>แสดงข้อมูลตัวเลขทางการเงิน (หน่วย: ล้าน USD)</CardDescription>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={statementType} onValueChange={(v) => setStatementType(v as StatementType)}>
+          <Select value={statementType} onValueChange={(v) => { setStatementType(v as StatementType); setSelectedChartMetric(null); }}>
             <SelectTrigger className="w-[200px] rounded-lg">
               <SelectValue placeholder="เลือกงบการเงิน" />
             </SelectTrigger>
@@ -158,15 +199,54 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
           <ToggleGroup
             type="single"
             value={period}
-            onValueChange={(value) => { if (value) setPeriod(value as Period) }}
-            className="rounded-lg border p-1"
+            onValueChange={(value) => { if (value) {setPeriod(value as Period); setSelectedChartMetric(null);} }}
+            className="rounded-lg border p-1 bg-slate-100"
           >
-            <ToggleGroupItem value="annual" aria-label="Toggle annual">รายปี</ToggleGroupItem>
-            <ToggleGroupItem value="quarterly" aria-label="Toggle quarterly">รายไตรมาส</ToggleGroupItem>
+            <ToggleGroupItem value="annual" aria-label="Toggle annual" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md">รายปี</ToggleGroupItem>
+            <ToggleGroupItem value="quarterly" aria-label="Toggle quarterly" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md">รายไตรมาส</ToggleGroupItem>
           </ToggleGroup>
         </div>
       </CardHeader>
       <CardContent>
+
+        {selectedChartMetric && (
+          <div className="mb-8 p-4 border rounded-xl bg-slate-50">
+            <h3 className="mb-4 text-lg font-semibold text-slate-800 flex items-center gap-2">
+              <LineChart className="h-5 w-5 text-emerald-700" />
+              {selectedChartMetric.label} ({period === 'annual' ? 'รายปี' : 'รายไตรมาส'})
+            </h3>
+            <div className="h-64">
+              <ChartContainer config={chartConfig} className="w-full h-full">
+                <RechartsBarChart 
+                  data={selectedChartMetric.data} 
+                  margin={{ top: 20, right: 20, left: -10, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis 
+                    dataKey="name" 
+                    fontSize={12} 
+                    tickLine={false} 
+                    axisLine={false} 
+                  />
+                  <YAxis 
+                    fontSize={12} 
+                    tickLine={false} 
+                    axisLine={false} 
+                    tickFormatter={(value) => new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short' }).format(value as number)}
+                  />
+                  <RechartsTooltip
+                    content={<ChartTooltipContent 
+                        formatter={(value) => (value as number).toLocaleString('en-US')}
+                        indicator="dot"
+                    />}
+                  />
+                  <Bar dataKey="value" fill="var(--color-value)" radius={[4, 4, 0, 0]} />
+                </RechartsBarChart>
+              </ChartContainer>
+            </div>
+          </div>
+        )}
+
         <div className="w-full overflow-x-auto border rounded-lg">
           <Table className="min-w-full">
             <TableHeader>
@@ -179,10 +259,21 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
             </TableHeader>
             <TableBody>
               {financialData.rows.map(row => (
-                <TableRow key={row.metric} className={cn("hover:bg-slate-50", row.isKeyRow && "bg-slate-100/50")}>
+                <TableRow 
+                  key={row.metric} 
+                  className={cn(
+                    "hover:bg-slate-50",
+                    row.isKeyRow && "bg-slate-100/50",
+                    row.chartable && "cursor-pointer hover:bg-emerald-50/50",
+                    selectedChartMetric?.label === row.metric && "bg-emerald-100 hover:bg-emerald-100/80"
+                    )}
+                  onClick={() => handleRowClick(row)}
+                >
                   <TableCell className={cn(
                       "sticky left-0 bg-white font-medium text-slate-800 whitespace-nowrap",
-                      row.isKeyRow && "font-bold bg-slate-100/50"
+                      row.isKeyRow && "font-bold",
+                      row.chartable ? "group-hover:bg-emerald-50/50" : "",
+                      selectedChartMetric?.label === row.metric ? "bg-emerald-100" : row.isKeyRow ? "bg-slate-100/50" : "bg-white",
                   )}>
                     {row.metric}
                   </TableCell>
@@ -205,3 +296,5 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
     </Card>
   );
 }
+
+    
