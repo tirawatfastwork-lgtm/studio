@@ -58,22 +58,31 @@ export default function PortfolioPage() {
   
   // Load portfolio from localStorage on initial render
   useEffect(() => {
-    try {
-      const savedPortfolio = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
-      if (savedPortfolio) {
-        setPortfolio(JSON.parse(savedPortfolio));
+    // This effect should only run once on the client side
+    const savedPortfolio = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+    if (savedPortfolio) {
+      try {
+        const parsedPortfolio = JSON.parse(savedPortfolio);
+        if (Array.isArray(parsedPortfolio)) {
+          setPortfolio(parsedPortfolio);
+        }
+      } catch (error) {
+        console.error("Failed to parse portfolio from localStorage", error);
       }
-    } catch (error) {
-      console.error("Failed to load portfolio from localStorage", error);
     }
   }, []);
 
   // Save portfolio to localStorage whenever it changes
   useEffect(() => {
-    try {
+    // Avoid writing the initial empty array to localStorage on first render
+    if (portfolio.length > 0) {
       localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(portfolio));
-    } catch (error) {
-      console.error("Failed to save portfolio to localStorage", error);
+    } else {
+      // If the portfolio becomes empty (e.g., last stock removed), clear storage
+      const savedPortfolio = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+      if (savedPortfolio) {
+        localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
+      }
     }
   }, [portfolio]);
 
@@ -82,9 +91,12 @@ export default function PortfolioPage() {
     try {
       // 1. Fetch live price from Finnhub API via our route
       const priceRes = await fetch(`/api/stock-price?ticker=${stock.ticker}`);
+      if (!priceRes.ok) {
+        const errorData = await priceRes.json().catch(() => ({ error: 'Failed to fetch price' }));
+        throw new Error(errorData.error || `HTTP error! status: ${priceRes.status}`);
+      }
       const priceData = await priceRes.json();
-      if (priceRes.status !== 200) throw new Error(priceData.error || 'Failed to fetch price');
-
+      
       // 2. Fetch fundamental data (P/E, Yield) from Firestore
       let pe = null;
       let divYield = null;
@@ -115,7 +127,7 @@ export default function PortfolioPage() {
       });
       return {
         ...stock,
-        currentPrice: 0,
+        currentPrice: stock.avgPrice, // Fallback to average price on error
         changePercent: 0,
         pe: null,
         yield: null,
@@ -125,6 +137,10 @@ export default function PortfolioPage() {
   }, [firestore, toast]);
 
   useEffect(() => {
+    if (portfolio.length === 0) {
+      setEnrichedPortfolio([]);
+      return;
+    }
     setEnrichedPortfolio(portfolio.map(s => ({...s, currentPrice: 0, changePercent: 0, pe: null, yield: null, isLoading: true })));
     Promise.all(portfolio.map(fetchStockData)).then(setEnrichedPortfolio);
   }, [portfolio, fetchStockData]);
@@ -132,6 +148,7 @@ export default function PortfolioPage() {
 
   const handleAddStock = (e: React.FormEvent) => {
     e.preventDefault();
+    setIsAdding(true);
     const ticker = newTicker.trim().toUpperCase();
     const avgPrice = parseFloat(newAvgPrice);
     const amount = parseInt(newAmount, 10);
@@ -142,6 +159,7 @@ export default function PortfolioPage() {
         title: 'ข้อมูลไม่ถูกต้อง',
         description: 'กรุณากรอกข้อมูล Ticker, ราคาซื้อ, และจำนวนหุ้นให้ถูกต้อง',
       });
+      setIsAdding(false);
       return;
     }
 
@@ -151,6 +169,7 @@ export default function PortfolioPage() {
             title: 'มีหุ้นนี้ในพอร์ตแล้ว',
             description: `หุ้น ${ticker} มีอยู่ในพอร์ตของคุณแล้ว`,
         });
+        setIsAdding(false);
         return;
     }
 
@@ -158,6 +177,7 @@ export default function PortfolioPage() {
     setNewTicker('');
     setNewAvgPrice('');
     setNewAmount('');
+    setIsAdding(false);
   };
 
   const handleRemoveStock = (ticker: string) => {
@@ -170,7 +190,7 @@ export default function PortfolioPage() {
 
   const totalMarketValue = useMemo(() => {
     return enrichedPortfolio.reduce((acc, stock) => {
-      const marketValue = (stock.currentPrice || stock.avgPrice) * stock.amount;
+      const marketValue = stock.currentPrice * stock.amount;
       return acc + marketValue;
     }, 0);
   }, [enrichedPortfolio]);
@@ -224,14 +244,14 @@ export default function PortfolioPage() {
                             const cost = stock.avgPrice * stock.amount;
                             const marketValue = stock.currentPrice * stock.amount;
                             const profitPercent = stock.avgPrice > 0 ? ((stock.currentPrice - stock.avgPrice) / stock.avgPrice) * 100 : 0;
-                            const weight = totalCost > 0 ? (cost / totalCost) * 100 : 0;
+                            const weight = totalMarketValue > 0 ? (marketValue / totalMarketValue) * 100 : 0;
 
                             return (
                                 <TableRow key={stock.id}>
                                     <TableCell className="font-medium">{stock.ticker}</TableCell>
-                                    <TableCell>{stock.avgPrice.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</TableCell>
+                                    <TableCell>{stock.avgPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                                     <TableCell>
-                                        {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : stock.currentPrice.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+                                        {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : stock.currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </TableCell>
                                     <TableCell className={cn(profitPercent >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
                                         {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : `${profitPercent.toFixed(2)}%`}
@@ -260,12 +280,12 @@ export default function PortfolioPage() {
                     <CardFooter className="bg-slate-50 rounded-b-2xl p-4 flex justify-around">
                         <div>
                             <p className="text-sm text-slate-500">มูลค่าพอร์ตปัจจุบัน</p>
-                            <p className="text-xl font-bold">{totalMarketValue.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                            <p className="text-xl font-bold">{totalMarketValue.toLocaleString('en-US', { style: 'currency', currency: 'THB' })}</p>
                         </div>
                          <div>
                             <p className="text-sm text-slate-500">กำไร/ขาดทุนรวม</p>
                             <p className={cn("text-xl font-bold", totalProfitLoss >=0 ? 'text-emerald-600' : 'text-rose-600')}>
-                                {totalProfitLoss.toLocaleString('en-US', { style: 'currency', currency: 'USD' })} ({totalProfitLossPercent.toFixed(2)}%)
+                                {totalProfitLoss.toLocaleString('en-US', { style: 'currency', currency: 'THB', signDisplay: 'always' })} ({totalProfitLossPercent.toFixed(2)}%)
                             </p>
                         </div>
                     </CardFooter>
@@ -310,5 +330,3 @@ export default function PortfolioPage() {
     </div>
   );
 }
-
-    
