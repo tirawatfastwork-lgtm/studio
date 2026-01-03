@@ -88,7 +88,7 @@ export default function HomePage() {
               </Card>
               <Card className="rounded-2xl shadow-sm">
                 <CardHeader>
-                  <CardTitle>ประเมินมูลค่าด้วยตัวคุณเอง</CardTitle>
+                  <CardTitle>การประเมินมูลค่า</CardTitle>
                   <CardDescription>ปรับสมมติฐานเพื่อคำนวณมูลค่าที่แท้จริงในมุมมองของคุณ</CardDescription>
                 </CardHeader>
               </Card>
