@@ -1,118 +1,286 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Settings2 } from 'lucide-react';
+import { Settings2, Trash2, PlusCircle, Loader2, Info } from 'lucide-react';
 import { AppHeader } from '@/components/app/app-header';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toaster';
+import { useFirestore, useMemoFirebase } from '@/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import type { Stock as StockType, StockData } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
+type PortfolioStock = {
+  id: string;
+  ticker: string;
+  avgPrice: number;
+  amount: number;
+};
 
-// Mock data for portfolio
-const initialPortfolio = [
-  { id: 1, ticker: 'NVDA', avgPrice: 120.50, amount: 100, pe: 75.5, yield: 0.05, roic: 25.1, evSales: 20.3 },
-  { id: 2, ticker: 'SCC', avgPrice: 350.00, amount: 500, pe: 15.2, yield: 3.5, roic: 8.5, evSales: 1.2 },
-  { id: 3, ticker: 'AOT', avgPrice: 65.25, amount: 1000, pe: 30.1, yield: 1.2, roic: 12.3, evSales: 15.8 },
-];
-
-const marketPrices: { [key: string]: number } = {
-  NVDA: 135.80,
-  SCC: 348.00,
-  AOT: 68.50,
+type EnrichedStock = PortfolioStock & {
+  currentPrice: number;
+  changePercent: number;
+  pe: number | null;
+  yield: number | null;
+  isLoading: boolean;
 };
 
 type ColumnVisibility = {
   pe: boolean;
   yield: boolean;
-  roic: boolean;
-  evSales: boolean;
 };
 
 export default function PortfolioPage() {
-  const [portfolio, setPortfolio] = useState(initialPortfolio);
+  const [portfolio, setPortfolio] = useState<PortfolioStock[]>([]);
+  const [enrichedPortfolio, setEnrichedPortfolio] = useState<EnrichedStock[]>([]);
+  const { toast } = useToast();
+  const firestore = useFirestore();
+
+  // Form state
+  const [newTicker, setNewTicker] = useState('');
+  const [newAvgPrice, setNewAvgPrice] = useState('');
+  const [newAmount, setNewAmount] = useState('');
+  const [isAdding, setIsAdding] = useState(false);
+
   const [columnVisibility, setColumnVisibility] = useState<ColumnVisibility>({
     pe: true,
     yield: true,
-    roic: false,
-    evSales: false,
   });
 
-  const totalMarketValue = portfolio.reduce((acc, stock) => acc + (marketPrices[stock.ticker] * stock.amount), 0);
+  const fetchStockData = useCallback(async (stock: PortfolioStock): Promise<EnrichedStock> => {
+    try {
+      // 1. Fetch live price
+      const priceRes = await fetch(`/api/stock-price?ticker=${stock.ticker}`);
+      const priceData = await priceRes.json();
+      if (priceRes.status !== 200) throw new Error(priceData.error || 'Failed to fetch price');
+
+      // 2. Fetch fundamental data from Firestore
+      let pe = null;
+      let divYield = null;
+      if (firestore) {
+        const stockRef = doc(firestore, 'stocks', stock.ticker.toUpperCase());
+        const stockSnap = await getDoc(stockRef);
+        if (stockSnap.exists()) {
+          const stockData = stockSnap.data()?.data as StockData;
+          pe = (stockData.valuation?.['P/E']?.['LTM'] as number) ?? null;
+          divYield = (stockData.dividends?.['Dividend Yield']?.['LTM'] as number) * 100 ?? null;
+        }
+      }
+
+      return {
+        ...stock,
+        currentPrice: priceData.price ?? 0,
+        changePercent: priceData.changePercent ?? 0,
+        pe,
+        yield: divYield,
+        isLoading: false,
+      };
+    } catch (error: any) {
+      console.error(`Error fetching data for ${stock.ticker}:`, error);
+      toast({
+        variant: 'destructive',
+        title: `เกิดข้อผิดพลาดสำหรับหุ้น ${stock.ticker}`,
+        description: error.message || 'ไม่สามารถดึงข้อมูลได้',
+      });
+      return {
+        ...stock,
+        currentPrice: 0,
+        changePercent: 0,
+        pe: null,
+        yield: null,
+        isLoading: false,
+      };
+    }
+  }, [firestore, toast]);
+
+  useEffect(() => {
+    setEnrichedPortfolio(portfolio.map(s => ({...s, currentPrice: 0, changePercent: 0, pe: null, yield: null, isLoading: true })));
+    Promise.all(portfolio.map(fetchStockData)).then(setEnrichedPortfolio);
+  }, [portfolio, fetchStockData]);
+
+
+  const handleAddStock = (e: React.FormEvent) => {
+    e.preventDefault();
+    const ticker = newTicker.trim().toUpperCase();
+    const avgPrice = parseFloat(newAvgPrice);
+    const amount = parseInt(newAmount, 10);
+
+    if (!ticker || isNaN(avgPrice) || isNaN(amount) || avgPrice <= 0 || amount <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'ข้อมูลไม่ถูกต้อง',
+        description: 'กรุณากรอกข้อมูล Ticker, ราคาซื้อ, และจำนวนหุ้นให้ถูกต้อง',
+      });
+      return;
+    }
+
+    if (portfolio.some(s => s.ticker === ticker)) {
+        toast({
+            variant: 'destructive',
+            title: 'มีหุ้นนี้ในพอร์ตแล้ว',
+            description: `หุ้น ${ticker} มีอยู่ในพอร์ตของคุณแล้ว`,
+        });
+        return;
+    }
+
+    setPortfolio(prev => [...prev, { id: ticker, ticker, avgPrice, amount }]);
+    setNewTicker('');
+    setNewAvgPrice('');
+    setNewAmount('');
+  };
+
+  const handleRemoveStock = (ticker: string) => {
+    setPortfolio(prev => prev.filter(s => s.ticker !== ticker));
+  };
+  
+  const totalCost = useMemo(() => {
+    return portfolio.reduce((acc, stock) => acc + stock.avgPrice * stock.amount, 0);
+  }, [portfolio]);
+
+  const totalMarketValue = useMemo(() => {
+    return enrichedPortfolio.reduce((acc, stock) => {
+      const marketValue = (stock.currentPrice || stock.avgPrice) * stock.amount;
+      return acc + marketValue;
+    }, 0);
+  }, [enrichedPortfolio]);
+
+  const totalProfitLoss = totalMarketValue - totalCost;
+  const totalProfitLossPercent = totalCost > 0 ? (totalProfitLoss / totalCost) * 100 : 0;
+
 
   return (
     <div className="w-full">
       <AppHeader title="พอร์ตโฟลิโอจำลอง" />
-      <div className="p-4 md:p-6 lg:p-8">
-        <Card className="rounded-2xl shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>ภาพรวมพอร์ต</CardTitle>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <Settings2 className="mr-2 h-4 w-4" />
-                  ปรับแต่งคอลัมน์
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuCheckboxItem checked={columnVisibility.pe} onCheckedChange={(c) => setColumnVisibility(prev => ({...prev, pe: Boolean(c)}))}>
-                  P/E
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={columnVisibility.yield} onCheckedChange={(c) => setColumnVisibility(prev => ({...prev, yield: Boolean(c)}))}>
-                  Yield (%)
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={columnVisibility.roic} onCheckedChange={(c) => setColumnVisibility(prev => ({...prev, roic: Boolean(c)}))}>
-                  ROIC (%)
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem checked={columnVisibility.evSales} onCheckedChange={(c) => setColumnVisibility(prev => ({...prev, evSales: Boolean(c)}))}>
-                  EV/Sales
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>หุ้น</TableHead>
-                  <TableHead>ต้นทุน</TableHead>
-                  <TableHead>มูลค่าปัจจุบัน</TableHead>
-                  <TableHead>กำไร/ขาดทุน (%)</TableHead>
-                  <TableHead>สัดส่วน (%)</TableHead>
-                  {columnVisibility.pe && <TableHead>P/E</TableHead>}
-                  {columnVisibility.yield && <TableHead>Yield (%)</TableHead>}
-                  {columnVisibility.roic && <TableHead>ROIC (%)</TableHead>}
-                  {columnVisibility.evSales && <TableHead>EV/Sales</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {portfolio.map((stock) => {
-                  const cost = stock.avgPrice * stock.amount;
-                  const marketValue = marketPrices[stock.ticker] * stock.amount;
-                  const profit = marketValue - cost;
-                  const profitPercent = (profit / cost) * 100;
-                  const weight = (marketValue / totalMarketValue) * 100;
+      <div className="p-4 md:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+            <Card className="rounded-2xl shadow-sm">
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <CardTitle>ภาพรวมพอร์ต</CardTitle>
+                    <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                        <Settings2 className="mr-2 h-4 w-4" />
+                        ปรับแต่งคอลัมน์
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuCheckboxItem checked={columnVisibility.pe} onCheckedChange={(c) => setColumnVisibility(prev => ({...prev, pe: Boolean(c)}))}>
+                        P/E
+                        </DropdownMenuCheckboxItem>
+                        <DropdownMenuCheckboxItem checked={columnVisibility.yield} onCheckedChange={(c) => setColumnVisibility(prev => ({...prev, yield: Boolean(c)}))}>
+                        Yield (%)
+                        </DropdownMenuCheckboxItem>
+                    </DropdownMenuContent>
+                    </DropdownMenu>
+                </CardHeader>
+                <CardContent>
+                    {portfolio.length > 0 ? (
+                        <Table>
+                        <TableHeader>
+                            <TableRow>
+                            <TableHead>หุ้น</TableHead>
+                            <TableHead>ต้นทุน/หุ้น</TableHead>
+                            <TableHead>ราคาปัจจุบัน</TableHead>
+                            <TableHead>กำไร/ขาดทุน (%)</TableHead>
+                            <TableHead>สัดส่วน (%)</TableHead>
+                            {columnVisibility.pe && <TableHead>P/E</TableHead>}
+                            {columnVisibility.yield && <TableHead>Yield (%)</TableHead>}
+                            <TableHead></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {enrichedPortfolio.map((stock) => {
+                            const cost = stock.avgPrice * stock.amount;
+                            const marketValue = stock.currentPrice * stock.amount;
+                            const profitPercent = stock.avgPrice > 0 ? ((stock.currentPrice - stock.avgPrice) / stock.avgPrice) * 100 : 0;
+                            const weight = totalCost > 0 ? (cost / totalCost) * 100 : 0;
 
-                  return (
-                    <TableRow key={stock.id}>
-                      <TableCell className="font-medium">{stock.ticker}</TableCell>
-                      <TableCell>{cost.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</TableCell>
-                      <TableCell>{marketValue.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</TableCell>
-                      <TableCell className={profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
-                        {profitPercent.toFixed(2)}%
-                      </TableCell>
-                      <TableCell>{weight.toFixed(2)}%</TableCell>
-                      {columnVisibility.pe && <TableCell>{stock.pe.toFixed(1)}</TableCell>}
-                      {columnVisibility.yield && <TableCell>{stock.yield.toFixed(2)}</TableCell>}
-                      {columnVisibility.roic && <TableCell>{stock.roic.toFixed(1)}</TableCell>}
-                      {columnVisibility.evSales && <TableCell>{stock.evSales.toFixed(1)}</TableCell>}
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                            return (
+                                <TableRow key={stock.id}>
+                                    <TableCell className="font-medium">{stock.ticker}</TableCell>
+                                    <TableCell>${stock.avgPrice.toFixed(2)}</TableCell>
+                                    <TableCell>
+                                        {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : `$${stock.currentPrice.toFixed(2)}`}
+                                    </TableCell>
+                                    <TableCell className={cn(profitPercent >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
+                                        {stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : `${profitPercent.toFixed(2)}%`}
+                                    </TableCell>
+                                    <TableCell>{weight.toFixed(2)}%</TableCell>
+                                    {columnVisibility.pe && <TableCell>{stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : stock.pe?.toFixed(1) ?? 'N/A'}</TableCell>}
+                                    {columnVisibility.yield && <TableCell>{stock.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : stock.yield?.toFixed(2) ?? 'N/A'}</TableCell>}
+                                    <TableCell>
+                                        <Button variant="ghost" size="icon" onClick={() => handleRemoveStock(stock.ticker)}>
+                                            <Trash2 className="h-4 w-4 text-rose-500" />
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            );
+                            })}
+                        </TableBody>
+                        </Table>
+                    ) : (
+                        <div className="text-center py-12">
+                            <h3 className="text-lg font-medium text-slate-600">พอร์ตของคุณยังว่างอยู่</h3>
+                            <p className="text-sm text-slate-500">เริ่มเพิ่มหุ้นเพื่อติดตามการลงทุนของคุณ</p>
+                        </div>
+                    )}
+                </CardContent>
+                 {portfolio.length > 0 && (
+                    <CardFooter className="bg-slate-50 rounded-b-2xl p-4 flex justify-around">
+                        <div>
+                            <p className="text-sm text-slate-500">มูลค่าพอร์ตปัจจุบัน</p>
+                            <p className="text-xl font-bold">${totalMarketValue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                        </div>
+                         <div>
+                            <p className="text-sm text-slate-500">กำไร/ขาดทุนรวม</p>
+                            <p className={cn("text-xl font-bold", totalProfitLoss >=0 ? 'text-emerald-600' : 'text-rose-600')}>
+                                {totalProfitLoss.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ({totalProfitLossPercent.toFixed(2)}%)
+                            </p>
+                        </div>
+                    </CardFooter>
+                 )}
+            </Card>
+        </div>
+        <div className="lg:col-span-1">
+          <Card className="rounded-2xl shadow-sm">
+            <CardHeader>
+              <CardTitle>เพิ่มหุ้นในพอร์ต</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleAddStock} className="space-y-4">
+                <div className="space-y-1">
+                  <Label htmlFor="ticker">Ticker</Label>
+                  <Input id="ticker" placeholder="เช่น NVDA, SCC" value={newTicker} onChange={e => setNewTicker(e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="avgPrice">ราคาซื้อ (เฉลี่ย)</Label>
+                  <Input id="avgPrice" type="number" placeholder="0.00" value={newAvgPrice} onChange={e => setNewAvgPrice(e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="amount">จำนวนหุ้น</Label>
+                  <Input id="amount" type="number" placeholder="0" value={newAmount} onChange={e => setNewAmount(e.target.value)} />
+                </div>
+                <Button type="submit" className="w-full" disabled={isAdding}>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  เพิ่มหุ้น
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+          <Alert className="mt-6 rounded-xl">
+             <Info className="h-4 w-4" />
+             <AlertTitle>หมายเหตุ</AlertTitle>
+             <AlertDescription>
+                ข้อมูลในพอร์ตนี้เป็นการจำลองและถูกจัดเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น จะไม่มีการบันทึกข้อมูลแบบถาวร
+             </AlertDescription>
+           </Alert>
+        </div>
       </div>
     </div>
   );
