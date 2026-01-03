@@ -11,13 +11,6 @@ type FinancialsTabProps = {
   stockData: StockData;
 };
 
-const monthToQuarter: { [key: string]: number } = {
-  Jan: 1, Feb: 1, Mar: 1,
-  Apr: 2, May: 2, Jun: 2,
-  Jul: 3, Aug: 3, Sep: 3,
-  Oct: 4, Nov: 4, Dec: 4,
-};
-
 const parseAndSortQuarterlyData = (quarterlyRevenue: { [key: string]: string | number } | undefined) => {
     if (!quarterlyRevenue) return [];
 
@@ -33,21 +26,18 @@ const parseAndSortQuarterlyData = (quarterlyRevenue: { [key: string]: string | n
         return {
             date,
             value: isNaN(numericValue) ? 0 : numericValue,
+            label: key // Use original key as the label
         };
     });
 
     // Sort chronologically (oldest to newest)
     dataPoints.sort((a, b) => a.date.getTime() - b.date.getTime());
 
-    // Step C: Format for chart
-    return dataPoints.map(dp => {
-        const quarter = monthToQuarter[dp.date.toLocaleString('en-US', { month: 'short' })];
-        const year = dp.date.getFullYear();
-        return {
-            label: `Q${quarter} ${year}`,
-            revenue: dp.value,
-        };
-    });
+    // Step C: Format for chart (just select the needed properties)
+    return dataPoints.map(dp => ({
+        label: dp.label,
+        revenue: dp.value,
+    }));
 };
 
 
