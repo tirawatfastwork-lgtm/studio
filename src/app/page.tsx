@@ -51,11 +51,11 @@ export default function HomePage() {
               </div>
               <div className="flex items-center justify-center">
                  <Image
-                    src="https://picsum.photos/seed/person-planting/600/400"
+                    src="https://picsum.photos/seed/hands-planting/600/400"
                     width="600"
                     height="400"
-                    alt="A person planting a small tree, symbolizing financial growth and care"
-                    data-ai-hint="person planting"
+                    alt="A person's hands gently planting a small green sapling in rich, dark soil during golden hour, symbolizing long-term growth and care."
+                    data-ai-hint="hands planting"
                     className="rounded-2xl object-cover shadow-lg"
                   />
               </div>
