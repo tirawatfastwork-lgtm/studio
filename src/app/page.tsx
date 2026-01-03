@@ -51,11 +51,11 @@ export default function HomePage() {
               </div>
               <div className="flex items-center justify-center">
                  <Image
-                    src="https://images.unsplash.com/photo-1454942901704-3c44c11b2ad1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxoYW5kcyUyMHBsYW50aW5nfGVufDB8fHx8MTc2MjYxNTUzM3ww&ixlib=rb-4.1.0&q=80&w=1080"
+                    src="https://picsum.photos/seed/growth-chart/600/400"
                     width="600"
                     height="400"
-                    alt="A cinematic, high-detail photo of a person's hands gently planting a small green sapling in rich, dark soil. Warm golden hour sunlight filtering through the leaves, creating a hopeful and peaceful atmosphere, symbolizing long-term growth and care."
-                    data-ai-hint="hands planting"
+                    alt="An abstract image symbolizing growth investment. A stylized, glowing stock chart line graph moves upwards, and at its peak, a small, vibrant green sapling is sprouting, with digital leaves made of light particles. The background is a clean, modern, slightly out-of-focus financial data screen."
+                    data-ai-hint="stock growth"
                     className="rounded-2xl object-cover shadow-lg"
                   />
               </div>
