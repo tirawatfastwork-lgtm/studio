@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Gem, ShieldCheck } from 'lucide-react';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import type { StockData } from '@/lib/types';
 import { useMemo } from 'react';
 import { DdmCalculator } from './ddm-calculator';
@@ -52,6 +52,13 @@ export function DividendTab({ stockData }: DividendTabProps) {
      return score;
   }, [dividendYield, payoutRatio, growth5Y]);
 
+  const chartConfig = {
+    dps: {
+      label: 'DPS',
+      color: 'hsl(var(--chart-1))',
+    },
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 space-y-6">
@@ -63,18 +70,18 @@ export function DividendTab({ stockData }: DividendTabProps) {
             </CardTitle>
           </CardHeader>
           <CardContent className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer config={chartConfig} className="w-full h-full">
               <RechartsBarChart data={dpsHistory} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="year" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
-                <Tooltip
+                <ChartTooltip
                   cursor={{ fill: 'rgba(16, 185, 129, 0.1)' }}
-                  content={<ChartTooltipContent formatter={(value) => [`$${(value as number).toFixed(3)}`, 'DPS']} />}
+                  content={<ChartTooltipContent formatter={(value) => `$${(value as number).toFixed(3)}`} />}
                 />
-                <Bar dataKey="dps" name="DPS" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="dps" name="DPS" fill="var(--color-dps)" radius={[4, 4, 0, 0]} />
               </RechartsBarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
         

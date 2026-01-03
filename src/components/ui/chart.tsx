@@ -111,6 +111,7 @@ const ChartTooltipContent = React.forwardRef<
       indicator?: "line" | "dot" | "dashed"
       nameKey?: string
       labelKey?: string
+      formatter?: (value: any, name: any, item: any, index: any, payload: any) => React.ReactNode | [React.ReactNode] | React.ReactNode[]
     }
 >(
   (
@@ -190,6 +191,9 @@ const ChartTooltipContent = React.forwardRef<
             const itemConfig = getPayloadConfigFromPayload(config, item, key)
             const indicatorColor = color || item.payload.fill || item.color
 
+            const formattedValue = formatter ? formatter(item.value, item.name, item, index, item.payload) : null;
+            const content = Array.isArray(formattedValue) ? formattedValue : [formattedValue];
+
             return (
               <div
                 key={item.dataKey}
@@ -198,8 +202,20 @@ const ChartTooltipContent = React.forwardRef<
                   indicator === "dot" && "items-center"
                 )}
               >
-                {formatter && item?.value !== undefined && item.name ? (
-                  formatter(item.value, item.name, item, index, item.payload)
+                {formatter ? (
+                    <div className={cn(
+                        "flex flex-1 justify-between leading-none",
+                        nestLabel ? "items-end" : "items-center"
+                      )}>
+                       <div className="grid gap-1.5">
+                        {nestLabel ? tooltipLabel : null}
+                        {content[1] && <span className="text-muted-foreground">{content[1]}</span>}
+                        {itemConfig?.label && <span className="text-muted-foreground">{itemConfig.label}</span>}
+                      </div>
+                      <span className="font-mono font-medium tabular-nums text-foreground">
+                        {content[0]}
+                      </span>
+                    </div>
                 ) : (
                   <>
                     {itemConfig?.icon ? (
