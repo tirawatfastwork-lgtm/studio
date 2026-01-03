@@ -60,19 +60,19 @@ export default function DashboardPage() {
             </p>
         </div>
 
-        <Command className="overflow-visible rounded-full border shadow-md bg-white">
+        <Command className="overflow-visible rounded-full border shadow-sm bg-white">
           <div className="relative">
             <CommandInput
-              className="h-12 rounded-full border-0 pl-12 text-base focus:ring-0"
+              className="h-11 rounded-full border-0 pl-11 text-sm focus:ring-0"
               placeholder="ค้นหาหุ้นด้วยชื่อหรือสัญลักษณ์..."
               value={query}
               onValueChange={setQuery}
             />
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
               {loading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+                <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
               ) : (
-                <Search className="h-5 w-5 text-slate-400" />
+                <Search className="h-4 w-4 text-slate-400" />
               )}
             </div>
           </div>
@@ -85,11 +85,11 @@ export default function DashboardPage() {
                     key={stock.ticker}
                     value={`${stock.ticker} ${stock.companyName}`}
                     onSelect={() => handleSelect(stock.ticker)}
-                    className="flex cursor-pointer items-center justify-between p-3"
+                    className="flex cursor-pointer items-center justify-between p-2.5"
                   >
                     <div className="flex items-center gap-3">
                        <Building className="h-4 w-4 text-slate-400" />
-                       <span className="font-medium">{stock.companyName}</span>
+                       <span className="font-medium text-sm">{stock.companyName}</span>
                     </div>
                     <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-mono">{stock.ticker}</span>
                   </CommandItem>
