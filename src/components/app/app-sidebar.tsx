@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -25,8 +26,7 @@ export function AppSidebar() {
     <aside className="hidden md:flex w-64 flex-col border-r bg-white">
         <div className="flex h-20 items-center justify-center border-b px-6">
             <Link href="/" className="flex items-center gap-3">
-                <Logo className="size-8 text-emerald-800" />
-                <span className="text-2xl font-semibold text-emerald-800">เพาะหุ้น</span>
+                <Logo className="h-10" />
             </Link>
         </div>
 

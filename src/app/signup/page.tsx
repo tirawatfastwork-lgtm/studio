@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -123,7 +124,7 @@ export default function SignupPage() {
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
             <Link href="/">
-              <Logo className="size-10 text-primary" />
+              <Logo className="h-12" />
             </Link>
           </div>
           <CardTitle className="text-2xl font-body">สร้างบัญชีใหม่</CardTitle>

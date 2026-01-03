@@ -19,8 +19,7 @@ export default function HomePage() {
       {/* Header */}
       <header className="sticky top-0 z-50 flex h-20 items-center justify-between border-b bg-slate-50/80 px-4 backdrop-blur-sm md:px-8">
         <Link href="/" className="flex items-center gap-3">
-          <Logo className="size-8 text-emerald-800" />
-          <span className="text-2xl font-semibold text-emerald-800">เพาะหุ้น</span>
+          <Logo className="h-10" />
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           <Link href="#features" className="text-slate-600 hover:text-emerald-700">Features</Link>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -90,7 +91,7 @@ export default function LoginPage() {
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
             <Link href="/">
-              <Logo className="size-10 text-primary" />
+              <Logo className="h-12" />
             </Link>
           </div>
           <CardTitle className="text-2xl font-body">เข้าสู่ระบบ</CardTitle>
