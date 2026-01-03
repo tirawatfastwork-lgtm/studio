@@ -4,17 +4,11 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/app/logo';
 import { useUser } from '@/firebase';
-import { Button } from '@/components/ui/button';
+import { StockSearch } from '@/components/app/stock-search';
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user } = useUser();
-
-  const handleSearchClick = () => {
-    // This could open a search dialog or navigate to a dedicated search page
-    // For now, let's just log it. A search dialog would be a good next step.
-    console.log('Search initiated');
-  };
 
   const welcomeMessage = user?.displayName ? `สวัสดี, ${user.displayName}` : 'ยินดีต้อนรับสู่';
 
@@ -34,13 +28,9 @@ export default function DashboardPage() {
             </p>
         </div>
 
-        <Button 
-            variant="outline" 
-            className="w-full h-12 rounded-full shadow-sm bg-white text-slate-500 justify-start px-4 text-base"
-            onClick={() => router.push('/market')}
-        >
-            คลิกที่นี่เพื่อเริ่มต้นค้นหาหุ้น
-        </Button>
+        <div className="flex justify-center">
+            <StockSearch />
+        </div>
       </div>
     </div>
   );
