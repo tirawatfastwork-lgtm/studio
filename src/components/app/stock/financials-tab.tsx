@@ -2,207 +2,145 @@
 
 import type { StockData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { cn } from '@/lib/utils';
-import { TrendingUp, Scale, Banknote } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 
 type FinancialsTabProps = {
   stockData: StockData;
 };
 
-const financialMetricsConfig = {
-  incomeStatement: {
-    title: 'งบกำไรขาดทุน',
-    icon: <TrendingUp className="mr-2 h-5 w-5 text-emerald-600" />,
-    metrics: [
-      { key: 'Total Revenues', label: 'รายได้รวม' },
-      { key: 'Cost of Sales', label: 'ต้นทุนการขาย' },
-      { key: 'Gross Profit', label: 'กำไรขั้นต้น' },
-      { key: 'Selling, General & Administrative Expenses', label: 'ค่าใช้จ่ายในการขายและบริหาร' },
-      { key: 'Research & Development Expenses', label: 'ค่าใช้จ่ายวิจัยและพัฒนา' },
-      { key: 'Operating Profit', label: 'กำไรจากการดำเนินงาน' },
-      { key: 'Net Income Attributable to Common Shareholders', label: 'กำไรสุทธิ' },
-      { key: 'Diluted EPS', label: 'EPS' },
-      { key: 'EBITDA', label: 'EBITDA' },
-    ]
-  },
-  balanceSheet: {
-    title: 'งบดุล',
-    icon: <Scale className="mr-2 h-5 w-5 text-sky-600" />,
-    metrics: [
-        // Example, can be extended
-        { key: 'Total Assets', label: 'สินทรัพย์รวม' },
-        { key: 'Total Liabilities', label: 'หนี้สินรวม' },
-        { key: 'Total Equity', label: 'ส่วนของผู้ถือหุ้นรวม' },
-    ]
-  },
-  cashFlow: {
-    title: 'งบกระแสเงินสด',
-    icon: <Banknote className="mr-2 h-5 w-5 text-amber-600" />,
-    metrics: [
-        // Example, can be extended
-        { key: 'Cash Flow from Operations', label: 'กระแสเงินสดจากการดำเนินงาน' },
-        { key: 'Cash Flow from Investing', label: 'กระแสเงินสดจากการลงทุน' },
-        { key: 'Cash Flow from Financing', label: 'กระแสเงินสดจากการจัดหาเงิน' },
-    ]
+// Define the exact order of rows
+const METRIC_ORDER: { key: string, label: string }[] = [
+  { key: 'Total Revenues', label: 'Total Revenues' },
+  { key: 'Cost of Sales', label: 'Cost of Sales' },
+  { key: 'Gross Profit', label: 'Gross Profit' },
+  { key: 'Selling, General & Administrative Expenses', label: 'Selling, General & Admin Expenses' },
+  { key: 'Research & Development Expenses', label: 'R&D Expenses' },
+  { key: 'Operating Profit', label: 'Operating Profit' },
+  { key: 'Net Income Attributable to Common Shareholders', label: 'Net Income' },
+  { key: 'EBITDA', label: 'EBITDA' },
+  { key: 'Diluted EPS', label: 'Diluted EPS' },
+];
+
+const MONTH_MAP: { [key: string]: number } = {
+  Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6,
+  Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12,
+};
+
+// Function to parse date keys like "Jan '25" into Date objects for sorting
+const parseDateKey = (key: string): Date => {
+  const parts = key.split(" '");
+  const month = MONTH_MAP[parts[0]];
+  const year = parseInt(parts[1], 10) + 2000;
+  return new Date(year, month - 1, 1);
+};
+
+// Number formatting helper
+const formatNumber = (value: number | string | null | undefined): string => {
+  if (value === null || value === undefined) return '-';
+  const num = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
+  if (isNaN(num)) return '-';
+  // For EPS, show more precision
+  if (Math.abs(num) < 100 && Math.abs(num) > 0) {
+     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
+  return num.toLocaleString('en-US', { maximumFractionDigits: 0 });
 };
-
-
-const parseAndSortData = (data: { [key: string]: string | number } | undefined, metricKey: string) => {
-    if (!data || !data[metricKey]) return [];
-    
-    const metricData = data[metricKey];
-    if (typeof metricData !== 'object' || metricData === null) return [];
-
-    const dataPoints = Object.entries(metricData).map(([key, value]) => {
-        if (typeof value !== 'number' && typeof value !== 'string') return null;
-        const numericValue = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
-        if (key.toLowerCase().includes('ttm')) return null;
-
-        return {
-            label: key,
-            value: isNaN(numericValue) ? 0 : numericValue,
-        };
-    }).filter(Boolean) as { label: string, value: number }[];
-
-    // Very simple sort: assumes 'YY' is at the end and 'MMM' or 'Q' is at start
-    return dataPoints.sort((a, b) => {
-        const yearA = parseInt(a.label.slice(-2), 10);
-        const yearB = parseInt(b.label.slice(-2), 10);
-        if (yearA !== yearB) return yearA - yearB;
-        // If years are same, try to sort by quarter/month if possible
-        return a.label.localeCompare(b.label);
-    });
-};
-
 
 export function FinancialsTab({ stockData }: FinancialsTabProps) {
-  const [period, setPeriod] = useState<'quarterly' | 'annual'>('quarterly');
-  const [selectedMetric, setSelectedMetric] = useState<{key: string, label: string} | null>(null);
+  const [period, setPeriod] = useState<'annual' | 'quarterly'>('annual');
 
-  const chartData = useMemo(() => {
-    if (!selectedMetric) return [];
+  const financialData = useMemo(() => {
+    const rawData = period === 'annual'
+      ? stockData.incomestatement_annual
+      : stockData.incomestatement_quarterly;
 
-    const dataMap = {
-        quarterly: {
-            income: stockData.incomestatement_quarterly,
-            balance: stockData.balancesheet_quarterly,
-            cashflow: stockData.cashflow_quarterly,
-        },
-        annual: {
-            income: stockData.incomestatement_annual,
-            balance: stockData.balancesheet_annual,
-            cashflow: stockData.cashflow_annual,
+    if (!rawData) return { headers: [], rows: [] };
+    
+    // Get all unique date keys across all metrics
+    const allDateKeys = new Set<string>();
+    METRIC_ORDER.forEach(({ key }) => {
+        if(rawData[key]) {
+            Object.keys(rawData[key]).forEach(dateKey => {
+                if (dateKey !== 'LTM') { // Exclude LTM
+                    allDateKeys.add(dateKey);
+                }
+            });
         }
-    };
+    });
 
-    const sourceData = 
-        financialMetricsConfig.incomeStatement.metrics.some(m => m.key === selectedMetric.key) ? dataMap[period].income :
-        financialMetricsConfig.balanceSheet.metrics.some(m => m.key === selectedMetric.key) ? dataMap[period].balance :
-        dataMap[period].cashflow;
+    // Sort headers chronologically, newest to oldest
+    const sortedHeaders = Array.from(allDateKeys)
+      .sort((a, b) => parseDateKey(b).getTime() - parseDateKey(a).getTime());
 
+    const rows = METRIC_ORDER.map(({ key, label }) => {
+      const rowData = rawData[key];
+      return {
+        metric: label,
+        isEPS: key === 'Diluted EPS',
+        values: sortedHeaders.map(header => 
+            rowData && rowData[header] !== undefined ? rowData[header] : null
+        ),
+      };
+    });
 
-    return parseAndSortData(sourceData as any, selectedMetric.key);
-  }, [stockData, period, selectedMetric]);
-  
-  const chartConfig = {
-    value: {
-      label: selectedMetric?.label || 'Value',
-      color: 'hsl(var(--chart-1))',
-    },
-  };
-  
+    return { headers: sortedHeaders, rows };
+  }, [period, stockData]);
+
   return (
     <div className="space-y-6">
-        <Card className="rounded-2xl shadow-sm">
-            <CardHeader className="flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                <CardTitle>งบการเงิน</CardTitle>
-                <CardDescription>
-                    เลือกข้อมูลที่ต้องการเพื่อแสดงผลกราฟ (ข้อมูลจาก Firestore Database)
-                </CardDescription>
-                </div>
-                <ToggleGroup 
-                    type="single" 
-                    value={period} 
-                    onValueChange={(value) => { if(value) setPeriod(value as 'quarterly' | 'annual')}} 
-                    className="rounded-lg border p-1"
-                >
-                <ToggleGroupItem value="quarterly" aria-label="Toggle quarterly">รายไตรมาส</ToggleGroupItem>
-                <ToggleGroupItem value="annual" aria-label="Toggle annual">รายปี</ToggleGroupItem>
-                </ToggleGroup>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                {Object.values(financialMetricsConfig).map((group) => (
-                    <div key={group.title}>
-                        <h3 className="text-lg font-semibold mb-3 flex items-center">{group.icon} {group.title}</h3>
-                        <div className="flex flex-wrap gap-2">
-                        {group.metrics.map(metric => (
-                            <Button
-                                key={metric.key}
-                                variant={selectedMetric?.key === metric.key ? 'default' : 'outline'}
-                                size="sm"
-                                onClick={() => setSelectedMetric(metric)}
-                                className="rounded-full"
-                            >
-                                {metric.label}
-                            </Button>
-                        ))}
-                        </div>
-                    </div>
+      <Card className="rounded-2xl shadow-sm">
+        <CardHeader className="flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="text-emerald-700" />
+              งบกำไรขาดทุน
+            </CardTitle>
+            <CardDescription>
+              แสดงข้อมูลตัวเลขทางการเงิน (หน่วย: ล้าน USD)
+            </CardDescription>
+          </div>
+          <ToggleGroup
+            type="single"
+            value={period}
+            onValueChange={(value) => { if (value) setPeriod(value as 'annual' | 'quarterly') }}
+            className="rounded-lg border p-1"
+          >
+            <ToggleGroupItem value="annual" aria-label="Toggle annual">รายปี</ToggleGroupItem>
+            <ToggleGroupItem value="quarterly" aria-label="Toggle quarterly">รายไตรมาส</ToggleGroupItem>
+          </ToggleGroup>
+        </CardHeader>
+        <CardContent>
+          <div className="w-full overflow-x-auto">
+            <Table className="min-w-full">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="sticky left-0 bg-slate-50 font-bold min-w-[200px]">Metric</TableHead>
+                  {financialData.headers.map(header => (
+                    <TableHead key={header} className="text-right font-medium">{header}</TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {financialData.rows.map(row => (
+                  <TableRow key={row.metric} className="hover:bg-slate-100">
+                    <TableCell className="sticky left-0 bg-slate-50 font-medium text-slate-800">
+                      {row.metric}
+                    </TableCell>
+                    {row.values.map((value, index) => (
+                      <TableCell key={index} className="text-right">
+                        {formatNumber(value)}
+                      </TableCell>
+                    ))}
+                  </TableRow>
                 ))}
-            </CardContent>
-        </Card>
-
-        {selectedMetric && (
-            <Card className="rounded-2xl shadow-sm">
-                <CardHeader>
-                    <CardTitle>{selectedMetric.label} ({period === 'annual' ? 'รายปี' : 'รายไตรมาส'})</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="h-[400px]">
-                    <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-                        <ResponsiveContainer>
-                            <BarChart accessibilityLayer data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                            <XAxis 
-                                dataKey="label" 
-                                fontSize={12} 
-                                tickLine={false} 
-                                axisLine={false} 
-                                angle={-45}
-                                textAnchor="end"
-                                height={60}
-                            />
-                            <YAxis
-                                fontSize={12}
-                                tickLine={false}
-                                axisLine={false}
-                                tickFormatter={(value) => new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short' }).format(value as number)}
-                            />
-                            <ChartTooltip
-                                content={<ChartTooltipContent 
-                                    formatter={(value) => (value as number).toLocaleString('en-US')}
-                                />}
-                            />
-                            <Bar 
-                                dataKey="value" 
-                                name={selectedMetric.label} 
-                                fill="var(--color-value)" 
-                                radius={[4, 4, 0, 0]} 
-                            />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </ChartContainer>
-                    </div>
-                </CardContent>
-            </Card>
-        )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
