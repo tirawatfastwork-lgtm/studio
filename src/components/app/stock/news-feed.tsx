@@ -8,19 +8,14 @@ import { AlertTriangle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { th } from 'date-fns/locale';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { getStockNews } from '@/lib/actions';
 
 // Helper function to safely parse dates
 function parseDate(dateString: string | undefined): Date {
     if (!dateString) return new Date();
-    // Example format: "20240722T043000"
-    if (dateString.length < 14) return new Date();
     try {
-        const year = parseInt(dateString.substring(0, 4), 10);
-        const month = parseInt(dateString.substring(4, 6), 10) - 1;
-        const day = parseInt(dateString.substring(6, 8), 10);
-        const hour = parseInt(dateString.substring(9, 11), 10);
-        const minute = parseInt(dateString.substring(11, 13), 10);
-        return new Date(year, month, day, hour, minute);
+        // Standard ISO 8601 format from NewsAPI
+        return new Date(dateString);
     } catch (e) {
         return new Date();
     }
@@ -33,31 +28,24 @@ export function NewsFeed({ ticker }: { ticker: string }) {
 
   useEffect(() => {
     if (!ticker) return;
-    
-    const API_KEY = process.env.NEXT_PUBLIC_NEWS_API_KEY;
-    if (!API_KEY) {
-        setError('NEWS_API_KEY is not configured in environment variables.');
-        setLoading(false);
-        return;
-    }
-    
-    const url = `https://newsapi.org/v2/everything?q=${ticker}&apiKey=${API_KEY}`;
-    
-    setLoading(true);
-    fetch(url)
-      .then(res => res.json())
-      .then(data => {
-        if (data.status === 'error') {
-          setError(data.message || 'Could not fetch news.');
-        } else if (data.articles && Array.isArray(data.articles)) {
-          setNews(data.articles.slice(0, 5)); // Limit to 5 articles
-        } else {
-          setNews([]);
-        }
-      })
-      .catch(() => setError('เกิดข้อผิดพลาดในการเชื่อมต่อกับ News API'))
-      .finally(() => setLoading(false));
 
+    const fetchNews = async () => {
+      setLoading(true);
+      setError(null);
+      
+      const result = await getStockNews(ticker);
+      
+      if (result.success && result.articles) {
+        setNews(result.articles.slice(0, 5)); // Limit to 5 articles
+      } else {
+        setError(result.error || 'เกิดข้อผิดพลาดในการดึงข้อมูลข่าว');
+        setNews([]);
+      }
+      
+      setLoading(false);
+    };
+
+    fetchNews();
   }, [ticker]);
 
   if (loading) {
@@ -105,7 +93,7 @@ export function NewsFeed({ ticker }: { ticker: string }) {
             </a>
             <CardDescription className="text-xs pt-1">
               <span className="font-medium">{article.source.name}</span> &bull;{' '}
-              {article.publishedAt ? formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: th }) : ''}
+              {article.publishedAt ? formatDistanceToNow(parseDate(article.publishedAt), { addSuffix: true, locale: th }) : ''}
             </CardDescription>
           </CardHeader>
           <CardContent>
