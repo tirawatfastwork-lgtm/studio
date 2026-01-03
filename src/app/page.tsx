@@ -8,7 +8,7 @@ import { ShoppingCart } from 'lucide-react';
 
 const affiliateBooks = [
   { title: 'The Intelligent Investor', author: 'Benjamin Graham', image: 'https://picsum.photos/seed/book1/300/450', link: '#' },
-  { title: 'One Up On Wall Street', author: 'Peter Lynch', image: 'https://picsum.photos/seed/book2/300/450', link: '#' },
+  { title: 'One Up On Wall Street', author: 'Peter Lynch', image: 'https://down-th.img.susercontent.com/file/sg-11134201-821fb-mh743hyriwi472.webp', link: 'https://s.shopee.co.th/3LKIyTNOV6' },
   { title: 'Common Stocks and Uncommon Profits', author: 'Philip Fisher', image: 'https://picsum.photos/seed/book3/300/450', link: '#' },
   { title: 'ตีแตก', author: 'ดร. นิเวศน์ เหมวชิรวรากร', image: 'https://picsum.photos/seed/book4/300/450', link: '#' },
 ];
