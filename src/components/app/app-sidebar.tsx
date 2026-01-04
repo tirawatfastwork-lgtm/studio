@@ -25,7 +25,7 @@ export function AppSidebar() {
     <aside className="hidden md:flex w-64 flex-col border-r bg-white">
         <div className="flex h-20 items-center justify-center border-b px-6">
             <Link href="/" className="flex items-center gap-3">
-                <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={40} height={40} />
+                <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={48} height={48} />
                 <span className="text-xl font-bold text-slate-800">เพาะหุ้น</span>
             </Link>
         </div>
