@@ -22,7 +22,7 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden md:flex w-64 flex-col border-r bg-white">
+    <aside className="hidden md:flex w-52 flex-col border-r bg-white">
         <div className="flex h-20 items-center justify-center border-b px-6">
             <Link href="/" className="flex items-center gap-3">
                 <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={116} height={76} />
