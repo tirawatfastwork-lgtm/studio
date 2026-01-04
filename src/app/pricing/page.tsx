@@ -14,11 +14,9 @@ const freeFeatures = [
 
 const proFeatures = [
   'ทุกอย่างใน Free Trial',
-  'AI-Powered Qualitative Analysis',
-  'AI-Powered Executive Analysis',
-  'ข้อมูลทางการเงินย้อนหลัง 10 ปี',
-  'สร้าง Watchlist ไม่จำกัด',
-  'ไม่มีโฆษณา',
+  'การประเมินมูลค่าหุ้นล่วงหน้า (Forward Valuation)',
+  'การประเมินมูลค่าที่แท้จริงแบบอาจารย์ Damodaran',
+  'อัพเดทข่าวอัตโนมัติใน Discord',
 ];
 
 export default function PricingPage() {
