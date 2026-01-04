@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -58,7 +59,7 @@ export function StockSearch() {
     <>
       <Button
         variant="outline"
-        className="relative h-10 w-auto justify-start text-sm text-slate-500 rounded-xl sm:pr-12 md:w-40 lg:w-64"
+        className="relative h-10 w-auto justify-start text-sm text-slate-500 rounded-xl sm:pr-12 md:w-80 lg:w-[32rem]"
         onClick={() => setOpen(true)}
       >
         <Search className="mr-2 h-4 w-4" />
