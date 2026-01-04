@@ -2,13 +2,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Logo } from '@/components/app/logo';
 import { ShoppingCart } from 'lucide-react';
 
 const affiliateBooks = [
   { title: 'The Intelligent Investor', author: 'Benjamin Graham', image: 'https://picsum.photos/seed/book1/300/450', link: '#' },
   { title: 'One Up On Wall Street', author: 'Peter Lynch', image: 'https://down-th.img.susercontent.com/file/sg-11134201-821fb-mh743hyriwi472.webp', link: 'https://s.shopee.co.th/3LKIyTNOV6' },
-  { title: 'Common Stocks and Uncommon Profits', author: 'Philip Fisher', image: 'https://picsum.photos/seed/book3/300/450', link: '#' },
+  { title: 'Mastering The Market Cycle', author: 'Howard Marks', image: 'https://down-th.img.susercontent.com/file/de8e90061fedb2f8a4db8f30fec503e1.webp', link: 'https://s.shopee.co.th/4fpgZMy8kT' },
   { title: 'ตีแตก', author: 'ดร. นิเวศน์ เหมวชิรวรากร', image: 'https://picsum.photos/seed/book4/300/450', link: '#' },
 ];
 
@@ -18,7 +17,7 @@ export default function HomePage() {
       {/* Header */}
       <header className="sticky top-0 z-50 flex h-20 items-center justify-between border-b bg-slate-50/80 px-4 backdrop-blur-sm md:px-8">
         <Link href="/" className="flex items-center gap-3">
-          <Logo className="h-10" />
+          <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={40} height={40} />
           <span className="text-xl font-bold text-slate-800">เพาะหุ้น</span>
         </Link>
         <nav className="hidden items-center gap-6 md:flex">

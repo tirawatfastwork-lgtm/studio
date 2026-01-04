@@ -2,11 +2,11 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Logo } from '@/components/app/logo';
 import { useState, useEffect } from 'react';
 import { GoogleAuthProvider, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
@@ -90,7 +90,7 @@ export default function LoginPage() {
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <Link href="/" className="mb-4 flex items-center justify-center gap-3">
-            <Logo className="h-12" />
+            <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={48} height={48} />
             <span className="text-2xl font-bold text-slate-800">เพาะหุ้น</span>
           </Link>
           <CardTitle className="text-2xl font-body">เข้าสู่ระบบ</CardTitle>
