@@ -69,13 +69,13 @@ export default function StockDetailPage() {
           <PohHoonScore score={score as number} />
 
           <Tabs defaultValue="overview" className="mt-6">
-            <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-12 rounded-xl p-2">
-              <TabsTrigger value="overview" className="text-base rounded-lg">ภาพรวม</TabsTrigger>
-              <TabsTrigger value="dividends" className="text-base rounded-lg">ปันผล</TabsTrigger>
-              <TabsTrigger value="financials" className="text-base rounded-lg">การเงิน</TabsTrigger>
-              <TabsTrigger value="valuation" className="text-base rounded-lg">ประเมินมูลค่า</TabsTrigger>
-              <TabsTrigger value="comparison" className="text-base rounded-lg">เปรียบเทียบหุ้น</TabsTrigger>
-              <TabsTrigger value="earnings-call" className="text-base rounded-lg">Earnings Call</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-auto rounded-xl p-1">
+              <TabsTrigger value="overview" className="text-sm rounded-lg py-2">ภาพรวม</TabsTrigger>
+              <TabsTrigger value="dividends" className="text-sm rounded-lg py-2">ปันผล</TabsTrigger>
+              <TabsTrigger value="financials" className="text-sm rounded-lg py-2">การเงิน</TabsTrigger>
+              <TabsTrigger value="valuation" className="text-sm rounded-lg py-2">ประเมินมูลค่า</TabsTrigger>
+              <TabsTrigger value="comparison" className="text-sm rounded-lg py-2">เปรียบเทียบหุ้น</TabsTrigger>
+              <TabsTrigger value="earnings-call" className="text-sm rounded-lg py-2">Earnings Call</TabsTrigger>
             </TabsList>
             <TabsContent value="overview" className="mt-6">
               <OverviewTab stockData={stock.data} />
