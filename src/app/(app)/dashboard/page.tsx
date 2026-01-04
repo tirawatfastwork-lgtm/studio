@@ -1,8 +1,9 @@
+
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Logo } from '@/components/app/logo';
 import { useUser } from '@/firebase';
 import { StockSearch } from '@/components/app/stock-search';
 
@@ -20,7 +21,7 @@ export default function DashboardPage() {
               {welcomeMessage}
             </h1>
              <div className="flex items-center gap-3 text-slate-800">
-                <Logo className="h-9"/>
+                <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={48} height={48} />
                 <span className="text-xl font-bold">เพาะหุ้น</span>
              </div>
             <p className="text-slate-500">
