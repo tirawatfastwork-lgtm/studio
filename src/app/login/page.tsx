@@ -90,7 +90,7 @@ export default function LoginPage() {
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <Link href="/" className="mb-4 flex items-center justify-center gap-3">
-            <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={58} height={58} />
+            <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={116} height={116} />
           </Link>
           <CardTitle className="text-2xl font-body">เข้าสู่ระบบ</CardTitle>
           <CardDescription>

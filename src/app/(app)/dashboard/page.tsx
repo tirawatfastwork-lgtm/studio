@@ -21,7 +21,7 @@ export default function DashboardPage() {
               {welcomeMessage}
             </h1>
              <div className="flex items-center gap-3 text-slate-800">
-                <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={58} height={58} />
+                <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={116} height={116} />
              </div>
             <p className="text-slate-500">
               เริ่มต้นเส้นทางการลงทุนของคุณโดยการค้นหาหุ้นที่น่าสนใจ
