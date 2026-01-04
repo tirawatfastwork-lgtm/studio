@@ -124,7 +124,6 @@ export default function SignupPage() {
         <CardHeader className="text-center">
            <Link href="/" className="mb-4 flex items-center justify-center gap-3">
             <Image src="/Gemini_Generated_Image_qii82iqii82iqii8.png" alt="เพาะหุ้น Logo" width={48} height={48} />
-            <span className="text-2xl font-bold text-slate-800">เพาะหุ้น</span>
           </Link>
           <CardTitle className="text-2xl font-body">สร้างบัญชีใหม่</CardTitle>
           <CardDescription>
