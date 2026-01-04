@@ -281,12 +281,12 @@ export default function PortfolioPage() {
                     <CardFooter className="bg-slate-50 rounded-b-2xl p-4 flex justify-around">
                         <div>
                             <p className="text-sm text-slate-500">มูลค่าพอร์ตปัจจุบัน</p>
-                            <p className="text-xl font-bold">{totalMarketValue.toLocaleString('en-US', { style: 'currency', currency: 'THB' })}</p>
+                            <p className="text-xl font-bold">{totalMarketValue.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
                         </div>
                          <div>
                             <p className="text-sm text-slate-500">กำไร/ขาดทุนรวม</p>
                             <p className={cn("text-xl font-bold", totalProfitLoss >=0 ? 'text-emerald-600' : 'text-rose-600')}>
-                                {totalProfitLoss.toLocaleString('en-US', { style: 'currency', currency: 'THB', signDisplay: 'always' })} ({totalProfitLossPercent.toFixed(2)}%)
+                                {totalProfitLoss.toLocaleString('en-US', { style: 'currency', currency: 'USD', signDisplay: 'always' })} ({totalProfitLossPercent.toFixed(2)}%)
                             </p>
                         </div>
                     </CardFooter>
