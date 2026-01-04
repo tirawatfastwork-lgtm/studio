@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { BookOpen, LineChart } from 'lucide-react';
+import { BookOpen, LineChart, PieChart, Star } from 'lucide-react';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip as RechartsTooltip, CartesianGrid } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
@@ -17,6 +17,7 @@ type FinancialsTabProps = {
   stockData: StockData;
 };
 
+type ViewMode = 'statements' | 'revenue' | 'kpis';
 type StatementType = 'income' | 'balance' | 'cashflow';
 type Period = 'annual' | 'quarterly';
 type ChartableMetric = {
@@ -82,6 +83,13 @@ const formatNumber = (value: number | string | null | undefined): string => {
   if (value === null || value === undefined || value === "") return '-';
   const num = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
   if (isNaN(num)) return '-';
+  
+  // Check if it's a percentage
+  if (typeof value === 'string' && value.endsWith('%')) {
+    return value;
+  }
+
+  // Format as number
   if (Math.abs(num) < 100 && Math.abs(num) > 0 && !Number.isInteger(num)) {
     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
@@ -90,9 +98,25 @@ const formatNumber = (value: number | string | null | undefined): string => {
 
 // --- Main Component ---
 export function FinancialsTab({ stockData }: FinancialsTabProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>('statements');
   const [statementType, setStatementType] = useState<StatementType>('income');
   const [period, setPeriod] = useState<Period>('annual');
   const [selectedChartMetric, setSelectedChartMetric] = useState<ChartableMetric | null>(null);
+
+  const kpisData = useMemo(() => {
+    const revenueBreakdown = stockData.kpis?.['Revenue Breakdown'] ?? {};
+    const kpis = { ...stockData.kpis };
+    delete kpis['Revenue Breakdown'];
+    delete kpis['Business Summary']; // Don't show this here
+
+    return {
+      revenue: Object.entries(revenueBreakdown).map(([metric, value]) => ({ metric, value: value as string })),
+      kpis: Object.entries(kpis).map(([metric, values]) => ({
+          metric,
+          value: (values as any)['LTM'] ?? 'N/A'
+      })),
+    };
+  }, [stockData.kpis]);
 
 
   const financialData = useMemo(() => {
@@ -174,127 +198,205 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
     },
   };
 
+  const renderContent = () => {
+    switch (viewMode) {
+      case 'revenue':
+        return (
+          <div className="w-full overflow-x-auto border rounded-lg">
+             <Table>
+                <TableHeader>
+                  <TableRow className="bg-slate-50 hover:bg-slate-50">
+                    <TableHead className="font-bold">Revenue Segment</TableHead>
+                    <TableHead className="text-right font-bold">Percentage</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {kpisData.revenue.map(row => (
+                    <TableRow key={row.metric}>
+                      <TableCell className="font-medium">{row.metric}</TableCell>
+                      <TableCell className="text-right font-semibold">{row.value}</TableCell>
+                    </TableRow>
+                  ))}
+                   {kpisData.revenue.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={2} className="text-center text-slate-500 py-8">ไม่พบข้อมูล Revenue Breakdown</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+             </Table>
+          </div>
+        );
+      case 'kpis':
+        return (
+          <div className="w-full overflow-x-auto border rounded-lg">
+             <Table>
+                <TableHeader>
+                  <TableRow className="bg-slate-50 hover:bg-slate-50">
+                    <TableHead className="font-bold">Key Performance Indicator</TableHead>
+                    <TableHead className="text-right font-bold">LTM Value</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {kpisData.kpis.map(row => (
+                    <TableRow key={row.metric}>
+                      <TableCell className="font-medium">{row.metric}</TableCell>
+                      <TableCell className="text-right font-semibold">{formatNumber(row.value)}</TableCell>
+                    </TableRow>
+                  ))}
+                  {kpisData.kpis.length === 0 && (
+                     <TableRow>
+                      <TableCell colSpan={2} className="text-center text-slate-500 py-8">ไม่พบข้อมูล KPIs</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+             </Table>
+          </div>
+        );
+      case 'statements':
+      default:
+        return (
+          <>
+            {selectedChartMetric && (
+              <div className="mb-8 p-4 border rounded-xl bg-slate-50">
+                <h3 className="mb-4 text-lg font-semibold text-slate-800 flex items-center gap-2">
+                  <LineChart className="h-5 w-5 text-emerald-700" />
+                  {selectedChartMetric.label} ({period === 'annual' ? 'รายปี' : 'รายไตรมาส'})
+                </h3>
+                <div className="h-64">
+                  <ChartContainer config={chartConfig} className="w-full h-full">
+                    <RechartsBarChart 
+                      data={selectedChartMetric.data} 
+                      margin={{ top: 20, right: 20, left: -10, bottom: 5 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis 
+                        dataKey="name" 
+                        fontSize={12} 
+                        tickLine={false} 
+                        axisLine={false} 
+                      />
+                      <YAxis 
+                        fontSize={12} 
+                        tickLine={false} 
+                        axisLine={false} 
+                        tickFormatter={(value) => new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short' }).format(value as number)}
+                      />
+                      <RechartsTooltip
+                        content={<ChartTooltipContent 
+                            formatter={(value) => (value as number).toLocaleString('en-US')}
+                            indicator="dot"
+                        />}
+                      />
+                      <Bar dataKey="value" fill="var(--color-value)" radius={[4, 4, 0, 0]} />
+                    </RechartsBarChart>
+                  </ChartContainer>
+                </div>
+              </div>
+            )}
+
+            <div className="w-full overflow-x-auto border rounded-lg">
+              <Table className="min-w-full">
+                <TableHeader>
+                  <TableRow className="bg-slate-50 hover:bg-slate-50">
+                    <TableHead className="sticky left-0 bg-slate-100 font-bold min-w-[240px] z-10">Metric</TableHead>
+                    {financialData.headers.map(header => (
+                      <TableHead key={header} className="text-right font-medium whitespace-nowrap">{header}</TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {financialData.rows.map(row => (
+                    <TableRow 
+                      key={row.metric} 
+                      className={cn(
+                        "hover:bg-slate-50",
+                        row.isKeyRow && "bg-slate-100/50",
+                        row.chartable && "cursor-pointer hover:bg-emerald-50/50",
+                        selectedChartMetric?.label === row.metric && "bg-emerald-100 hover:bg-emerald-100/80"
+                        )}
+                      onClick={() => handleRowClick(row)}
+                    >
+                      <TableCell className={cn(
+                          "sticky left-0 bg-white font-medium text-slate-800 whitespace-nowrap",
+                          row.isKeyRow && "font-bold",
+                          row.chartable ? "group-hover:bg-emerald-50/50" : "",
+                          selectedChartMetric?.label === row.metric ? "bg-emerald-100" : row.isKeyRow ? "bg-slate-100/50" : "bg-white",
+                      )}>
+                        {row.metric}
+                      </TableCell>
+                      {row.values.map((value, index) => (
+                        <TableCell key={index} className="text-right">
+                          {formatNumber(value)}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            {financialData.rows.length === 0 && (
+              <div className="text-center py-12 text-slate-500">
+                <p>ไม่พบข้อมูลสำหรับตัวเลือกที่คุณเลือก</p>
+              </div>
+            )}
+          </>
+        );
+    }
+  };
+
+
   return (
     <Card className="rounded-2xl shadow-sm">
-      <CardHeader className="flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <BookOpen className="text-emerald-700" />
-            งบการเงิน
-          </CardTitle>
-          <CardDescription>แสดงข้อมูลตัวเลขทางการเงิน (หน่วย: ล้าน USD)</CardDescription>
+      <CardHeader>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+             <div>
+                <CardTitle className="flex items-center gap-2">
+                    <BookOpen className="text-emerald-700" />
+                    ข้อมูลทางการเงิน
+                </CardTitle>
+                <CardDescription>แสดงข้อมูลตัวเลขทางการเงิน (หน่วย: ล้าน USD)</CardDescription>
+             </div>
+             <ToggleGroup
+                type="single"
+                value={viewMode}
+                onValueChange={(v) => { if(v) setViewMode(v as ViewMode); }}
+                className="rounded-lg border p-1 bg-slate-100"
+                >
+                <ToggleGroupItem value="statements" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md px-3">งบการเงิน</ToggleGroupItem>
+                <ToggleGroupItem value="revenue" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md px-3">Revenue Breakdown</ToggleGroupItem>
+                <ToggleGroupItem value="kpis" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md px-3">Key Indicators</ToggleGroupItem>
+             </ToggleGroup>
         </div>
-        <div className="flex items-center gap-2">
-          <Select value={statementType} onValueChange={(v) => { setStatementType(v as StatementType); setSelectedChartMetric(null); }}>
-            <SelectTrigger className="w-[200px] rounded-lg">
-              <SelectValue placeholder="เลือกงบการเงิน" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="income">งบกำไรขาดทุน</SelectItem>
-              <SelectItem value="balance">งบแสดงฐานะการเงิน</SelectItem>
-              <SelectItem value="cashflow">งบกระแสเงินสด</SelectItem>
-            </SelectContent>
-          </Select>
 
-          <ToggleGroup
-            type="single"
-            value={period}
-            onValueChange={(value) => { if (value) {setPeriod(value as Period); setSelectedChartMetric(null);} }}
-            className="rounded-lg border p-1 bg-slate-100"
-          >
-            <ToggleGroupItem value="annual" aria-label="Toggle annual" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md">รายปี</ToggleGroupItem>
-            <ToggleGroupItem value="quarterly" aria-label="Toggle quarterly" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md">รายไตรมาส</ToggleGroupItem>
-          </ToggleGroup>
-        </div>
+        {viewMode === 'statements' && (
+          <div className="flex items-center gap-2 mt-4">
+            <Select value={statementType} onValueChange={(v) => { setStatementType(v as StatementType); setSelectedChartMetric(null); }}>
+              <SelectTrigger className="w-[200px] rounded-lg">
+                <SelectValue placeholder="เลือกงบการเงิน" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="income">งบกำไรขาดทุน</SelectItem>
+                <SelectItem value="balance">งบแสดงฐานะการเงิน</SelectItem>
+                <SelectItem value="cashflow">งบกระแสเงินสด</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <ToggleGroup
+              type="single"
+              value={period}
+              onValueChange={(value) => { if (value) {setPeriod(value as Period); setSelectedChartMetric(null);} }}
+              className="rounded-lg border p-1 bg-slate-100"
+            >
+              <ToggleGroupItem value="annual" aria-label="Toggle annual" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md">รายปี</ToggleGroupItem>
+              <ToggleGroupItem value="quarterly" aria-label="Toggle quarterly" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md">รายไตรมาส</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+        )}
       </CardHeader>
       <CardContent>
-
-        {selectedChartMetric && (
-          <div className="mb-8 p-4 border rounded-xl bg-slate-50">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800 flex items-center gap-2">
-              <LineChart className="h-5 w-5 text-emerald-700" />
-              {selectedChartMetric.label} ({period === 'annual' ? 'รายปี' : 'รายไตรมาส'})
-            </h3>
-            <div className="h-64">
-              <ChartContainer config={chartConfig} className="w-full h-full">
-                <RechartsBarChart 
-                  data={selectedChartMetric.data} 
-                  margin={{ top: 20, right: 20, left: -10, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis 
-                    dataKey="name" 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                  />
-                  <YAxis 
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                    tickFormatter={(value) => new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short' }).format(value as number)}
-                  />
-                  <RechartsTooltip
-                    content={<ChartTooltipContent 
-                        formatter={(value) => (value as number).toLocaleString('en-US')}
-                        indicator="dot"
-                    />}
-                  />
-                  <Bar dataKey="value" fill="var(--color-value)" radius={[4, 4, 0, 0]} />
-                </RechartsBarChart>
-              </ChartContainer>
-            </div>
-          </div>
-        )}
-
-        <div className="w-full overflow-x-auto border rounded-lg">
-          <Table className="min-w-full">
-            <TableHeader>
-              <TableRow className="bg-slate-50 hover:bg-slate-50">
-                <TableHead className="sticky left-0 bg-slate-100 font-bold min-w-[240px] z-10">Metric</TableHead>
-                {financialData.headers.map(header => (
-                  <TableHead key={header} className="text-right font-medium whitespace-nowrap">{header}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {financialData.rows.map(row => (
-                <TableRow 
-                  key={row.metric} 
-                  className={cn(
-                    "hover:bg-slate-50",
-                    row.isKeyRow && "bg-slate-100/50",
-                    row.chartable && "cursor-pointer hover:bg-emerald-50/50",
-                    selectedChartMetric?.label === row.metric && "bg-emerald-100 hover:bg-emerald-100/80"
-                    )}
-                  onClick={() => handleRowClick(row)}
-                >
-                  <TableCell className={cn(
-                      "sticky left-0 bg-white font-medium text-slate-800 whitespace-nowrap",
-                      row.isKeyRow && "font-bold",
-                      row.chartable ? "group-hover:bg-emerald-50/50" : "",
-                      selectedChartMetric?.label === row.metric ? "bg-emerald-100" : row.isKeyRow ? "bg-slate-100/50" : "bg-white",
-                  )}>
-                    {row.metric}
-                  </TableCell>
-                  {row.values.map((value, index) => (
-                    <TableCell key={index} className="text-right">
-                      {formatNumber(value)}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        {financialData.rows.length === 0 && (
-          <div className="text-center py-12 text-slate-500">
-            <p>ไม่พบข้อมูลสำหรับตัวเลือกที่คุณเลือก</p>
-          </div>
-        )}
+        {renderContent()}
       </CardContent>
     </Card>
   );
 }
 
-    
