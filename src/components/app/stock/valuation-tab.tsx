@@ -61,7 +61,7 @@ export function ValuationTab({ stockData }: ValuationTabProps) {
             <div className="absolute inset-0 bg-slate-200/50 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
                  <Lock className="h-10 w-10 text-slate-500 mb-4" />
                  <h3 className="text-xl font-semibold text-slate-700">ปลดล็อคการประเมินมูลค่าขั้นสูง</h3>
-                 <p className="text-slate-500 mb-6">เข้าถึง DCF Model และ Damodaran's Model</p>
+                 <p className="text-slate-500 mb-6">เข้าถึงการประเมินมูลค่าที่แท้จริง (DCF Model) แบบอาจารย์ Damodaran's</p>
                  <Button className="rounded-xl" onClick={handleUpgrade}>อัพเกรดเป็น Pro</Button>
             </div>
             <CardHeader>
