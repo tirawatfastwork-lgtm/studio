@@ -15,7 +15,7 @@ import { FinancialsTab } from '@/components/app/stock/financials-tab';
 import { ValuationTab } from '@/components/app/stock/valuation-tab';
 import { NewsFeed } from '@/components/app/stock/news-feed';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle, BarChartHorizontal } from 'lucide-react';
+import { AlertTriangle, BarChartHorizontal, Phone } from 'lucide-react';
 import { AddToWatchlistButton } from '@/components/stock/add-to-watchlist-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -69,12 +69,13 @@ export default function StockDetailPage() {
           <PohHoonScore score={score as number} />
 
           <Tabs defaultValue="overview" className="mt-6">
-            <TabsList className="grid w-full grid-cols-3 md:grid-cols-5 h-12 rounded-xl p-2">
+            <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-12 rounded-xl p-2">
               <TabsTrigger value="overview" className="text-base rounded-lg">ภาพรวม</TabsTrigger>
               <TabsTrigger value="dividends" className="text-base rounded-lg">ปันผล</TabsTrigger>
               <TabsTrigger value="financials" className="text-base rounded-lg">การเงิน</TabsTrigger>
               <TabsTrigger value="valuation" className="text-base rounded-lg">ประเมินมูลค่า</TabsTrigger>
               <TabsTrigger value="comparison" className="text-base rounded-lg">เปรียบเทียบหุ้น</TabsTrigger>
+              <TabsTrigger value="earnings-call" className="text-base rounded-lg">Earnings Call</TabsTrigger>
             </TabsList>
             <TabsContent value="overview" className="mt-6">
               <OverviewTab stockData={stock.data} />
@@ -94,6 +95,19 @@ export default function StockDetailPage() {
                         <CardTitle className="flex items-center gap-2">
                             <BarChartHorizontal className="text-emerald-700" />
                             เปรียบเทียบกับคู่แข่ง
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-slate-500">ฟีเจอร์นี้กำลังอยู่ในระหว่างการพัฒนา จะพร้อมให้ใช้งานเร็วๆ นี้</p>
+                    </CardContent>
+                </Card>
+            </TabsContent>
+             <TabsContent value="earnings-call" className="mt-6">
+                <Card className="rounded-2xl shadow-sm">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Phone className="text-emerald-700" />
+                            Earnings Call
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
