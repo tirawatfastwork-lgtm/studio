@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { BookOpen, LineChart, PieChart, Star } from 'lucide-react';
+import { BookOpen, LineChart, Star } from 'lucide-react';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip as RechartsTooltip, CartesianGrid } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
@@ -17,7 +17,7 @@ type FinancialsTabProps = {
   stockData: StockData;
 };
 
-type ViewMode = 'statements' | 'revenue' | 'kpis';
+type ViewMode = 'statements' | 'kpis';
 type StatementType = 'income' | 'balance' | 'cashflow';
 type Period = 'annual' | 'quarterly';
 type ChartableMetric = {
@@ -104,18 +104,14 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
   const [selectedChartMetric, setSelectedChartMetric] = useState<ChartableMetric | null>(null);
 
   const kpisData = useMemo(() => {
-    const revenueBreakdown = stockData.kpis?.['Revenue Breakdown'] ?? {};
     const kpis = { ...stockData.kpis };
     delete kpis['Revenue Breakdown'];
     delete kpis['Business Summary']; // Don't show this here
 
-    return {
-      revenue: Object.entries(revenueBreakdown).map(([metric, value]) => ({ metric, value: value as string })),
-      kpis: Object.entries(kpis).map(([metric, values]) => ({
-          metric,
-          value: (values as any)['LTM'] ?? 'N/A'
-      })),
-    };
+    return Object.entries(kpis).map(([metric, values]) => ({
+        metric,
+        value: (values as any)['LTM'] ?? 'N/A'
+    }));
   }, [stockData.kpis]);
 
 
@@ -200,32 +196,6 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
 
   const renderContent = () => {
     switch (viewMode) {
-      case 'revenue':
-        return (
-          <div className="w-full overflow-x-auto border rounded-lg">
-             <Table>
-                <TableHeader>
-                  <TableRow className="bg-slate-50 hover:bg-slate-50">
-                    <TableHead className="font-bold">Revenue Segment</TableHead>
-                    <TableHead className="text-right font-bold">Percentage</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {kpisData.revenue.map(row => (
-                    <TableRow key={row.metric}>
-                      <TableCell className="font-medium">{row.metric}</TableCell>
-                      <TableCell className="text-right font-semibold">{row.value}</TableCell>
-                    </TableRow>
-                  ))}
-                   {kpisData.revenue.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={2} className="text-center text-slate-500 py-8">ไม่พบข้อมูล Revenue Breakdown</TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-             </Table>
-          </div>
-        );
       case 'kpis':
         return (
           <div className="w-full overflow-x-auto border rounded-lg">
@@ -237,13 +207,13 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {kpisData.kpis.map(row => (
+                  {kpisData.map(row => (
                     <TableRow key={row.metric}>
                       <TableCell className="font-medium">{row.metric}</TableCell>
                       <TableCell className="text-right font-semibold">{formatNumber(row.value)}</TableCell>
                     </TableRow>
                   ))}
-                  {kpisData.kpis.length === 0 && (
+                  {kpisData.length === 0 && (
                      <TableRow>
                       <TableCell colSpan={2} className="text-center text-slate-500 py-8">ไม่พบข้อมูล KPIs</TableCell>
                     </TableRow>
@@ -363,7 +333,6 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
                 className="rounded-lg border p-1 bg-slate-100"
                 >
                 <ToggleGroupItem value="statements" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md px-3">งบการเงิน</ToggleGroupItem>
-                <ToggleGroupItem value="revenue" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md px-3">Revenue Breakdown</ToggleGroupItem>
                 <ToggleGroupItem value="kpis" className="data-[state=on]:bg-emerald-700 data-[state=on]:text-white rounded-md px-3">Key Indicators</ToggleGroupItem>
              </ToggleGroup>
         </div>
@@ -399,4 +368,3 @@ export function FinancialsTab({ stockData }: FinancialsTabProps) {
     </Card>
   );
 }
-
