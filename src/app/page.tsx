@@ -138,7 +138,7 @@ export default function HomePage() {
         <section id="contact" className="w-full bg-slate-800 text-slate-100 py-20">
             <div className="container text-center">
                 <h2 className="text-3xl font-bold">ติดต่อเรา</h2>
-                <p className="mt-4 text-slate-300">มีคำถามหรือข้อเสนอแนะ? อีเมลมาที่: contact@pohhoon.dev</p>
+                <p className="mt-4 text-slate-300">มีคำถามหรือข้อเสนอแนะ? อีเมลมาที่: pohhoon.invest@gmail.com</p>
             </div>
         </section>
       </main>
