@@ -78,7 +78,7 @@ export default function StockDetailPage() {
               <TabsTrigger value="earnings-call" className="text-sm rounded-lg py-2">Earnings Call</TabsTrigger>
             </TabsList>
             <TabsContent value="overview" className="mt-6">
-              <OverviewTab stockData={stock.data} />
+              <OverviewTab stockData={stock.data} ticker={stock.ticker} />
             </TabsContent>
             <TabsContent value="dividends" className="mt-6">
               <DividendTab stockData={stock.data} />

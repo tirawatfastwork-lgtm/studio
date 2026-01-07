@@ -6,9 +6,11 @@ import { RadarChart, PolarGrid, PolarAngleAxis, Radar, Tooltip, Legend } from 'r
 import { HeartPulse, Zap, Leaf } from 'lucide-react';
 import { useMemo } from 'react';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { StockPriceChart } from './stock-price-chart';
 
 type OverviewTabProps = {
   stockData: StockData;
+  ticker: string; // Add ticker prop
 };
 
 // --- Data Science & Helper Functions ---
@@ -48,7 +50,7 @@ const getAnnualValues = (statement: any, metric: string, years: number): number[
 };
 
 
-export function OverviewTab({ stockData }: OverviewTabProps) {
+export function OverviewTab({ stockData, ticker }: OverviewTabProps) {
   const businessSummary = stockData.kpis?.['Business Summary']?.['LTM'] as string ?? 'ไม่มีข้อมูลสรุปธุรกิจ';
 
   const qualityScores = useMemo(() => {
@@ -132,71 +134,74 @@ export function OverviewTab({ stockData }: OverviewTabProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Card className="rounded-2xl shadow-sm md:col-span-2">
-        <CardHeader>
-          <CardTitle>สรุปธุรกิจ</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-slate-600 whitespace-pre-line">{businessSummary}</p>
-        </CardContent>
-      </Card>
-      
-      <Card className="rounded-2xl shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Leaf className="text-emerald-700" />
-            5-Axis Analysis
-          </CardTitle>
-          <CardDescription>
-            สรุปคุณภาพหุ้นใน 5 มิติสำคัญ (คะแนนเต็ม 100)
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="h-[450px]">
-          <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[450px]">
-            <RadarChart data={qualityScores}>
-              <PolarGrid stroke="hsl(var(--border))" />
-              <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(var(--foreground))', fontSize: 14 }} />
-              <Radar 
-                name="Score" 
-                dataKey="value" 
-                stroke="hsl(var(--chart-1))"
-                strokeWidth={2} 
-                fill="hsl(var(--chart-1))" 
-                fillOpacity={0.6} 
-              />
-              <Tooltip content={<ChartTooltipContent />} />
-              <Legend />
-            </RadarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
+    <div className="space-y-6">
+      <StockPriceChart ticker={ticker} />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="rounded-2xl shadow-sm md:col-span-2">
+          <CardHeader>
+            <CardTitle>สรุปธุรกิจ</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-slate-600 whitespace-pre-line">{businessSummary}</p>
+          </CardContent>
+        </Card>
+        
+        <Card className="rounded-2xl shadow-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Leaf className="text-emerald-700" />
+              5-Axis Analysis
+            </CardTitle>
+            <CardDescription>
+              สรุปคุณภาพหุ้นใน 5 มิติสำคัญ (คะแนนเต็ม 100)
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="h-[450px]">
+            <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[450px]">
+              <RadarChart data={qualityScores}>
+                <PolarGrid stroke="hsl(var(--border))" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(var(--foreground))', fontSize: 14 }} />
+                <Radar 
+                  name="Score" 
+                  dataKey="value" 
+                  stroke="hsl(var(--chart-1))"
+                  strokeWidth={2} 
+                  fill="hsl(var(--chart-1))" 
+                  fillOpacity={0.6} 
+                />
+                <Tooltip content={<ChartTooltipContent />} />
+                <Legend />
+              </RadarChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
 
-      <div className="space-y-6">
-         <Card className="rounded-2xl shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-base font-medium flex items-center gap-2">
-                    <HeartPulse className="text-rose-500" />
-                    Financial Health
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p className="text-2xl font-bold">แข็งแกร่ง</p>
-                <p className="text-xs text-slate-500">จาก Current Ratio และ D/E Ratio</p>
-            </CardContent>
-        </Card>
-         <Card className="rounded-2xl shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-base font-medium flex items-center gap-2">
-                    <Zap className="text-amber-500" />
-                    Profitability
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p className="text-2xl font-bold">ดีเยี่ยม</p>
-                <p className="text-xs text-slate-500">จาก Net Profit Margin และ ROE</p>
-            </CardContent>
-        </Card>
+        <div className="space-y-6">
+          <Card className="rounded-2xl shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <HeartPulse className="text-rose-500" />
+                      Financial Health
+                  </CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-2xl font-bold">แข็งแกร่ง</p>
+                  <p className="text-xs text-slate-500">จาก Current Ratio และ D/E Ratio</p>
+              </CardContent>
+          </Card>
+          <Card className="rounded-2xl shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-base font-medium flex items-center gap-2">
+                      <Zap className="text-amber-500" />
+                      Profitability
+                  </CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-2xl font-bold">ดีเยี่ยม</p>
+                  <p className="text-xs text-slate-500">จาก Net Profit Margin และ ROE</p>
+              </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
