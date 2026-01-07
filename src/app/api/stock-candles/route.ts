@@ -1,3 +1,4 @@
+
 import { type NextRequest, NextResponse } from 'next/server';
 
 const API_KEY = process.env.FINNHUB_API_KEY || 'd06vm9hr01qg26sahhngd06vm9hr01qg26sahho0';
@@ -23,14 +24,17 @@ export async function GET(request: NextRequest) {
     });
 
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`[API - STOCK_CANDLES] Finnhub API error response for ${ticker}:`, errorText);
       throw new Error(`Finnhub API request failed with status: ${response.status}`);
     }
 
     const data = await response.json();
 
-    if (data.s !== 'ok') {
+    // Finnhub can return a "no_data" status. Handle this gracefully.
+    if (data.s !== 'ok' || !data.t || data.t.length === 0) {
        return NextResponse.json(
-        { error: `No data found for ticker: ${ticker}` },
+        { error: `No chart data found for ticker: ${ticker}` },
         { status: 404 }
       );
     }
