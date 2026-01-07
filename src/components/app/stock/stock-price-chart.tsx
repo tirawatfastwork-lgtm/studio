@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -63,29 +64,17 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
       );
     }
 
-    if (error) {
+    if (error || !data || data.length === 0) {
         return (
           <div className="flex items-center justify-center h-full">
-            <Alert variant="destructive" className="max-w-sm">
+            <Alert className="max-w-sm">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>เกิดข้อผิดพลาดในการโหลดข้อมูลกราฟ</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+              <AlertTitle>ไม่พบข้อมูลกราฟราคาหุ้น</AlertTitle>
+              <AlertDescription>
+                ไม่สามารถแสดงผลกราฟสำหรับหุ้นตัวนี้ได้ เนื่องจากข้อจำกัดของ API แผนฟรีที่อาจไม่รองรับหุ้นบางตัว (โดยเฉพาะหุ้นนอกตลาดหลักทรัพย์สหรัฐฯ)
+              </AlertDescription>
             </Alert>
           </div>
-        );
-    }
-    
-    if (!data || data.length === 0) {
-        return (
-             <div className="flex items-center justify-center h-full">
-                <Alert className="max-w-sm">
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>ไม่พบข้อมูลกราฟ</AlertTitle>
-                  <AlertDescription>
-                    ไม่สามารถแสดงผลกราฟสำหรับหุ้นตัวนี้ได้ อาจเนื่องจากข้อจำกัดของ API หรือเป็นหุ้นนอกตลาดหลัก
-                  </AlertDescription>
-                </Alert>
-            </div>
         );
     }
 
@@ -154,3 +143,4 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
     </Card>
   );
 }
+
