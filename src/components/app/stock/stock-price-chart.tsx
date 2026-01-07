@@ -27,13 +27,15 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
     const fetchChartData = async () => {
       setLoading(true);
       setError(null);
+      setData([]); // Reset data on new fetch
       try {
         const res = await fetch(`/api/stock-candles?ticker=${ticker}`);
+        const result = await res.json();
+
         if (!res.ok) {
-          const errorData = await res.json();
-          throw new Error(errorData.error || 'Failed to fetch chart data');
+          throw new Error(result.error || 'Failed to fetch chart data');
         }
-        const result: { date: string, price: number }[] = await res.json();
+        
         setData(result);
       } catch (err: any) {
         setError(err.message);
@@ -52,6 +54,94 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
     },
   };
 
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+        </div>
+      );
+    }
+
+    if (error) {
+        return (
+          <div className="flex items-center justify-center h-full">
+            <Alert variant="destructive" className="max-w-sm">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>เกิดข้อผิดพลาดในการโหลดข้อมูลกราฟ</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          </div>
+        );
+    }
+    
+    if (!data || data.length === 0) {
+        return (
+             <div className="flex items-center justify-center h-full">
+                <Alert className="max-w-sm">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>ไม่พบข้อมูลกราฟ</AlertTitle>
+                  <AlertDescription>
+                    ไม่สามารถแสดงผลกราฟสำหรับหุ้นตัวนี้ได้ อาจเนื่องจากข้อจำกัดของ API หรือเป็นหุ้นนอกตลาดหลัก
+                  </AlertDescription>
+                </Alert>
+            </div>
+        );
+    }
+
+    return (
+      <ChartContainer config={chartConfig} className="w-full h-full">
+        <ResponsiveContainer>
+          <LineChart
+            data={data}
+            margin={{
+              top: 5,
+              right: 20,
+              left: -10,
+              bottom: 5,
+            }}
+          >
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              fontSize={12}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              fontSize={12}
+              tickFormatter={(value) => `$${value}`}
+            />
+            <Tooltip
+              content={
+                <ChartTooltipContent
+                  formatter={(value, name, props) => (
+                    <>
+                      {`$${(value as number).toFixed(2)}`}
+                      <div className="text-xs text-muted-foreground">{props.payload.date}</div>
+                    </>
+                  )}
+                  label="Price"
+                />
+              }
+            />
+            <Line
+              type="monotone"
+              dataKey="price"
+              stroke="var(--color-price)"
+              strokeWidth={2}
+              dot={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </ChartContainer>
+    );
+  };
+
   return (
     <Card className="rounded-2xl shadow-sm">
       <CardHeader>
@@ -59,71 +149,7 @@ export function StockPriceChart({ ticker }: StockPriceChartProps) {
         <CardDescription>แสดงราคาปิดย้อนหลัง 1 ปี</CardDescription>
       </CardHeader>
       <CardContent className="h-96">
-        {loading && (
-          <div className="flex items-center justify-center h-full">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
-          </div>
-        )}
-        {error && (
-          <div className="flex items-center justify-center h-full">
-            <Alert variant="destructive" className="max-w-sm">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>เกิดข้อผิดพลาด</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          </div>
-        )}
-        {!loading && !error && data.length > 0 && (
-          <ChartContainer config={chartConfig} className="w-full h-full">
-            <ResponsiveContainer>
-              <LineChart
-                data={data}
-                margin={{
-                  top: 5,
-                  right: 20,
-                  left: -10,
-                  bottom: 5,
-                }}
-              >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="date"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  fontSize={12}
-                />
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  fontSize={12}
-                  tickFormatter={(value) => `$${value}`}
-                />
-                <Tooltip
-                  content={
-                    <ChartTooltipContent
-                      formatter={(value, name, props) => (
-                        <>
-                          {`$${(value as number).toFixed(2)}`}
-                          <div className="text-xs text-muted-foreground">{props.payload.date}</div>
-                        </>
-                      )}
-                      label="Price"
-                    />
-                  }
-                />
-                <Line
-                  type="monotone"
-                  dataKey="price"
-                  stroke="var(--color-price)"
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        )}
+        {renderContent()}
       </CardContent>
     </Card>
   );
