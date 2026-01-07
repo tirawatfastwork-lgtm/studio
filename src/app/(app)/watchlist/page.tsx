@@ -1,16 +1,15 @@
 
 'use client';
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { collection, doc, getDoc } from 'firebase/firestore';
-import type { Stock, WatchlistItem as WatchlistDoc } from '@/lib/types';
+import { collection } from 'firebase/firestore';
+import type { WatchlistItem as WatchlistDoc } from '@/lib/types';
 import { AppHeader } from '@/components/app/app-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { List, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -43,62 +42,68 @@ export default function WatchlistPage() {
   const [watchlistItems, setWatchlistItems] = useState<WatchlistItem[]>([]);
   const [isDataLoading, setIsDataLoading] = useState(true);
 
-  const fetchStockDetails = useCallback(async (ticker: string): Promise<WatchlistItem> => {
+  const fetchWatchlistData = useCallback(async (tickers: string[]) => {
+    if (tickers.length === 0) {
+      setWatchlistItems([]);
+      setIsDataLoading(false);
+      return;
+    }
+    
+    setIsDataLoading(true);
+    // Set initial loading state for UI feedback
+    setWatchlistItems(tickers.map(ticker => ({ ticker, companyName: 'Loading...', price: 0, change: 0, changePercent: 0, pe: null, evSales: null, evEbitda: null, dividendYield: null, isLoading: true })));
+
     try {
-      // 1. Fetch live price
-      const priceRes = await fetch(`/api/stock-price?ticker=${ticker}`);
-      if (!priceRes.ok) throw new Error('Failed to fetch price');
-      const priceData = await priceRes.json();
+      const res = await fetch('/api/batch-stock-data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tickers }),
+      });
 
-      // 2. Fetch fundamental data from Firestore
-      if (!firestore) throw new Error('Firestore not available');
-      const stockRef = doc(firestore, 'stocks', ticker.toUpperCase());
-      const stockSnap = await getDoc(stockRef);
-      if (!stockSnap.exists()) throw new Error('Stock data not found in DB');
+      if (!res.ok) {
+        throw new Error('Failed to fetch batch stock data');
+      }
+
+      const data: WatchlistItem[] = await res.json();
       
-      const stock = stockSnap.data() as Stock;
-      const valuation = stock.data?.valuation;
-      const dividends = stock.data?.dividends;
+      // The API returns the full data, so we can just set it.
+      // We should map it to ensure the order is correct or handle cases where some tickers might fail.
+      const dataMap = new Map(data.map(item => [item.ticker, item]));
+      const enrichedData = tickers.map(ticker => {
+          const itemData = dataMap.get(ticker);
+          return itemData || {
+                ticker,
+                companyName: 'Error loading data',
+                price: 0, change: 0, changePercent: 0, pe: null, evSales: null, evEbitda: null, dividendYield: null,
+                isLoading: false,
+          };
+      });
 
-      return {
-        ticker: stock.ticker,
-        companyName: stock.companyName,
-        price: priceData.price ?? 0,
-        change: priceData.change ?? 0,
-        changePercent: priceData.changePercent ?? 0,
-        pe: (valuation?.['P/E']?.['LTM'] as number) ?? null,
-        evSales: (valuation?.['EV/Sales']?.['LTM'] as number) ?? null,
-        evEbitda: (valuation?.['EV/EBITDA']?.['LTM'] as number) ?? null,
-        dividendYield: (dividends?.['Dividend Yield']?.['LTM'] as number) ? (dividends['Dividend Yield']['LTM'] as number) * 100 : null,
-        isLoading: false,
-      };
+      setWatchlistItems(enrichedData);
+
     } catch (error) {
-      console.error(`Error fetching details for ${ticker}:`, error);
-      return {
+      console.error('Error fetching batch watchlist data:', error);
+      // Set all items to an error state
+      setWatchlistItems(tickers.map(ticker => ({
         ticker,
         companyName: 'Error loading data',
         price: 0, change: 0, changePercent: 0, pe: null, evSales: null, evEbitda: null, dividendYield: null,
         isLoading: false,
-      };
+      })));
+    } finally {
+      setIsDataLoading(false);
     }
-  }, [firestore]);
+  }, []);
   
   useEffect(() => {
     const allTickers = watchlistDocs?.map(doc => doc.name) ?? [];
     if (allTickers.length > 0) {
-      setIsDataLoading(true);
-      // Set initial loading state
-      setWatchlistItems(allTickers.map(ticker => ({ ticker, companyName: 'Loading...', price: 0, change: 0, changePercent: 0, pe: null, evSales: null, evEbitda: null, dividendYield: null, isLoading: true })));
-      
-      Promise.all(allTickers.map(fetchStockDetails)).then(results => {
-        setWatchlistItems(results);
-        setIsDataLoading(false);
-      });
-    } else {
-        setWatchlistItems([]);
-        setIsDataLoading(false);
+      fetchWatchlistData(allTickers);
+    } else if (!isWatchlistLoading) { // Only set to empty if not loading
+      setWatchlistItems([]);
+      setIsDataLoading(false);
     }
-  }, [watchlistDocs, fetchStockDetails]);
+  }, [watchlistDocs, isWatchlistLoading, fetchWatchlistData]);
   
   const isLoading = isUserLoading || isWatchlistLoading || isDataLoading;
 
@@ -111,7 +116,7 @@ export default function WatchlistPage() {
             <CardTitle>My Watchlist</CardTitle>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
+            {isLoading && watchlistItems.length === 0 ? ( // Show main spinner only on initial load
               <div className="flex justify-center items-center h-64">
                 <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
               </div>

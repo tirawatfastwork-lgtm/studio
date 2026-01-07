@@ -11,9 +11,6 @@ import { AppHeader } from '@/components/app/app-header';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toaster';
-import { useFirestore } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
-import type { StockData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -43,7 +40,6 @@ export default function PortfolioPage() {
   const [portfolio, setPortfolio] = useState<PortfolioStock[]>([]);
   const [enrichedPortfolio, setEnrichedPortfolio] = useState<EnrichedStock[]>([]);
   const { toast } = useToast();
-  const firestore = useFirestore();
 
   // Form state
   const [newTicker, setNewTicker] = useState('');
@@ -58,7 +54,6 @@ export default function PortfolioPage() {
   
   // Load portfolio from localStorage on initial render
   useEffect(() => {
-    // This effect should only run once on the client side
     const savedPortfolio = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
     if (savedPortfolio) {
       try {
@@ -74,11 +69,9 @@ export default function PortfolioPage() {
 
   // Save portfolio to localStorage whenever it changes
   useEffect(() => {
-    // Avoid writing the initial empty array to localStorage on first render
     if (portfolio.length > 0) {
       localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(portfolio));
     } else {
-      // If the portfolio becomes empty (e.g., last stock removed), clear storage
       const savedPortfolio = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
       if (savedPortfolio) {
         localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
@@ -86,65 +79,82 @@ export default function PortfolioPage() {
     }
   }, [portfolio]);
 
-
-  const fetchStockData = useCallback(async (stock: PortfolioStock): Promise<EnrichedStock> => {
-    try {
-      // 1. Fetch live price from Finnhub API via our route
-      const priceRes = await fetch(`/api/stock-price?ticker=${stock.ticker}`);
-      if (!priceRes.ok) {
-        const errorData = await priceRes.json().catch(() => ({ error: 'Failed to fetch price' }));
-        throw new Error(errorData.error || `HTTP error! status: ${priceRes.status}`);
-      }
-      const priceData = await priceRes.json();
-      
-      // 2. Fetch fundamental data (P/E, Yield) from Firestore
-      let pe = null;
-      let divYield = null;
-      if (firestore) {
-        const stockRef = doc(firestore, 'stocks', stock.ticker.toUpperCase());
-        const stockSnap = await getDoc(stockRef);
-        if (stockSnap.exists()) {
-          const stockDocData = stockSnap.data();
-          const data = stockDocData.data as StockData;
-          pe = (data.valuation?.['P/E']?.['LTM'] as number) ?? null;
-          divYield = (data.dividends?.['Dividend Yield']?.['LTM'] as number) ? (data.dividends['Dividend Yield']['LTM'] as number) * 100 : null;
-        }
-      }
-
-      return {
+  const fetchPortfolioData = useCallback(async (stocks: PortfolioStock[]) => {
+    if (stocks.length === 0) {
+        setEnrichedPortfolio([]);
+        return;
+    }
+    
+    // Set initial loading state
+    const loadingState = stocks.map(stock => ({
         ...stock,
-        currentPrice: priceData.price ?? 0,
-        changePercent: priceData.changePercent ?? 0,
-        pe,
-        yield: divYield,
-        isLoading: false,
-      };
-    } catch (error: any) {
-      console.error(`Error fetching data for ${stock.ticker}:`, error);
-      toast({
-        variant: 'destructive',
-        title: `เกิดข้อผิดพลาดสำหรับหุ้น ${stock.ticker}`,
-        description: error.message || 'ไม่สามารถดึงข้อมูลได้',
-      });
-      return {
-        ...stock,
-        currentPrice: stock.avgPrice, // Fallback to average price on error
+        currentPrice: 0,
         changePercent: 0,
         pe: null,
         yield: null,
-        isLoading: false,
-      };
+        isLoading: true,
+    }));
+    setEnrichedPortfolio(loadingState);
+
+    try {
+        const tickers = stocks.map(s => s.ticker);
+        const res = await fetch('/api/batch-stock-data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tickers }),
+        });
+
+        if (!res.ok) {
+            throw new Error('Failed to fetch batch data');
+        }
+
+        const batchData: any[] = await res.json();
+        const dataMap = new Map(batchData.map(item => [item.ticker, item]));
+        
+        const finalEnrichedData = stocks.map(stock => {
+            const data = dataMap.get(stock.ticker);
+            if (data) {
+                return {
+                    ...stock,
+                    currentPrice: data.price,
+                    changePercent: data.changePercent,
+                    pe: data.pe,
+                    yield: data.dividendYield, // Note the name change from API
+                    isLoading: false,
+                };
+            }
+            // Handle case where a ticker might fail to fetch
+            return {
+                ...stock,
+                currentPrice: stock.avgPrice,
+                changePercent: 0,
+                pe: null,
+                yield: null,
+                isLoading: false,
+            };
+        });
+        
+        setEnrichedPortfolio(finalEnrichedData);
+
+    } catch (error: any) {
+        console.error("Error fetching batch portfolio data", error);
+        toast({
+            variant: 'destructive',
+            title: 'เกิดข้อผิดพลาดในการดึงข้อมูล',
+            description: 'ไม่สามารถโหลดข้อมูลพอร์ตล่าสุดได้',
+        });
+        // Fallback to non-enriched data on error
+        setEnrichedPortfolio(stocks.map(s => ({ ...s, currentPrice: s.avgPrice, changePercent: 0, pe: null, yield: null, isLoading: false })));
     }
-  }, [firestore, toast]);
+  }, [toast]);
 
   useEffect(() => {
-    if (portfolio.length === 0) {
+    if (portfolio.length > 0) {
+      fetchPortfolioData(portfolio);
+    } else {
       setEnrichedPortfolio([]);
-      return;
     }
-    setEnrichedPortfolio(portfolio.map(s => ({...s, currentPrice: 0, changePercent: 0, pe: null, yield: null, isLoading: true })));
-    Promise.all(portfolio.map(fetchStockData)).then(setEnrichedPortfolio);
-  }, [portfolio, fetchStockData]);
+  }, [portfolio, fetchPortfolioData]);
 
 
   const handleAddStock = (e: React.FormEvent) => {
