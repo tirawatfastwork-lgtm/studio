@@ -152,8 +152,8 @@ export function OverviewTab({ stockData }: OverviewTabProps) {
             สรุปคุณภาพหุ้นใน 5 มิติสำคัญ (คะแนนเต็ม 100)
           </CardDescription>
         </CardHeader>
-        <CardContent className="h-[400px]">
-          <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[400px]">
+        <CardContent className="h-[450px]">
+          <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[450px]">
             <RadarChart data={qualityScores}>
               <PolarGrid stroke="hsl(var(--border))" />
               <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(var(--foreground))', fontSize: 14 }} />
